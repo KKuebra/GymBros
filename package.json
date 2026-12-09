@@ -1,0 +1,32 @@
+{
+  "name": "gymbro",
+  "private": true,
+  "description": "GymBro monorepo: Expo app, NestJS API and shared contract types.",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=26.0.0"
+  },
+  "scripts": {
+    "build": "npm run build --workspaces --if-present",
+    "build:shared": "npm run build --workspace @gymbro/shared",
+    "lint": "npm run lint --workspaces --if-present",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/jest": "^30.0.0",
+    "@types/node": "^26.6.11",
+    "eslint": "^10.16.0",
+    "jest": "^30.5.2",
+    "prettier": "^3.10.2",
+    "ts-jest": "^29.4.15",
+    "typescript": "~6.0.2",
+    "typescript-eslint": "^8.75.0"
+  }
+}

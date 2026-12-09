@@ -1,0 +1,101 @@
+# KübrasClan project configuration for GymBro.
+# Source: ~/.claude/kuebras-clan/templates/project/workflow.yaml.
+# Developer-local overrides go into .agentic/workflow.local.yaml (gitignored),
+# deep-merged on top.
+
+defaults:
+  tool: claude
+  # Headless runs cannot ask for permission. Edits are accepted; shell
+  # commands are limited to the list below.
+  # Templates and skill references live outside the worktree: read access below.
+  extra_args:
+    - --permission-mode
+    - acceptEdits
+    - --settings
+    - >-
+      {"permissions": {"allow": [
+      "Read(~/.claude/kuebras-clan/**)",
+      "Bash(git status)", "Bash(git diff *)", "Bash(git log *)",
+      "Bash(npm test *)", "Bash(npm run *)",
+      "Bash(npx jest *)", "Bash(npx eslint *)", "Bash(npx tsc *)",
+      "Bash(npx prisma generate *)", "Bash(npx prisma migrate dev *)",
+      "Bash(npx prisma format *)", "Bash(npx prisma validate *)"
+      ]}}
+
+# Who does what. Developer phases (implement, review_fix, knowledge) use the
+# developer of the ticket's `area`, see developer_agents below.
+phases:
+  plan: { agent: software-architect }
+  review: { agent: software-architect }
+  test: { agent: tester }
+  accept: { agent: product-owner }
+
+developer_agents:
+  frontend: frontend-developer
+  backend: backend-developer
+
+escalation:
+  dev_retry_threshold: 3 # implement attempts before validation escalates
+  review_fix_threshold: 2 # review rounds before review escalates (1 fix round)
+  test_max_returns: 2 # times the tester may send a ticket back
+  accept_max_returns: 1 # times the PO may send a ticket back
+
+concurrency:
+  max_concurrent_runs: 3
+
+paths:
+  docs_dir: docs
+
+ticket_provider: local
+
+# Deterministic checks after every implement / review_fix, in Docker
+# (.agentic/docker/compose.yml: node:26 + postgres:18).
+# Keys are the services a ticket lists in `touched_services`.
+# `lint` = ESLint + tsc --noEmit of the workspace; `test` = Jest.
+# Every command starts with `npm ci` because each run is a fresh container;
+# node_modules live in container volumes, not in the worktree.
+# apps/mobile: the frontend-developer adds a `mobile` service here and in the
+# compose file when the app is scaffolded.
+validate:
+  compose_file: .agentic/docker/compose.yml
+  test_database: true # per-ticket PostgreSQL database for the API
+  commands:
+    api:
+      test:
+        - sh
+        - -c
+        - >-
+          npm ci &&
+          npm run build:shared &&
+          npm run db:migrate:deploy --workspace @gymbro/api &&
+          npm run test --workspace @gymbro/api &&
+          npm run test:integration --workspace @gymbro/api
+      lint:
+        - sh
+        - -c
+        - >-
+          npm ci &&
+          npm run build:shared &&
+          npm run lint --workspace @gymbro/api
+    shared:
+      test:
+        - sh
+        - -c
+        - npm ci && npm run test --workspace @gymbro/shared
+      lint:
+        - sh
+        - -c
+        - npm ci && npm run lint --workspace @gymbro/shared
+
+# Draft merge request on GitLab via the glab CLI (run `glab auth login` once).
+publish:
+  enabled: true
+  vcs_provider: gitlab
+  target_branch: main
+  draft: true
+  remove_source_branch: true
+  labels: ["kuebras-clan"]
+  providers:
+    gitlab:
+      method: cli
+      token: ""

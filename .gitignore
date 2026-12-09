@@ -1,0 +1,23 @@
+# Dependencies and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Generated code (recreated by `npm install` / `prisma generate`)
+apps/api/src/database/generated/
+
+# Environment and secrets: only .env.example files are committed
+.env
+.env.*
+!.env.example
+
+# KübrasClan local state
+.agentic/state.db
+.agentic/workflow.local.yaml
+
+# OS and editor
+.DS_Store
+.idea/
+.vscode/
+*.log

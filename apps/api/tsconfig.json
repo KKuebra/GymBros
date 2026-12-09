@@ -1,0 +1,16 @@
+{
+  "extends": "../../tsconfig.base.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "types": ["node", "jest"],
+    // NestJS dependency injection reads constructor types from decorator
+    // metadata, and Jest (ts-jest) runs CommonJS. Both rule out
+    // verbatimModuleSyntax here; `import type` is still enforced by ESLint
+    // (consistent-type-imports), which skips decorator-metadata imports.
+    "verbatimModuleSyntax": false,
+    "experimentalDecorators": true,
+    "emitDecoratorMetadata": true
+  },
+  "include": ["src", "test", "prisma.config.ts"]
+}

@@ -1,0 +1,324 @@
+# Architecture — GymBros
+
+Product name: **GymBros** (as in the logo; Kübra, 2026-12-09). The repository folder `GymBro`
+and the npm scopes `@gymbro/*` keep their names.
+
+Status: **accepted**, 2026-12-09, revision 2 (approved by Kübra on 2026-12-09). Owner: software-architect.
+Decision record: [2026-12-09 — Tech stack](shared/decisions/2026-12-09-tech-stack.md) (accepted).
+Product scope: [backlog](backlog.md) (v0.5, approved MVP).
+
+Approval of 2026-12-09 covers: MVP scope (backlog v0.5), the stack of the ADR revision 2,
+running costs of ~15.27 EUR gross per month (§9) and all libraries and services in the ADR's
+approval list. **Not approved:** the npm package `argon2` (fallback only, see §4). Kübra's
+answers to the open questions: no breached-password check in the MVP (revisit after launch);
+the three gyms launch on different days; the "Sent with Brevo" footer is acceptable for the MVP.
+
+Additional approval of 2026-12-09 (Kübra, needed for the API scaffold so that Jest and NestJS
+run): `ts-jest`, `reflect-metadata`, `rxjs`, `@types/node`, `@types/jest`, `@types/supertest`.
+Recorded in the ADR's approval list. Version pins and deviations from the scaffold: §9 risks.
+
+Revision 2 (2026-12-09) applies Kübra's answers: login with email + password (instead of
+email one-time code), Expo Push with content-free payloads accepted (DPA under review),
+Helsinki / CPX12, budget is 20 EUR **gross** paid privately, start size 3 gyms / ~200 users (D5).
+
+## 1. Goals and constraints
+
+Quality goals, in order:
+1. **Privacy and safety** — personal data (photos, chat, 18+ check) stays in the EU, is minimal
+   and deletable; gym-only visibility and blocks are enforced on the server.
+2. **Accessibility** — BFSG / EN 301 549 / WCAG 2.1 AA on iOS (VoiceOver) and Android (TalkBack).
+3. **Simplicity and low running cost** — one server, one language, at most 20 EUR/month gross.
+
+Fixed constraints: React Native app for iOS and Android only; EU hosting; budget 20 EUR/month
+**gross** (Kübra pays privately, no VAT deduction) excluding store fees; sizing basis 3 gyms and
+~200 users at launch (backlog D5); tests with Jest + RNTL + Maestro (app) and Jest + supertest + real
+PostgreSQL (API); every ticket validated in Docker; German UI only (i18n keys from day one).
+
+## 2. System context
+
+```mermaid
+flowchart LR
+  user([Gym member]) -->|iOS / Android app| app[GymBros app<br/>Expo / React Native]
+  admin([Kübra, admin role]) -->|same app, admin screens| app
+  app -->|HTTPS REST /v1 + WSS Socket.IO| api[GymBros API<br/>NestJS on Hetzner EU]
+  api --> db[(PostgreSQL 18)]
+  api --> media[(Photo files<br/>server disk)]
+  api -->|SMTP: verification, reset,<br/>security notices| brevo[Brevo<br/>EU email]
+  api -->|push tickets| expo[Expo Push Service]
+  expo --> apns[APNs / FCM]
+  apns --> app
+  dev([Developers / clan]) -->|EAS Build / Submit| stores[App Store / Play Store]
+```
+
+External processors (to list in the privacy policy): Hetzner (hosting, DE; server in Helsinki,
+FI), Brevo (email, FR), Expo (push relay and builds, US; content-free payloads accepted by Kübra,
+DPA under review), Apple/Google (push delivery, stores). No analytics, no crash
+reporting, no external image filter in the MVP.
+
+## 3. Building blocks
+
+Monorepo with npm workspaces:
+
+```
+apps/
+  mobile/                 # Expo app (Expo Router, TypeScript strict)
+    src/app/              #   routes only, thin
+    src/features/<slug>/  #   screens, components, hooks, api, model, __tests__
+    src/shared/           #   ui/{atoms,molecules,organisms,templates}, api, config, i18n, theme, lib
+    src/providers/        #   query client, auth session, theme
+    e2e/                  #   Maestro flows
+  api/                    # NestJS API
+    src/main.ts, app.module.ts
+    src/config/ common/ database/   # validated config, filters/guards/logger, Prisma + migrations
+    src/modules/<slug>/   #   controller, dto, service, repository, domain, __tests__
+    test/                 #   supertest API tests (real PostgreSQL)
+packages/
+  shared/                 # contract types, enums/constants (categories, levels, error codes,
+                          # socket event names). No runtime logic from either side.
+docs/
+infra/                    # docker-compose.prod.yml, Caddyfile, backup script, gym seed file
+.agentic/docker/          # validation compose for clan (node:26 + postgres:18)
+```
+
+Feature slugs (same names in app `features/`, API `modules/` and `docs/features/`):
+`account`, `gym-membership`, `gym-list`, `level-form`, `profile`, `swipe`, `match-chat`,
+`training-posts`, `safety`, `notifications`. Cross-cutting API modules: `auth` (part of
+`account`), `media` (photo storage and delivery), `health`.
+
+Rules (details in skills `frontend-architecture`, `backend-architecture`, `atomic-design`):
+- App layers: route → screen → components; data only via feature hooks (TanStack Query) →
+  feature `api/` → `shared/api` client. `shared/` never imports `features/`.
+- API layers: controller → service (rules, authorisation on the resource) → repository (Prisma).
+  Modules talk only through exported services.
+- Boundaries enforced by ESLint `no-restricted-imports` (team config `eslint.config.app.mjs`,
+  `eslint.config.api.mjs`).
+
+## 4. Key runtime flows
+
+**Authentication (email + password, built in the API `auth` module)**
+
+Endpoint names below are indicative; the binding contract is written in the `account` design.
+
+1. **Sign-up:** `POST /v1/accounts {email, password, birthDate, consent}` → API checks 18+
+   (stores only the confirmation timestamp, final in the `account` design), checks the password
+   policy, hashes it (Argon2id, see below), creates the account as *unverified* and mails a
+   6-digit verification code. Always `202` with the same body: if the email already exists, the
+   existing owner gets a "you already have an account" mail instead (no account enumeration).
+2. **Verify email:** `POST /v1/accounts/email-verification {email, code}` → marks the email
+   verified and starts a session (access + refresh token). Sign-in is only possible after
+   verification. Unverified accounts are deleted after 7 days (data minimisation).
+3. **Sign-in:** `POST /v1/auth/sessions {email, password}` → access token (JWT, 15 min) +
+   refresh token (opaque, rotating, stored hashed, reuse detection revokes the family).
+   Unknown email and wrong password give the same `401` and the same timing (a dummy hash is
+   verified for unknown emails). Tokens are kept in `expo-secure-store`.
+4. **Forgot password:** `POST /v1/auth/password-resets {email}` → always `202`; for a verified
+   account a 6-digit reset code is mailed. `POST /v1/auth/password-resets/confirmation
+   {email, code, newPassword}` → sets the new hash, revokes **all** refresh tokens, mails a
+   "your password was changed" notice.
+5. **Change password (signed in):** requires the current and the new password; same revocation
+   and notice as step 4 except the current session.
+6. **Refresh / sign-out:** `POST /v1/auth/sessions/refresh`, `DELETE /v1/auth/sessions/current`.
+
+Codes (verification, reset) are one mechanism with a `purpose`: random 6 digits, stored hashed,
+valid 15 min, 5 wrong attempts invalidate the code, a new code invalidates the old one.
+
+Password rules (OWASP ASVS 5.0 V6.2, level 1 plus 6.2.9): at least 8 characters (the UI
+recommends 12+), at most 128, any characters, no composition rules, paste and password managers
+allowed (`textContentType` / `autoComplete` set in the app), checked against a bundled list of
+the 10,000 most common passwords, compared exactly as entered (no trimming or case change).
+
+Password hashing (OWASP Password Storage Cheat Sheet): **Argon2id, m = 19 MiB, t = 2, p = 1**,
+16-byte random salt, stored as a PHC string (`$argon2id$v=19$m=19456,t=2,p=1$…`) so parameters
+can be raised later and old hashes are rehashed on the next successful sign-in. Implemented with
+the built-in `crypto.argon2()` of Node.js 26 behind a `PasswordHasher` interface in the `auth`
+module; the comparison uses `crypto.timingSafeEqual`. Parameters are benchmarked once on the
+CPX12 (target 100–500 ms per hash). If `crypto.argon2()` fails in the Docker validation, the
+ticket stops and escalates: the fallback npm package `argon2` is **not approved** and needs
+Kübra's separate approval before it is installed.
+
+No breached-password check (Have I Been Pwned, ASVS 6.2.12 level 2) in the MVP — Kübra's
+decision of 2026-12-09; revisited after launch.
+
+Brute-force and abuse protection (ASVS V6.3.1), all with `@nestjs/throttler` (in-memory store,
+one API process):
+- per IP on every `/v1/auth/*` and `/v1/accounts` endpoint;
+- sign-in per email: progressive limit (e.g. 5 per 15 min, then 20 per day) instead of a hard
+  lockout, so an attacker cannot lock a victim out;
+- mail-sending endpoints per email and per IP (e.g. 3 codes per hour), which also protects the
+  daily email quota;
+- failed sign-ins and rate-limit hits are logged as security events with correlation id, never
+  with email or password.
+
+**Match and chat**
+1. `POST /v1/swipes` → service checks visibility (same gym or Wellpass, not blocked); a mutual
+   right swipe creates a match in the same transaction.
+2. After commit: Socket.IO event to both users' rooms; push (Should) via Expo without content.
+3. Messages are persisted in PostgreSQL first, then emitted to the match room; on reconnect the
+   app refetches via REST (the database is the source of truth, the socket only delivers).
+
+**Photo upload and delivery**
+1. App resizes with `expo-image-manipulator`, uploads multipart to the API.
+2. API checks type/size, re-encodes with `sharp` (strips EXIF/GPS, max edge e.g. 1080 px, plus
+   thumbnail), stores via the storage port on disk.
+3. Images are served by `GET /v1/media/{id}` only after the same visibility check as the post or
+   profile (gym, Wellpass, block, hidden). No public URLs.
+
+**Report and auto-hide**
+Reports from 3 distinct users hide a user or post until an admin decides in the admin screens
+of the app (role on the user record). Blocks hide both users from each other everywhere and end
+a match.
+
+## 5. Deployment
+
+| Environment | Where | How |
+|---|---|---|
+| Local dev | developer machine | `docker compose up` (postgres, api); Expo dev build on simulator/device |
+| Validation (`clan`) | Docker on the dev machine | `.agentic/docker/compose.yml`: node:26 + postgres:18, database `ticket_<id>` |
+| Production | 1 Hetzner Cloud server CPX12, Helsinki (HEL1), decided by Kübra | Docker Compose: Caddy (TLS, Let's Encrypt), api, postgres; backups below |
+| App | App Store / Play Store | EAS Build (free plan) + EAS Submit; TestFlight / Play internal track for testing |
+
+- Release API: build image → push to the GitLab container registry → on the server
+  `docker compose pull && docker compose up -d`; a one-shot container runs
+  `prisma migrate deploy` and the gym seed before the API starts.
+- Backups: Hetzner Backups (daily, 7 slots); nightly `pg_dump` to disk before the backup window
+  so the database copy is consistent. Restore is tested once before launch.
+- No staging environment (budget). Risk in §9.
+- App updates: store releases; EAS Update only for JS-only fixes compatible with the installed
+  runtime (free plan: 1,000 MAU).
+
+## 6. Cross-cutting concepts
+
+| Concept | Rule |
+|---|---|
+| Errors | API: domain errors, one exception filter → RFC 9457 `application/problem+json` with stable `code`. App: `shared/api` maps codes to typed errors, UI shows i18n text per code |
+| Configuration | API: env vars validated at startup (`@nestjs/config`), fail fast; app: `EXPO_PUBLIC_*` read only in `shared/config`, no secrets in the bundle; `.env.example` documents names |
+| Logging | Nest logger in JSON mode, correlation id per request (header `x-correlation-id`, generated in the app); never log email, passwords, password hashes, codes, tokens, message text or photos |
+| Security | Every endpoint authenticated unless `@Public()`; authorisation on the resource in the service; rate limits on auth, sign-up, password reset, upload, report; helmet; HTTPS only; OWASP ASVS 5.0 level 1 as baseline (plus 6.2.9) / MASVS; passwords only as Argon2id hash (§4); response DTOs never contain hash fields |
+| Visibility | One service function decides "may user A see user/post B" (gym or Wellpass, not blocked, not hidden). Every read path uses it, including media |
+| Personal data | Marked in each `design.md`; account deletion hard-deletes rows and photo files; chat partner sees "deleted user" |
+| Time | UTC, ISO 8601 in the API, `timestamptz` in the DB; local time only in the UI |
+| i18n | `i18next` keys from day one, German only; API returns codes, never text |
+| IDs | UUID (PostgreSQL 18 `uuidv7()`); no sequence numbers outside the DB |
+| API | REST `/v1`, camelCase JSON, cursor pagination, OpenAPI from `@nestjs/swagger`; shared types in `packages/shared`; Socket.IO events typed in `packages/shared` |
+| Accessibility | Swipe always has button alternatives (WCAG 2.5.1); every interactive element has role + label; font scaling never disabled; contrast via theme tokens (`docs/styleguide.md`) |
+
+## 7. Test strategy
+
+| Level | App (`apps/mobile`) | API (`apps/api`) | Runs in Docker |
+|---|---|---|---|
+| Unit | Jest (`jest-expo`) for `model/`, hooks with mocked API client | Jest for domain and services with mocked repositories | yes |
+| Component | Jest + React Native Testing Library, queries by role and accessible name | – | yes |
+| Integration | – | repositories + services against real PostgreSQL 18 (`ticket_<id>`), migrations applied first | yes |
+| API / contract | – | Jest + supertest through HTTP: status, problem details, auth ("no token", "other user's resource"), visibility rules; Socket.IO gateway tests with `socket.io-client` | yes |
+| E2E | Maestro flows for main journeys (sign-in, onboarding, swipe → match → chat, post, report) | – | no, local on macOS (iOS simulator / Android emulator) |
+
+- **Validation commands per ticket** (in `.agentic/workflow.yaml`): `npm ci`, lint, `tsc --noEmit`,
+  `jest` for touched workspaces, for `api` also `prisma migrate deploy` + integration/API tests.
+- **Bugs: TDD.** A failing reproduction test at the lowest level that shows the bug, then the fix.
+- **Features:** every acceptance criterion id appears in a test name.
+- **Accessibility (BFSG) in every UI ticket:**
+  - automated: RNTL queries by role/name only (an element not found by role/name is an a11y
+    finding); tests for accessibility state (disabled, selected) and announced errors; lint
+    forbids `allowFontScaling={false}`.
+  - per ticket, manual and recorded in `test-report.md`: VoiceOver (iOS) and TalkBack (Android)
+    smoke test of the changed flow, 200 % font size, dark mode contrast.
+  - per release: Xcode Accessibility Inspector and Android Accessibility Scanner audit, results
+    in `docs/accessibility.md` (conformance statement and known limitations).
+- **Security basics** in API tests for every protected endpoint: unauthenticated, other user,
+  blocked user, other gym, invalid and oversized input.
+- **Auth tests** (account tickets): same response for existing and unknown email (sign-up, sign-in,
+  reset); rate limits return `429` with `Retry-After`; expired, reused and 6th-attempt codes are
+  rejected; password reset revokes all refresh tokens; refresh-token reuse revokes the family;
+  unverified accounts cannot sign in; hash never appears in any response. Mail sending is
+  tested through a fake mailer adapter, never against Brevo.
+- Test data via factories with realistic German values (umlauts, long names); no real personal data.
+
+## 8. Decisions
+
+| Date | Title | Status | Link |
+|---|---|---|---|
+| 2026-12-09 | Tech stack, hosting and test strategy | accepted | [ADR](shared/decisions/2026-12-09-tech-stack.md) |
+
+## 9. Running costs, limits and risks
+
+### Monthly cost (gross, prices checked 2026-12-09; approved by Kübra on 2026-12-09)
+
+Kübra pays privately, so every amount is **gross incl. 19 % German VAT** (Hetzner, a German
+company, charges German VAT to private customers). The budget of 20 EUR is gross.
+
+| Item | Choice | Gross EUR / month | Basis | Source |
+|---|---|---|---|---|
+| Server | Hetzner CPX12, 2 vCPU, 2 GB RAM, 40 GB NVMe, 20 TB traffic, IPv4 incl., Helsinki (HEL1) | 11.89 | 9.99 net × 1.19 | hetzner.com/cloud/regular-performance |
+| Backups | Hetzner Backups, 20 % of server price, 7 daily slots | 2.38 | 2.00 net × 1.19 | docs.hetzner.com/cloud/billing/faq |
+| Photo storage | server disk (included above) | 0.00 | – | – |
+| Email | Brevo free plan, 300 emails/day, transactional (SMTP/API) included | 0.00 | – | brevo.com/features/email-api |
+| Push | Expo Push Service | 0.00 | – | docs.expo.dev/push-notifications/faq |
+| App builds / updates | EAS free plan, 15 iOS + 15 Android builds, 1,000 update MAU | 0.00 | – | expo.dev/pricing |
+| Domain | e.g. `.de`, estimate, not verified | ~1.00 | registrar price list | – |
+| **Total** | | **~15.27** | | |
+| **Headroom to 20 EUR** | | **~4.73** | | |
+
+Not included: Apple Developer Program and Google Play fees (store fees, excluded by the brief);
+GitLab assumed already available at no extra cost.
+
+Email fallback (only if Brevo is not usable, see risks): **Scaleway Transactional Email**
+(Scaleway SAS, FR, EU-owned), Essential plan without monthly fee: 300 emails/month free, then
+0.25 EUR net (≈ 0.30 EUR gross) per 1,000 emails, no daily cap. At the volume below this is
+≤ 0.30 EUR gross per month; the total stays ~15.3 EUR gross.
+
+### Capacity at the start size (3 gyms, ~200 users, backlog D5; estimates, to be measured)
+
+| Resource | Need at ~200 users | Capacity | Verdict |
+|---|---|---|---|
+| RAM 2 GB | OS ~200 MB, PostgreSQL ~400 MB (256 MB shared buffers), API ~300 MB, Caddy ~50 MB, Argon2 peak 4 × 19 MiB ≈ 80 MB (libuv thread pool) → ~1.0–1.1 GB | 2 GB | fits, ~45 % free |
+| CPU 2 vCPU | sign-ins are rare (refresh token 30 days); a few hashes per minute at peak; chat and feed are light | 2 vCPU | fits; credential stuffing is capped by rate limits |
+| Concurrent sockets | at most 200, realistically 20–60 in the evening | thousands per Node process | fits |
+| Database | messages: 200 users × ~20/day × ~0.5 KB ≈ 60 MB/month | ~10 GB of the disk reserved | fits for years |
+| Photo disk | 200 profile photos ≈ 60 MB; posts: 100 active × 2/week ≈ 870 photos ≈ 260 MB/month; pessimistic 200 × 3/week ≈ 2,600 photos ≈ 780 MB/month | ~25 GB ≈ 80,000 photos at ~300 KB (1080 px + thumbnail) | ~8 years expected, ~32 months pessimistic |
+| Traffic | 200 users × 50 images/day × 250 KB ≈ 75 GB/month | 20 TB/month | < 1 % |
+| Email | launch: ~200 verification codes + ~20 % resends ≈ 240 once; afterwards new sign-ups, resets and change notices < 200/month | Brevo free 300/day (≈ 9,000/month) | fits; a single-day launch of all 200 users would come close to 300/day, so the gyms launch on different days (decided) |
+| Push | a few thousand per month | Expo free, 600/s | fits |
+| EAS Update | 200 MAU | 1,000 MAU free | fits |
+
+Where it stops fitting (first limit reached): email at ~250 sign-ups on one day; photo disk at
+~80,000 photos; RAM roughly in the low thousands of concurrent users. The start size uses well
+under half of every resource; the budget holds with ~4.7 EUR headroom.
+
+### Levers if it does not fit
+
+1. Product: limit posts per user per day; smaller max edge (e.g. 720 px); retention for old posts.
+2. Launch: open the gyms on different days (spreads verification mails below 300/day) —
+   already decided for the launch (Kübra, 2026-12-09).
+3. Email: switch the SMTP adapter to Scaleway TEM (no daily cap, cents per month).
+4. Hosting: Hetzner CX23 (4 GB RAM, 5.99 EUR net ≈ 7.13 EUR gross) if it becomes available
+   again; with backups ~8.55 instead of ~14.27 EUR gross, saves ~5.7 EUR. Helsinki is already the cheaper EU location.
+5. Photos to Hetzner Object Storage (6.49 EUR net ≈ 7.72 EUR gross, 1 TB) only when the disk
+   becomes the limit; together with CPX12 + backups this exceeds 20 EUR gross, so only together
+   with lever 4.
+6. Scope: backlog cut order (push, then posts, then Wellpass cross-gym visibility).
+
+### Risks
+
+| Risk | Impact | Mitigation |
+|---|---|---|
+| Hetzner prices change (VAT rate or net price) | budget breaks | ~4.7 EUR gross headroom; prices rechecked before ordering; Compose setup portable to another EU host (netcup, OVH) |
+| Single server, self-operated DB, no staging | outage, data loss | daily backups + `pg_dump`, tested restore, health check, OS auto-updates; staging only if budget allows |
+| Own password auth (Kübra's decision against the email-code recommendation) | account takeover, leaked hashes | Argon2id per OWASP, common-password list, no enumeration, progressive rate limits, reset revokes all sessions, change notice by mail, refresh-token rotation with reuse detection; security review on every auth ticket |
+| Credential stuffing with passwords reused from other services | account takeover | per-IP and per-email limits; common-password list; breached-password check (ASVS L2) not in MVP (Kübra, 2026-12-09), revisited after launch |
+| Password reset by email = whoever controls the mailbox controls the account | account takeover via a hacked mailbox | accepted for the MVP (no MFA); short-lived single-use codes; notice mail after every password change |
+| Hash cost on the small server | slow sign-in, CPU spikes | parameters benchmarked on CPX12; thread pool caps parallel hashes; rate limits cap volume |
+| `crypto.argon2()` fails in the Docker validation | auth ticket blocked | escalate to Kübra; fallback npm package `argon2` only after her separate approval |
+| App Store guideline for user-generated content (filter, report, block) without an automatic filter | rejection | report + block + auto-hide + admin review in the app; document response time; reviewer demo account (a normal verified account with password) |
+| Photo EXIF leaks location | privacy breach | server re-encodes every upload with `sharp` |
+| Disk fills with posts | outage | disk usage alert; levers above |
+| Expo Push is a US processor | GDPR documentation | accepted by Kübra with content-free payloads (no names, no message text); DPA under review; fallback to direct FCM/APNs |
+| Email is now required for sign-up and password reset; Brevo free has 300/day and a "Sent with Brevo" footer | no verification or reset mails on a launch-day spike; branding in security mails | gyms launch on different days (decided); footer accepted for the MVP (Kübra, 2026-12-09); per-email/IP limits on mail endpoints; mailer behind an adapter, switch to Scaleway TEM (≤ 0.30 EUR gross/month) if the limit or footer becomes a problem; verify limits in the Brevo account before launch (help-center pages not reachable on 2026-12-09) |
+| Email deliverability (codes land in spam) | users cannot verify or reset | own domain with SPF, DKIM and DMARC at the provider; plain-text plus simple HTML mails |
+| Prisma does not model CHECK constraints | constraint lost in a later migration | constraints in SQL migrations, covered by repository integration tests |
+| Maestro and screen-reader tests cannot run in Docker | regressions slip through | recorded as manual steps in `test-report.md`, run before each release |
+| Large Must scope (B-01..B-09) | delay | cut order in the backlog |
+| Expo SDK upgrades 3×/year | drift | planned chore ticket per SDK release |
+| TypeScript pinned to `~6.0` (deviation, reported by backend-developer 2026-12-09): typescript-eslint and ts-jest do not support TS 7 yet | lagging behind the current major; a later jump is bigger | keep the pin; chore ticket to move to TS 7 once typescript-eslint and ts-jest support it |
+| Prisma pinned to `^7.10.1` (deviation, reported by backend-developer 2026-12-09): `latest` on npm is `8.0.0-rc` | an unpinned install would pull a release candidate | keep the pin (matches "Prisma ORM 7" in the ADR); upgrade to 8 only after a stable release, as its own ticket |
+| API build with `tsc`, not the Nest CLI (deviation, reported by backend-developer 2026-12-09) | Nest CLI features (e.g. Swagger CLI plugin, asset copying) are not available automatically | assets and OpenAPI metadata handled explicitly (decorators, build step); revisit only if a requirement needs the Nest CLI, then decide by ADR |
+| `clan` validation uses one shared PostgreSQL container for all projects (Compose project `agentic-shared`), not a per-project `postgres:18` as in §5 (deviation, reported by backend-developer 2026-12-09) | a project needing another PostgreSQL major conflicts with the shared container; tests could run against a different version than production (18) | check the shared container's major is 18 before validation; one database per ticket (`ticket_<id>`) keeps data separate; if versions diverge, give GymBros its own validation Postgres in `.agentic/docker/` |
