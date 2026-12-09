@@ -1,0 +1,45 @@
+# Validation containers of KübrasClan for GymBro.
+# Source: ~/.claude/kuebras-clan/templates/project/docker/compose.yml.
+# `clan` runs: docker compose -f .agentic/docker/compose.yml -p agentic-shared run --rm <service> <cmd>
+# WORKTREE_PATH is the ticket's worktree, TEST_DB_NAME its own database
+# (created by clan in the shared `postgres` service as user `agentic`).
+#
+# node_modules are anonymous volumes: Linux binaries (Prisma engines, later
+# sharp) never overwrite the macOS node_modules of the worktree, and `--rm`
+# discards them after each run. The npm cache volume keeps `npm ci` fast.
+
+x-node: &node
+  image: node:26
+  working_dir: /workspace
+  environment:
+    NODE_ENV: test
+    CI: "true"
+    DATABASE_URL: postgresql://agentic:agentic@postgres:5432/${TEST_DB_NAME}
+  volumes:
+    - ${WORKTREE_PATH}:/workspace
+    - /workspace/node_modules
+    - /workspace/apps/api/node_modules
+    - /workspace/packages/shared/node_modules
+    - agentic_npm_cache:/root/.npm
+
+services:
+  api:
+    <<: *node
+
+  shared:
+    <<: *node
+
+  # Needed with validate.test_database: true.
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: agentic
+      POSTGRES_PASSWORD: agentic
+      POSTGRES_DB: agentic
+    volumes:
+      # PostgreSQL 18 images keep data below /var/lib/postgresql/18/docker.
+      - agentic_validate_pgdata_18:/var/lib/postgresql
+
+volumes:
+  agentic_validate_pgdata_18:
+  agentic_npm_cache:

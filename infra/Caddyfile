@@ -1,0 +1,13 @@
+# TLS via Let's Encrypt is automatic for {$API_DOMAIN}.
+# Only the versioned API is public; /docs is disabled in production anyway.
+{$API_DOMAIN} {
+	encode zstd gzip
+
+	handle /v1/* {
+		reverse_proxy api:3000
+	}
+
+	handle {
+		respond 404
+	}
+}

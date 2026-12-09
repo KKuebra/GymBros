@@ -1,0 +1,4 @@
+-- Baseline migration of the GymBro database.
+-- Intentionally without tables: it proves that `prisma migrate deploy` runs
+-- against PostgreSQL 18 in validation and on deploy, and creates Prisma's
+-- _prisma_migrations history table. Feature tickets add their own migrations.

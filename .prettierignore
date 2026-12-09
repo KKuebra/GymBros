@@ -1,0 +1,7 @@
+node_modules/
+dist/
+coverage/
+package-lock.json
+apps/api/src/database/generated/
+apps/api/src/database/migrations/
+.agentic/state.db

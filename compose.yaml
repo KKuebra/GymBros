@@ -1,0 +1,38 @@
+# Local development: PostgreSQL 18 for the API (docs/onboarding.md).
+#   docker compose up -d postgres     # database only, API via npm
+#   docker compose up --build         # database and API in containers
+# Credentials are local-only defaults, never used outside this machine.
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: gymbro
+      POSTGRES_PASSWORD: gymbro
+      POSTGRES_DB: gymbro
+    ports:
+      - "5432:5432"
+    volumes:
+      # PostgreSQL 18 images keep data below /var/lib/postgresql/18/docker.
+      - gymbro_pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U gymbro -d gymbro"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      NODE_ENV: development
+      PORT: 3000
+      DATABASE_URL: postgresql://gymbro:gymbro@postgres:5432/gymbro
+    ports:
+      - "3000:3000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  gymbro_pgdata:

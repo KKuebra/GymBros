@@ -1,0 +1,15 @@
+**/node_modules
+**/dist
+**/coverage
+**/.env
+**/.env.*
+!**/.env.example
+.git
+.agentic
+docs
+infra
+apps/api/src/database/generated
+# The mobile app is not part of the API image; npm still needs its manifest
+# to match package-lock.json.
+apps/mobile/**
+!apps/mobile/package.json
