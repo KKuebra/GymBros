@@ -104,15 +104,14 @@ validate:
         - -c
         - npm ci && npm run lint --workspace @gymbro/shared
 
-# Draft merge request on GitLab via the glab CLI (run `glab auth login` once).
+# Draft pull request on GitHub via the gh CLI (run `gh auth login` once).
 publish:
   enabled: true
-  vcs_provider: gitlab
+  vcs_provider: github
   target_branch: main
   draft: true
   remove_source_branch: true
   labels: ["kuebras-clan"]
   providers:
-    gitlab:
+    github:
       method: cli
-      token: ""
