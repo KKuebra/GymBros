@@ -11,23 +11,24 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 - [Backlog](backlog.md#backlog): B-01..B-17 with priority, status and feature folder.
 - [Must share and cut-first order](backlog.md#must-share-and-cut-first-order): what to drop first if time runs short.
 - [Budget risks](backlog.md#budget-risks-20-eurmonth): cost drivers for the 20 EUR/month budget.
+- [Open questions](backlog.md#open-questions): store-rule findings that need Kübra's answer (public personal data, Google testers, terms text, API before first test build).
 - [Not in MVP](backlog.md#not-in-mvp-wont-now): out of scope with revisit triggers.
 - [Assumptions](backlog.md#assumptions): numbered assumptions 1–17 (unconfirmed unless stated).
 
-**[roadmap.md](roadmap.md)** — milestone overview M0..M2b..M5 (MVP) and M6 (after MVP), plus store-publishing track S: features per milestone, order, demo result; schedule open (PO).
+**[roadmap.md](roadmap.md)** — milestone overview M0..M2b..M5 (MVP) and M6 (after MVP), plus store-publishing track S: features per milestone, order, demo result; schedule open (PO). Track S carries the store-rule findings (resolved "to verify" points, new dependencies).
 
 ## Architecture and decisions
 
-**[architecture.md](architecture.md)** — living architecture, accepted rev. 2 (architect).
+**[architecture.md](architecture.md)** — living architecture, accepted rev. 2, updated 2026-12-10 for backlog v0.6 (architect).
 - §1 [Goals and constraints](architecture.md#1-goals-and-constraints): quality goals, budget, platforms.
 - §2 [System context](architecture.md#2-system-context): app, API, DB, Brevo, Expo Push; external processors.
-- §3 [Building blocks](architecture.md#3-building-blocks): monorepo layout, feature slugs, layer rules.
+- §3 [Building blocks](architecture.md#3-building-blocks): monorepo layout, feature slugs (incl. `operations`, `legal-pages`, `store-listing`, `support-contact`), layer rules.
 - §4 [Key runtime flows](architecture.md#4-key-runtime-flows): auth (sign-up, verify, sign-in, reset, rate limits, Argon2id), match/chat, photos, report/auto-hide.
-- §5 [Deployment](architecture.md#5-deployment): local, clan validation, Hetzner CPX12, releases, backups.
+- §5 [Deployment](architecture.md#5-deployment): local, clan validation, Hetzner CPX12, releases, backups and restore test, production API for reviewers.
 - §6 [Cross-cutting concepts](architecture.md#6-cross-cutting-concepts): errors, config, logging, security, visibility, i18n, IDs, API, a11y.
 - §7 [Test strategy](architecture.md#7-test-strategy): test levels, validation commands, no manual tests in tickets, pre-release a11y audit, BFSG and auth test rules.
 - §8 [Decisions](architecture.md#8-decisions): ADR index.
-- §9 [Running costs, limits and risks](architecture.md#9-running-costs-limits-and-risks): monthly cost, capacity, levers, risk table (incl. scaffold deviations).
+- §9 [Running costs, limits and risks](architecture.md#9-running-costs-limits-and-risks): monthly cost, capacity, levers, risk table (incl. push dependencies, EAS build quota, Google tester rule, public personal data, scaffold deviations).
 
 **[shared/decisions/2026-12-10-no-manual-tests-in-tickets.md](shared/decisions/2026-12-10-no-manual-tests-in-tickets.md)** — ADR: no manual tests in tickets, one manual a11y audit before release (accepted).
 
@@ -53,6 +54,13 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 - §10 [Component inventory](styleguide.md#10-component-inventory): shared UI components (empty so far).
 - §11 [Layout reference](styleguide.md#11-layout-reference-kübras-draft): patterns taken from Kübra's draft and their adaptation.
 
+## Knowledge
+
+**[shared/knowledge/store-publishing-rules.md](shared/knowledge/store-publishing-rules.md)** — Apple and Google store rules checked against official docs (2026-12-10), one URL per statement.
+- Support URL, privacy policy URL, public data of a private-person account, trader status, Google closed-test rule (12 testers, 14 days), account deletion, user-generated content, fees, tester channels, German imprint.
+
+**[shared/knowledge/expo-eas-and-push-limits.md](shared/knowledge/expo-eas-and-push-limits.md)** — EAS free plan (builds, submit), Expo push cost and prerequisites.
+
 ## Getting started
 
 **[onboarding.md](onboarding.md)** — productive in 30 minutes.
@@ -75,8 +83,7 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 ## Not created yet
 
-- `features/<slug>/` (discovery, story, design, tickets, `decisions/`, `knowledge/`) — created per feature at discovery; slugs in architecture §3.
-- `shared/knowledge/` — knowledge notes written in the clan `knowledge` phase.
+- `features/<slug>/` (discovery, story, design, tickets, `decisions/`, `knowledge/`) — created per feature at discovery; slugs in architecture §3. More notes go into `shared/knowledge/` (clan `knowledge` phase).
 - `accessibility.md` — BFSG conformance statement, due before the first release, based on the manual a11y audit (architecture §7).
 
 Before asking a question: check `knowledge/` and `decisions/` of the feature and of `shared/`.

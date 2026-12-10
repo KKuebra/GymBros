@@ -69,31 +69,31 @@ MVP = M0 to M5 including track S. After the MVP: M6 (B-11 to B-13).
 - Why a track of its own: store accounts, review and tests have lead times that do not fit into the last weeks; started late, they delay the launch. Tooling from the [architecture](architecture.md) §5: EAS Build and EAS Submit, TestFlight and Play internal track for testing (decided by the architect; free EAS plan).
 - Not a feature in the backlog itself; it has no user story. The items it needs are in the backlog: B-14 operations, B-15 legal pages, B-16 store listings, B-17 support contact.
 - Decided (2026-12-10):
-  - Accounts: Apple and Google accounts run on Kübra as a private person (D12). To verify: which personal data (name, address, contact) is then publicly visible in the stores.
+  - Accounts: Apple and Google accounts run on Kübra as a private person (D12). Verified (2026-12-10, [knowledge note](shared/knowledge/store-publishing-rules.md)): legal name on both stores; Apple support page needs address, email and phone; EU trader declaration adds address and phone. Kübra to accept (open question 1 in the backlog).
   - Fees: store fees are outside the 20 EUR/month operating budget (D13).
-  - Testers: stakeholders plus members of the 3 start gyms, about 15 to 20 people (D14). The list is built from M1 on. To verify: whether this group size and period satisfy the Google test requirement for new personal accounts.
+  - Testers: stakeholders plus members of the 3 start gyms, about 15 to 20 people (D14). The list is built from M1 on. Verified: Google needs at least 12 testers opted in for 14 days in a row on the closed test; only Android users count. 15 to 20 in total may not be enough (open question 2 in the backlog).
 
 Steps, in order. "Both" = same on Apple and Google.
 
 | Step | Apple | Google | When |
 |---|---|---|---|
 | 1 Developer account | Apple Developer Program account, as private person (D12) | Google Play Console account, as private person (D12) | Early, during M0 (verification can take time) |
-| 2 App identity | Bundle ID, app name | Package name, app name | Both: fixed before the first test build; cannot be changed later (to verify). Part of B-16 |
+| 2 App identity | Bundle ID, app name | Package name, app name | Both: fixed before the first test build; treat as unchangeable once the app is published (not verified in the docs). Part of B-16 |
 | 3 Build and signing | EAS Build, certificates managed by EAS | EAS Build, upload key managed by EAS | Both: first test build after M1 |
 | 4 Test channel for stakeholders | TestFlight (internal testers) | Internal test track | After M1 (sign-up to profile on a real device), again after M2 (swipe, match, chat). Tester list from M1 (D14) |
-| 5 Google test phase | - | Closed test with a minimum number of testers over a minimum period may be required for new personal accounts before production (to verify) | Start after M2, so it runs in parallel to M3/M4 |
+| 5 Google test phase | - | Required for this account (created after 2023-11-13): closed test with at least 12 Android testers opted in for 14 days in a row, then apply for production | Start after M2, so it runs in parallel to M3/M4 |
 | 6 Store listing | Description, screenshots, icon, category | Description, screenshots, icon, category | B-16. Texts and screenshots from the real app after M2; final in M5 |
 | 7 Privacy information | Privacy labels (App Privacy) | Data safety form | Both: after M1 data collection is known; final in M5. Must match the privacy policy and what the app really does |
 | 8 Privacy policy URL | Required | Required | Both: published page (B-15), before submission |
-| 8b Support / contact URL | Support URL (expected to be required, to verify) | Contact details in the listing (website to verify) | B-17, before submission |
+| 8b Support / contact URL | Support URL, required, must show address, email and phone | Developer email is shown on the listing; no support URL field found as required | B-17, before submission |
 | 9 Age rating | Questionnaire, with 18+ intended | Content rating questionnaire, 18+ intended | Both: in M5 |
-| 10 User-generated content | Report, block, filter or equivalent, published contact (B-08, B-17) | Report and block in the app (B-08) | Both: B-08 done (M3) before submission |
-| 11 Account deletion | Deletion must be possible in the app (B-01) | Deletion in the app plus a web link in the store form (to verify) | Both: B-01 done (M1) before submission |
+| 10 User-generated content | Method to filter objectionable content, report with timely response, block, published contact (B-08, B-17; no automatic filter, see architecture risks) | Report and block in the app (B-08); users accept terms before posting content | Both: B-08 done (M3) before submission |
+| 11 Account deletion | Deletion must be possible in the app (B-01) | Deletion in the app plus a web page for deletion requests, link entered in the Data safety form (required) | Both: B-01 done (M1) before submission |
 | 12 Reviewer access | Demo account with password in the review notes; production API running (B-14) | Same, for app access in the store form | Both: M5 |
 | 13 Submit and review | EAS Submit, App Review | EAS Submit, Google review | M5; planning for one or more rejections and re-submissions |
 | 14 Staggered launch | Release in the 3 gyms on different days (the stores publish the app for everyone; the staggering is by communication to the gym) | Same | M5 |
 
-Store rules change. All rows marked "to verify" and all store rule statements above are to be checked by the architect against the official Apple and Google documentation before they are relied on.
+Store rules change. The architect checked the statements above against the official Apple and Google documentation on 2026-12-10 ([knowledge note](shared/knowledge/store-publishing-rules.md), with a URL per statement); re-check before submission. Not covered by the check: age rating questionnaires, bundle ID changeability, review times.
 
 Backlog items that are store prerequisites:
 - B-01 (account deletion in the app, age gate, consent) - M1
@@ -102,15 +102,20 @@ Backlog items that are store prerequisites:
 - B-14 operations (live production API for the reviewers) - M5
 - B-15 privacy policy and imprint page - before submission
 - B-16 store listings - texts and screenshots after M2, final in M5
-- B-17 support / contact URL - before submission (to verify whether both stores require it)
+- B-17 support / contact URL - before submission (Apple requires it, verified)
 - Accessibility statement and the a11y audit - M5; not store-mandated as such, but required by BFSG
 
-Open in track S ("to verify", by the architect against official store documentation):
-- Tool for build and submit: EAS is named in the architecture; confirmed for stores and in budget? - architect
-- Which data of a private-person account is public in the stores (D12) - architect, then Kübra to accept
-- Whether the Google closed test with a minimum number of testers is required for this account, and how many; whether the 15 to 20 testers (D14) cover it - architect
-- Whether both stores require a support / contact URL (B-17) - architect
-- How testers get invited (TestFlight and Play internal track mechanics) - architect
+Resolved in track S (architect, 2026-12-10; sources in the [knowledge note](shared/knowledge/store-publishing-rules.md) and the [EAS note](shared/knowledge/expo-eas-and-push-limits.md)):
+- Build and submit: EAS free plan covers both stores (15 builds per platform per month, submit included). The build quota is the limit to watch.
+- Public data of a private-person account: legal name on both stores, plus address and phone for traders and on the Apple support page. Kübra to accept.
+- Google closed test: required; at least 12 Android testers for 14 days in a row. 15 to 20 testers in total are not guaranteed to be enough.
+- Support URL: required by Apple, not by Google. B-17 stays Must.
+- Tester invitation: TestFlight internal needs App Store Connect users, so gym members need external TestFlight (email or public link, Beta App Review for the first build); Google internal track up to 100 testers, closed test by email list or Google Group.
+
+New dependencies found:
+- Test builds after M1 need a reachable API, but B-14 sits in M5. Proposed: server and API live before the first stakeholder build; backups and tested restore before the first tester with real data (question 4 in the backlog).
+- Push (M2b) needs a development build, an FCM credential and the paid Apple account; both accounts early in M0 as planned.
+- Account deletion needs a public web page for Google, and terms acceptance before posting (backlog question 3).
 
 ## After the MVP (M6)
 

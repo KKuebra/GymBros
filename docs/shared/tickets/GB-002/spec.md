@@ -5,7 +5,7 @@ type: feature
 area: frontend
 touched_services: [mobile, shared]
 depends_on: []
-status: approved # approved by Kübra, 2026-12-10
+status: approved
 ---
 
 # GB-002 — Expo app skeleton `apps/mobile`
@@ -37,9 +37,11 @@ Recorded because the inputs do not fix them. Open ones are listed under "Open qu
    adds exactly one contract constant, `API_VERSION_PREFIX = "/v1"` (architecture §6: REST under
    `/v1`), and the app uses it to build the API URL (FR-6). No other change to `packages/shared`.
    This is why `shared` is in `touched_services` next to `mobile` (decided 2026-12-10).
-2. **A2** — The key `mobile` does not exist in `validate.commands` of `.agentic/workflow.yaml`
-   yet. This ticket adds it (FR-12); the front matter lists it as the target state. Whether the
-   key is accepted is open (see Open questions).
+2. **A2** — The `mobile` entries in `validate.commands` of `.agentic/workflow.yaml` and the
+   `mobile` service in `.agentic/docker/compose.yml` exist before this ticket runs. A separate
+   chore creates them, because clan reads `.agentic/workflow.yaml` from the main working
+   directory, not from the ticket worktree (decided 2026-12-10). This ticket does not create
+   them; it may refine them (FR-12).
 3. **A3** — `packages/shared` is ESM and consumed from its build output (`dist/`). A clean
    checkout needs `@gymbro/shared` built before the app is type-checked, tested or bundled.
 4. **A4** — The placeholder screen is the only content of the app. It lives in the temporary
@@ -108,11 +110,13 @@ Recorded because the inputs do not fix them. Open ones are listed under "Open qu
   `color.bg.default`, text in `color.text.primary`, vertically and horizontally centred, with
   `space.4` screen padding. The logo file is `apps/Logo.jpeg` moved unchanged (identical bytes) to
   `apps/mobile/assets/`; `apps/Logo.jpeg` must no longer exist.
-- **FR-12** — Clan validation must cover the app: `.agentic/docker/compose.yml` gets a `mobile`
-  service (same base as `api` and `shared`, with `/workspace/apps/mobile/node_modules` as
-  anonymous volume); `.agentic/workflow.yaml` gets `validate.commands.mobile.test` and
-  `.lint`, each starting with `npm ci` and `npm run build:shared`, like the `api` entries. The
-  `shared` and `api` entries must keep working.
+- **FR-12** — Clan validation must cover the app. The `mobile` service in
+  `.agentic/docker/compose.yml` and the entries `validate.commands.mobile.test` and `.lint` in
+  `.agentic/workflow.yaml` exist before this ticket runs (A2). They must have the same base as
+  the `api` and `shared` entries: the service uses the same base as `api` and `shared`, with
+  `/workspace/apps/mobile/node_modules` as anonymous volume; each command starts with `npm ci`
+  and `npm run build:shared`. This ticket may refine these entries only where the app
+  validation fails. The `shared` and `api` entries must keep working.
 - **FR-13** — The `package.json` of the app must have the scripts `lint` (`eslint . && tsc
   --noEmit`), `typecheck`, `test` and `build` (A9), so the root scripts `lint`, `typecheck`,
   `test` and `build` (`--workspaces --if-present`) include the app.
@@ -291,10 +295,7 @@ in `@gymbro/shared`, matching the API's `/v1` prefix (`apps/api/src/configure-ap
 
 ## Open questions
 
-1. **`mobile` key in `.agentic/workflow.yaml`:** whether `clan` accepts the new key
-   `mobile` under `validate.commands` is not decided; it is checked with `clan run --dry-run`.
-   Until then A2 stands.
-2. **Logo path in `docs/styleguide.md`** §0 and §8: adjustment is a follow-up task for the
+1. **Logo path in `docs/styleguide.md`** §0 and §8: adjustment is a follow-up task for the
    ux-designer; not part of this ticket.
 
 ## Out of scope

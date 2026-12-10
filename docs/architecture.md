@@ -5,7 +5,7 @@ and the npm scopes `@gymbro/*` keep their names.
 
 Status: **accepted**, 2026-12-09, revision 2 (approved by Kübra on 2026-12-09). Owner: software-architect.
 Decision record: [2026-12-09 — Tech stack](shared/decisions/2026-12-09-tech-stack.md) (accepted).
-Product scope: [backlog](backlog.md) (v0.5, approved MVP).
+Product scope: [backlog](backlog.md) (v0.6; v0.5 was the approved MVP, v0.6 adds push, B-14..B-17).
 
 Approval of 2026-12-09 covers: MVP scope (backlog v0.5), the stack of the ADR revision 2,
 running costs of ~15.27 EUR gross per month (§9) and all libraries and services in the ADR's
@@ -85,6 +85,21 @@ Feature slugs (same names in app `features/`, API `modules/` and `docs/features/
 `training-posts`, `safety`, `notifications`. Cross-cutting API modules: `auth` (part of
 `account`), `media` (photo storage and delivery), `health`.
 
+Publishing and operations slugs (backlog B-14..B-17, names as proposed by the PO, kept): 
+`operations`, `legal-pages`, `store-listing`, `support-contact`. They exist as `docs/features/<slug>/`
+only; the rule "same slug in app and API" applies where code exists, and none of the four
+needs an API module or an app feature of its own:
+- `operations` (B-14): `infra/` (compose, Caddyfile, backup and restore scripts), no app code.
+- `legal-pages` (B-15) and `support-contact` (B-17): one small static website (backlog assumption 16),
+  proposed as plain HTML files in `infra/site/`, served by the Caddy that already runs on the
+  production server (no new service, no extra cost). The same site carries the
+  account-deletion page that Google requires (see
+  [knowledge](shared/knowledge/store-publishing-rules.md)). The in-app links (privacy policy,
+  contact, terms) are rendered by the `account` settings screens from `EXPO_PUBLIC_*` URLs read in
+  `shared/config`; no separate app feature.
+- `store-listing` (B-16): texts, screenshots and store form answers as documents under
+  `docs/features/store-listing/`, app identity in `apps/mobile/app.config`; no runtime code.
+
 Rules (details in skills `frontend-architecture`, `backend-architecture`, `atomic-design`):
 - App layers: route → screen → components; data only via feature hooks (TanStack Query) →
   feature `api/` → `shared/api` client. `shared/` never imports `features/`.
@@ -152,7 +167,7 @@ one API process):
 **Match and chat**
 1. `POST /v1/swipes` → service checks visibility (same gym or Wellpass, not blocked); a mutual
    right swipe creates a match in the same transaction.
-2. After commit: Socket.IO event to both users' rooms; push (Should) via Expo without content.
+2. After commit: Socket.IO event to both users' rooms; push (Must, block M2b, backlog D8) via Expo without content.
 3. Messages are persisted in PostgreSQL first, then emitted to the match room; on reconnect the
    app refetches via REST (the database is the source of truth, the socket only delivers).
 
@@ -181,7 +196,15 @@ a match.
   `docker compose pull && docker compose up -d`; a one-shot container runs
   `prisma migrate deploy` and the gym seed before the API starts.
 - Backups: Hetzner Backups (daily, 7 slots); nightly `pg_dump` to disk before the backup window
-  so the database copy is consistent. Restore is tested once before launch.
+  so the database copy is consistent. Restore is tested once before launch (B-14), in two parts:
+  (1) the `pg_dump` is loaded into a throw-away PostgreSQL 18 container and checked with a
+  row-count script, repeatable at no cost; (2) once, a temporary server is created from a
+  Hetzner backup, the API is started on it and then the server is deleted (hourly billing,
+  cents; [source](https://docs.hetzner.com/cloud/billing/faq)). Photo files are on the same disk, so the
+  Hetzner backup covers them; the `pg_dump` does not.
+- Store review needs the production API to run before submission (B-14, roadmap M5): reviewers
+  and stakeholders use it with a demo account. Test builds for stakeholders use the same
+  production API (no staging, see risks), with test accounts that are deleted before launch.
 - No staging environment (budget). Risk in §9.
 - App updates: store releases; EAS Update only for JS-only fixes compatible with the installed
   runtime (free plan: 1,000 MAU).
@@ -268,14 +291,24 @@ company, charges German VAT to private customers). The budget of 20 EUR is gross
 | Backups | Hetzner Backups, 20 % of server price, 7 daily slots | 2.38 | 2.00 net × 1.19 | docs.hetzner.com/cloud/billing/faq |
 | Photo storage | server disk (included above) | 0.00 | – | – |
 | Email | Brevo free plan, 300 emails/day, transactional (SMTP/API) included | 0.00 | – | brevo.com/features/email-api |
-| Push | Expo Push Service | 0.00 | – | docs.expo.dev/push-notifications/faq |
-| App builds / updates | EAS free plan, 15 iOS + 15 Android builds, 1,000 update MAU | 0.00 | – | expo.dev/pricing |
-| Domain | e.g. `.de`, estimate, not verified | ~1.00 | registrar price list | – |
+| Push | Expo Push Service ("no cost associated with sending notifications", 600/s per project); needs an FCM credential (Firebase project, no fee) and the paid Apple account (store fee, outside budget) | 0.00 | – | docs.expo.dev/push-notifications/faq, /push-notifications-setup |
+| App builds / updates / submit | EAS free plan: 15 iOS + 15 Android builds per month (low-priority queue, 45 min timeout), submit to both stores included, 1,000 update MAU | 0.00 | – | expo.dev/pricing |
+| Domain | e.g. `.de`, estimate, not verified. Now carries the API, the mail sender (SPF/DKIM/DMARC) and the legal/support site | ~1.00 | registrar price list | – |
+| Legal / support website (B-15, B-17) | static files served by the existing Caddy | 0.00 | – | – |
 | **Total** | | **~15.27** | | |
 | **Headroom to 20 EUR** | | **~4.73** | | |
 
-Not included: Apple Developer Program and Google Play fees (store fees, excluded by the brief);
-GitLab assumed already available at no extra cost.
+Not included: store fees, outside the budget (backlog D13): Apple Developer Program 99 USD per year
+([source](https://developer.apple.com/help/account/membership/program-enrollment)), Google Play
+Console 25 USD one-time ([source](https://support.google.com/googleplay/android-developer/answer/6112435));
+not converted to EUR, rates change. One-off, not in the monthly total: the restore test with a
+temporary server (hourly billing rounded up per hour, cents). GitLab assumed already available at
+no extra cost.
+
+Check of the 2026-12-10 additions (push, backups, B-14..B-17): push costs nothing at the volume
+below, backups are the 2.38 EUR line that is already in the total, the legal site adds no
+service. The monthly total stays **~15.27 EUR gross**, headroom ~4.73 EUR. The budget is not
+what limits push; the dependencies below are.
 
 Email fallback (only if Brevo is not usable, see risks): **Scaleway Transactional Email**
 (Scaleway SAS, FR, EU-owned), Essential plan without monthly fee: 300 emails/month free, then
@@ -311,7 +344,7 @@ under half of every resource; the budget holds with ~4.7 EUR headroom.
 5. Photos to Hetzner Object Storage (6.49 EUR net ≈ 7.72 EUR gross, 1 TB) only when the disk
    becomes the limit; together with CPX12 + backups this exceeds 20 EUR gross, so only together
    with lever 4.
-6. Scope: backlog cut order (push, then posts, then Wellpass cross-gym visibility).
+6. Scope: backlog cut order (posts, then Wellpass cross-gym visibility, then push; push is Must since D8).
 
 ### Risks
 
@@ -333,7 +366,13 @@ under half of every resource; the budget holds with ~4.7 EUR headroom.
 | Prisma does not model CHECK constraints | constraint lost in a later migration | constraints in SQL migrations, covered by repository integration tests |
 | Maestro cannot run in Docker | E2E regressions slip through clan validation | no acceptance criterion depends only on Maestro; flows run locally before each release |
 | Automated a11y checks cover only part of WCAG 2.1 AA; no manual screen-reader, font-scale or landscape check per ticket (Kübra, 2026-12-10) | a11y defects (reading order, focus, announcements, layout at 200 % font, landscape, comprehensibility) reach `main` unnoticed until the audit; BFSG non-conformance if the audit is skipped | one manual a11y audit before the first release is mandatory and blocks it; its results form `docs/accessibility.md`; strict automated checks in every UI ticket (§7); findings become TDD bug tickets |
-| Large Must scope (B-01..B-09) | delay | cut order in the backlog |
+| Large Must scope (B-01..B-10, B-14..B-17); no effort estimate (backlog D11) | delay | cut order in the backlog; estimate after the first tickets |
+| Push (M2b) needs a development build (no remote push in Expo Go on Android since SDK 53), an FCM credential and the paid Apple account; delivery cannot be tested headless in Docker | M2b slips if accounts or builds are late; a push bug reaches `main` unnoticed | developer accounts in M0 (track S step 1); first dev build with `expo-notifications` right after M2; ticket ACs test token registration, content-free payload and Expo ticket/receipt handling with a fake adapter; real delivery goes into the pre-release audit (question to Kübra, see feature design `notifications`) |
+| EAS free plan: 15 builds per platform per month, low-priority queue | test builds for stakeholders, dev builds and the SDK upgrade compete for the quota; a queue wait delays a release | build only when needed (no build per ticket); watch the quota; paid plan only by Kübra's decision |
+| Test builds after M1 need a reachable API, but B-14 sits in M5 | stakeholders cannot test; testers cannot be recruited early | split B-14 in time: server + API live before the first stakeholder build, backups + tested restore before the first tester with real data (roadmap track S) |
+| Google closed test for new personal accounts: at least 12 testers opted in for 14 days in a row; only Android testers with a Google account count | production access blocked; with 15 to 20 testers in total the number may fall below 12 Android users | recruit at least 15 Android testers (20 is safer) in addition to any iOS testers; start right after M2 and keep the 14 days running; plan time for a repeat (question to Kübra) |
+| Private-person store accounts publish personal data: Apple shows the legal name as seller; the Apple support URL must show a postal address, email and phone; an EU trader declaration shows address and phone on both stores; the German imprint needs name, address and email | Kübra's name and address become public | decision by Kübra before account creation (backlog D12), see knowledge note; one contact data set used on all pages |
+| Google requires a web page where users request account deletion, and acceptance of terms before posting content | rejection in review if missing | one page on the static site (deletion request path, names the app); terms acceptance in the sign-up consent of B-01; terms text in B-15 (question to Kübra) |
 | Expo SDK upgrades 3×/year | drift | planned chore ticket per SDK release |
 | TypeScript pinned to `~6.0` (deviation, reported by backend-developer 2026-12-09): typescript-eslint and ts-jest do not support TS 7 yet | lagging behind the current major; a later jump is bigger | keep the pin; chore ticket to move to TS 7 once typescript-eslint and ts-jest support it |
 | Prisma pinned to `^7.10.1` (deviation, reported by backend-developer 2026-12-09): `latest` on npm is `8.0.0-rc` | an unpinned install would pull a release candidate | keep the pin (matches "Prisma ORM 7" in the ADR); upgrade to 8 only after a stable release, as its own ticket |

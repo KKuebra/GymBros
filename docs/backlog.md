@@ -1,6 +1,6 @@
 # Backlog – GymBro
 
-Status: DRAFT v0.6 (2026-12-10). Updated with Kübra's decisions of 2026-12-10 (D8 to D14): push in the MVP, new items B-14 to B-17, no effort estimate yet, store accounts, store fees, testers. Items marked (A) rest on an assumption, see "Assumptions". Priority is MoSCoW. Most important row on top. Feature folders do not exist yet; they are created at each feature's discovery.
+Status: DRAFT v0.6 (2026-12-10). Store rules verified by the architect against the official Apple and Google documentation (2026-12-10, see [knowledge note](shared/knowledge/store-publishing-rules.md)); the "to verify" points are resolved, see the notes at D12, B-17 and "Open questions". Updated with Kübra's decisions of 2026-12-10 (D8 to D14): push in the MVP, new items B-14 to B-17, no effort estimate yet, store accounts, store fees, testers. Items marked (A) rest on an assumption, see "Assumptions". Priority is MoSCoW. Most important row on top. Feature folders do not exist yet; they are created at each feature's discovery.
 
 Changes from v0.5: B-10 push raised from Should to Must and moved into the MVP as block M2b (D8). Posts (B-07) stay in the MVP (D9). New items B-14 operations, B-15 legal pages, B-16 store listings, B-17 support contact (D10). No effort estimate for now (D11). Store accounts run on Kübra as a private person (D12), store fees are outside the 20 EUR/month budget (D13), testers are stakeholders plus members of the 3 start gyms (D14). Cut-first order adjusted.
 
@@ -33,9 +33,9 @@ Changes from v0.5: B-10 push raised from Should to Must and moved into the MVP a
 | D9 | Training posts | B-07 stays in the MVP. Order: M3 Safety, M4 Posts, M5 Release. Under time pressure M4 can move behind release 1 without rework. (2026-12-10) |
 | D10 | Items for operation and publishing | New Must items: B-14 operations (production server, backups, tested restore, running production API for store review), B-15 privacy policy and imprint as a published web page, B-16 store listings. B-17 support / contact URL is added too. (2026-12-10) |
 | D11 | Effort estimate | None now. "Schedule: open" stays. An estimate is made only after the first tickets, with real experience values. (2026-12-10) |
-| D12 | Store accounts | Apple and Google accounts run on Kübra as a private person. To verify: which personal data is then publicly shown in the stores. (2026-12-10) |
+| D12 | Store accounts | Apple and Google accounts run on Kübra as a private person. Verified 2026-12-10 ([knowledge note](shared/knowledge/store-publishing-rules.md)): Apple shows the legal name as seller; Google shows the legal name, country and developer email; the Apple support URL must show address, email and phone; an EU trader declaration additionally shows address and phone on both stores. Kübra to accept, see "Open questions". (2026-12-10) |
 | D13 | Store fees | Apple and Google fees are outside the operating budget of 20 EUR/month (same as architecture §9). (2026-12-10) |
-| D14 | Testers | Stakeholders plus members of the 3 start gyms, together about 15 to 20 people. The list is built from M1 on. (2026-12-10) |
+| D14 | Testers | Stakeholders plus members of the 3 start gyms, together about 15 to 20 people. The list is built from M1 on. Verified: Google needs at least 12 Android testers opted in for 14 days in a row, so the Android share matters, see "Open questions". (2026-12-10) |
 
 ## Backlog
 
@@ -54,7 +54,7 @@ Changes from v0.5: B-10 push raised from Should to Must and moved into the MVP a
 | B-14 | Operations: production server, backups, a restore that has been tested, and a running production API that store reviewers can use | Without a live API the app cannot be reviewed or used; without a tested restore, data loss is a risk | Must | Open | docs/features/operations/ |
 | B-15 | Privacy policy and imprint as a published web page (public URL) | Both stores require a privacy policy URL; GDPR and German law require the imprint | Must | Open | docs/features/legal-pages/ |
 | B-16 | Store listings for the Apple App Store and Google Play: texts, screenshots, icon, app identity (name, bundle ID / package name) | No listing, no publication | Must | Open | docs/features/store-listing/ |
-| B-17 | Support / contact URL (a public page or address where users reach us). To verify: whether both stores require it | Apple is expected to ask for a support URL (to verify); users need a way to reach us; the report flow (B-08) needs a published contact | Must (to verify, Should if neither store requires it) | Open | docs/features/support-contact/ |
+| B-17 | Support / contact URL (a public page where users reach us; carries the account-deletion request page that Google requires) | Apple requires a support URL that shows contact data; Apple's rules for user content ask for a published contact; users need a way to reach us; Google needs a web page for account deletion requests (same site) | Must (verified: Apple requires a support URL with real contact data) | Open | docs/features/support-contact/ |
 | B-11 | Reactions on posts (likes), comments | More interaction on posts | Could | Open | docs/features/post-interaction/ |
 | B-12 | Wellpass verification, gym membership proof (code / QR) | Closes the known abuse hole | Could | Open | docs/features/membership-proof/ |
 | B-13 | Shared workout planning (propose a session, time and focus) | Turns a match into an appointment | Could | Open | docs/features/session-planning/ |
@@ -65,7 +65,7 @@ Location-based matching across several gyms stays out of the MVP as a feature (n
 
 ### Must share and cut-first order
 
-Must is now B-01 to B-10 and B-14 to B-17 (B-17 to verify). That is clearly above the rule of about 60 % of the planned work, and the Must items alone are a large release. This is a scope risk, not a decision I can fix by prioritizing: Kübra chose chat, posts and push into the MVP knowingly (D8, D9). There is no effort estimate yet (D11); whether it fits can only be judged once the first tickets give experience values. B-14 to B-17 are mostly small or operational; B-14 is the larger one. If time runs short, proposed cut order, without dropping safety, accessibility or GDPR:
+Must is now B-01 to B-10 and B-14 to B-17. That is clearly above the rule of about 60 % of the planned work, and the Must items alone are a large release. This is a scope risk, not a decision I can fix by prioritizing: Kübra chose chat, posts and push into the MVP knowingly (D8, D9). There is no effort estimate yet (D11); whether it fits can only be judged once the first tickets give experience values. B-14 to B-17 are mostly small or operational; B-14 is the larger one. If time runs short, proposed cut order, without dropping safety, accessibility or GDPR:
 1. B-07 posts (largest moderation and storage load; M4 moves behind release 1 without rework, D9).
 2. Wellpass cross-gym visibility within B-02 / B-05 / B-07 (fall back to own gym for all). Note: since D3 this also affects who is shown in each gym, not only who can see what.
 3. B-10 push (fall back to in-app badge on open). It is no longer the first candidate, because it supports the success measure (D8).
@@ -152,6 +152,12 @@ Marked (A) above. All are unconfirmed unless stated. Assumptions from v0.2 remai
 
 Answered: display name, level form, Wellpass, success measure (v0.3), start size (D5), target value (D6), sign-in (D7), push, posts, new items, estimate, store accounts, store fees, testers (D8 to D14); see "Decisions by Kübra".
 
-No open product questions at the moment. Two points are "to verify" against the official store documentation, by the architect, not decisions for Kübra:
-- Whether both stores require a support / contact URL (affects the priority of B-17).
-- Which personal data of a private-person account is publicly shown in the stores (D12), and whether that is acceptable to Kübra once known.
+The two "to verify" points are resolved (architect, 2026-12-10, [knowledge note](shared/knowledge/store-publishing-rules.md)):
+- Support / contact URL: Apple requires it and it must show real contact data; Google has no such required field. B-17 stays Must.
+- Data shown for a private-person account (D12): see D12. Needs Kübra's acceptance (question 1 below).
+
+Questions for Kübra, raised by the verification (recommendations in the architect's report):
+1. Accept that her legal name (both stores) and a postal address, email and phone (Apple support page; imprint; stores if she declares trader status) become public? Also: her trader declaration.
+2. Google test: are 15 to 20 testers enough? Only Android testers count, at least 12 for 14 days.
+3. Scope: terms of use / community rules text and acceptance at sign-up (Google requires acceptance before users post content) added to B-01 and B-15?
+4. Order: server and API live before the first stakeholder test build (after M1), not only in M5.
