@@ -29,6 +29,18 @@ services:
   shared:
     <<: *node
 
+  # A `volumes` key replaces the merged list, so it is repeated in full plus
+  # the mobile node_modules volume.
+  mobile:
+    <<: *node
+    volumes:
+      - ${WORKTREE_PATH}:/workspace
+      - /workspace/node_modules
+      - /workspace/apps/api/node_modules
+      - /workspace/apps/mobile/node_modules
+      - /workspace/packages/shared/node_modules
+      - agentic_npm_cache:/root/.npm
+
   # Needed with validate.test_database: true.
   postgres:
     image: postgres:18

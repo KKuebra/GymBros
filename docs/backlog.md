@@ -1,8 +1,8 @@
 # Backlog – GymBro
 
-Status: DRAFT v0.5 (2026-12-09). Updated with Kübra's decisions on the success target (D6) and sign-in (D7). Items marked (A) rest on an assumption, see "Assumptions". Priority is MoSCoW. Most important row on top. Feature folders do not exist yet; they are created at each feature's discovery.
+Status: DRAFT v0.6 (2026-12-10). Store rules verified by the architect against the official Apple and Google documentation (2026-12-10, see [knowledge note](shared/knowledge/store-publishing-rules.md)); the "to verify" points are resolved, see the notes at D12, B-17 and "Open questions". Updated with Kübra's decisions of 2026-12-10 (D8 to D14): push in the MVP, new items B-14 to B-17, no effort estimate yet, store accounts, store fees, testers. Items marked (A) rest on an assumption, see "Assumptions". Priority is MoSCoW. Most important row on top. Feature folders do not exist yet; they are created at each feature's discovery.
 
-Changes from v0.4: no target value for the success measure, the first weeks are the baseline (D6, confirmed; was an assumption). Sign-in is email and password with email verification and "forgot password" (D7); B-01 and assumption 1 adjusted.
+Changes from v0.5: B-10 push raised from Should to Must and moved into the MVP as block M2b (D8). Posts (B-07) stay in the MVP (D9). New items B-14 operations, B-15 legal pages, B-16 store listings, B-17 support contact (D10). No effort estimate for now (D11). Store accounts run on Kübra as a private person (D12), store fees are outside the 20 EUR/month budget (D13), testers are stakeholders plus members of the 3 start gyms (D14). Cut-first order adjusted.
 
 ## Problem and frame
 
@@ -10,24 +10,32 @@ Changes from v0.4: no target value for the success measure, the first weeks are 
 - Concept: Tinder-like app. Onboarding with a level form, one-photo profile, swipe on people from the own gym, match when both swipe right, then a 1:1 chat. Instant photo posts from training, visible to the own gym only.
 - Platform: native app, React Native, iOS and Android.
 - Hosting: EU cloud, GDPR-compliant. Personal data (including photos and birth date) is processed.
-- Operating budget: up to about 20 EUR/month. See "Budget risks".
+- Operating budget: up to about 20 EUR/month. Store fees are not part of it (D13). See "Budget risks".
 - BFSG / WCAG 2.1 AA is mandatory (part of every Must, never optional).
 - Backend stack: open, proposed later by the software-architect.
 - Age: 18+ only, self-declared via birth date.
 - Gym access: self-declared, no verification. Gym chosen from a hand-maintained list. Wellpass is an unverified checkbox. Wellpass works both ways: Wellpass users see people and posts of all gyms, and are shown to all gyms (swipe deck and post feed). There is no opt-out. Abuse risk is known and accepted by Kübra.
 - Privacy of identity: only a display name is shown (first name or nickname, free choice). The full name is never visible to other users.
+- Schedule: open. No effort estimate now; it follows after the first tickets, with real experience values (D11).
 
-## Decisions by Kübra (2026-12-09)
+## Decisions by Kübra
 
 | # | Question | Decision |
 |---|---|---|
-| D1 | Display name | First name or nickname, freely chosen by the user. The full name is never visible. |
-| D2 | Level form | Self-assessment per category (Bodybuilding, Boxing, Cardio, Strength) with levels such as Beginner, Intermediate, Pro, each with a clear description. No computation. At least one category must be rated (kept). |
-| D3 | Wellpass | Two-sided: Wellpass users see all gyms and appear in all gyms, in swipe deck and post feed. No opt-out. |
-| D4 | Success measure | Share of matches with at least one chat message. |
-| D5 | Start size | 3 gyms in Kübra's city and about 200 users at the beginning. |
-| D6 | Target value for the success measure | No target value. The first weeks after launch are the baseline; a target is set only once real numbers exist. |
-| D7 | Sign-in | Email and password, including email verification and "forgot password". No social logins. |
+| D1 | Display name | First name or nickname, freely chosen by the user. The full name is never visible. (2026-12-09) |
+| D2 | Level form | Self-assessment per category (Bodybuilding, Boxing, Cardio, Strength) with levels such as Beginner, Intermediate, Pro, each with a clear description. No computation. At least one category must be rated (kept). (2026-12-09) |
+| D3 | Wellpass | Two-sided: Wellpass users see all gyms and appear in all gyms, in swipe deck and post feed. No opt-out. (2026-12-09) |
+| D4 | Success measure | Share of matches with at least one chat message. (2026-12-09) |
+| D5 | Start size | 3 gyms in Kübra's city and about 200 users at the beginning. (2026-12-09) |
+| D6 | Target value for the success measure | No target value. The first weeks after launch are the baseline; a target is set only once real numbers exist. (2026-12-09) |
+| D7 | Sign-in | Email and password, including email verification and "forgot password". No social logins. (2026-12-09) |
+| D8 | Push notifications | B-10 is part of the MVP as its own block M2b directly after M2 (swipe, match, chat). Priority raised to Must. Reason: success measure D4 (matches with chat) needs people to notice new matches and messages. B-10 stays cuttable if Kübra decides so. (2026-12-10) |
+| D9 | Training posts | B-07 stays in the MVP. Order: M3 Safety, M4 Posts, M5 Release. Under time pressure M4 can move behind release 1 without rework. (2026-12-10) |
+| D10 | Items for operation and publishing | New Must items: B-14 operations (production server, backups, tested restore, running production API for store review), B-15 privacy policy and imprint as a published web page, B-16 store listings. B-17 support / contact URL is added too. (2026-12-10) |
+| D11 | Effort estimate | None now. "Schedule: open" stays. An estimate is made only after the first tickets, with real experience values. (2026-12-10) |
+| D12 | Store accounts | Apple and Google accounts run on Kübra as a private person. Verified 2026-12-10 ([knowledge note](shared/knowledge/store-publishing-rules.md)): Apple shows the legal name as seller; Google shows the legal name, country and developer email; the Apple support URL must show address, email and phone; an EU trader declaration additionally shows address and phone on both stores. Kübra to accept, see "Open questions". (2026-12-10) |
+| D13 | Store fees | Apple and Google fees are outside the operating budget of 20 EUR/month (same as architecture §9). (2026-12-10) |
+| D14 | Testers | Stakeholders plus members of the 3 start gyms, together about 15 to 20 people. The list is built from M1 on. Verified: Google needs at least 12 Android testers opted in for 14 days in a row, so the Android share matters, see "Open questions". (2026-12-10) |
 
 ## Backlog
 
@@ -39,10 +47,14 @@ Changes from v0.4: no target value for the success measure, the first weeks are 
 | B-04 | Profile with exactly one photo and a display name (first name or nickname, free choice; full name never visible) | What a swipe decision is based on | Must | Open | docs/features/profile/ |
 | B-05 | Swipe: deck of people from the own gym plus Wellpass users from all gyms (Wellpass users: all gyms), filter by sport and level range, swipe right/left. No sorting by level | The core value: finding a suitable partner | Must | Open | docs/features/swipe/ |
 | B-06 | Match and 1:1 chat: match on mutual right swipe, chat opens, matches list, unmatch | Turns a match into contact inside the app; the success measure counts chats per match | Must | Open | docs/features/match-chat/ |
+| B-10 | Push notifications for new match and new chat message (D8, MVP block M2b) | Without it chat and matches are missed; the success measure (matches with chat) depends on people noticing them | Must | Open | docs/features/notifications/ |
 | B-07 | Training posts (instant photos): post a photo from training, feed visible to members of the same gym plus Wellpass users (Wellpass users: all gyms; their posts appear in all gyms). Not ephemeral | Engagement and social proof inside the gym | Must | Open | docs/features/training-posts/ |
 | B-08 | Safety and moderation: report and block users and content, automatic hide above a report threshold until Kübra decides, minimal way for Kübra to review and decide | Required for app store review of user-generated content and for user protection | Must | Open | docs/features/safety/ |
 | B-09 | Gym list maintenance: a few gyms, created by hand by us, users cannot add gyms | Gyms must exist before users can pick one | Must | Open | docs/features/gym-list/ |
-| B-10 | Push notifications for new match and new chat message | Without it chat and matches are missed | Should | Open | docs/features/notifications/ |
+| B-14 | Operations: production server, backups, a restore that has been tested, and a running production API that store reviewers can use | Without a live API the app cannot be reviewed or used; without a tested restore, data loss is a risk | Must | Open | docs/features/operations/ |
+| B-15 | Privacy policy and imprint as a published web page (public URL) | Both stores require a privacy policy URL; GDPR and German law require the imprint | Must | Open | docs/features/legal-pages/ |
+| B-16 | Store listings for the Apple App Store and Google Play: texts, screenshots, icon, app identity (name, bundle ID / package name) | No listing, no publication | Must | Open | docs/features/store-listing/ |
+| B-17 | Support / contact URL (a public page where users reach us; carries the account-deletion request page that Google requires) | Apple requires a support URL that shows contact data; Apple's rules for user content ask for a published contact; users need a way to reach us; Google needs a web page for account deletion requests (same site) | Must (verified: Apple requires a support URL with real contact data) | Open | docs/features/support-contact/ |
 | B-11 | Reactions on posts (likes), comments | More interaction on posts | Could | Open | docs/features/post-interaction/ |
 | B-12 | Wellpass verification, gym membership proof (code / QR) | Closes the known abuse hole | Could | Open | docs/features/membership-proof/ |
 | B-13 | Shared workout planning (propose a session, time and focus) | Turns a match into an appointment | Could | Open | docs/features/session-planning/ |
@@ -53,11 +65,11 @@ Location-based matching across several gyms stays out of the MVP as a feature (n
 
 ### Must share and cut-first order
 
-Must is now B-01 to B-09. That is clearly above the rule of about 60 % of the planned work, and the Must items alone are a large release. This is a scope risk, not a decision I can fix by prioritizing: Kübra chose chat and posts into the MVP knowingly. The architect's estimate must show whether it fits. If time runs short, proposed cut order, without dropping safety, accessibility or GDPR:
-1. B-10 push (already Should; fall back to in-app badge on open).
-2. B-07 posts (largest moderation and storage load; can ship in a second release after swipe and chat).
-3. Wellpass cross-gym visibility within B-02 / B-05 / B-07 (fall back to own gym for all). Note: since D3 this also affects who is shown in each gym, not only who can see what.
-Kübra decides; this is only a proposal.
+Must is now B-01 to B-10 and B-14 to B-17. That is clearly above the rule of about 60 % of the planned work, and the Must items alone are a large release. This is a scope risk, not a decision I can fix by prioritizing: Kübra chose chat, posts and push into the MVP knowingly (D8, D9). There is no effort estimate yet (D11); whether it fits can only be judged once the first tickets give experience values. B-14 to B-17 are mostly small or operational; B-14 is the larger one. If time runs short, proposed cut order, without dropping safety, accessibility or GDPR:
+1. B-07 posts (largest moderation and storage load; M4 moves behind release 1 without rework, D9).
+2. Wellpass cross-gym visibility within B-02 / B-05 / B-07 (fall back to own gym for all). Note: since D3 this also affects who is shown in each gym, not only who can see what.
+3. B-10 push (fall back to in-app badge on open). It is no longer the first candidate, because it supports the success measure (D8).
+Kübra decides; this is only a proposal. B-14 to B-17 are store and legal prerequisites and cannot be cut while the app is to be published.
 
 ## Success measure
 
@@ -78,14 +90,14 @@ My product judgment, not data; all figures below are derived from D5 and not mea
 
 ## Budget risks (20 EUR/month)
 
-Hints for the architect to check. I make no cost estimate and no technology choice.
+Hints for the architect to check. I make no cost estimate and no technology choice. Store fees (Apple, Google) are outside this budget (D13).
 
 | Risk | Why it could break the budget | Related |
 |---|---|---|
 | Image storage and delivery | Profile photos and, above all, training posts (non-ephemeral, growing without bound) plus bandwidth for the feed. Posts are the main cost driver; their volume has no natural limit. Wellpass users appear in all gyms, so their posts reach every feed | B-04, B-07 |
 | Real-time chat | Needs a persistent connection or equivalent; cost and hosting tier depend on concurrent users | B-06 |
-| Push notifications | Delivery services may be free at low volume but depend on provider and backend | B-10 |
-| Backend and database in the EU | An always-on service plus a managed database may already use most of the budget by itself | all |
+| Push notifications | Now part of the MVP (D8). Delivery services may be free at low volume but depend on provider and backend | B-10 |
+| Backend and database in the EU | An always-on service plus a managed database may already use most of the budget by itself. Backups and a tested restore (B-14) belong to this | all, B-14 |
 | Moderation | No external image filter, so no tool cost, but manual effort by Kübra; auto-hide limits damage, not workload | B-08 |
 
 The question for the architect: does the Must set fit 20 EUR/month at the expected user count, and where is the limit (users, photo size, posts per day)? If not, the cheapest levers from a product view are a limit on post volume or retention, smaller images, and the cut order above. The expected user count is the start size from D5 (about 200 users, 3 gyms).
@@ -133,9 +145,19 @@ Marked (A) above. All are unconfirmed unless stated. Assumptions from v0.2 remai
 13. (A) Three levels per category (Beginner, Intermediate, Pro), the same scale for all categories. Kübra said "levels such as"; the final set and the description texts are defined in the level-form discovery.
 14. (A) The display name can be changed later by the user; it need not be unique.
 15. (A) Wellpass is a profile setting the user can change later (an unverified checkbox). When it is removed, the user is shown in the own gym only again.
+16. (A) The privacy policy, the imprint and the support contact (B-15, B-17) can live on one small public website; they do not need to be separate products.
+17. (A) Push (B-10) covers new match and new chat message only, as in the item text; no other notification types in the MVP.
 
 ## Open questions
 
-Answered: display name, level form, Wellpass, success measure (v0.3), start size (D5), target value (D6), sign-in (D7); see "Decisions by Kübra".
+Answered: display name, level form, Wellpass, success measure (v0.3), start size (D5), target value (D6), sign-in (D7), push, posts, new items, estimate, store accounts, store fees, testers (D8 to D14); see "Decisions by Kübra".
 
-No open product questions at the moment.
+The two "to verify" points are resolved (architect, 2026-12-10, [knowledge note](shared/knowledge/store-publishing-rules.md)):
+- Support / contact URL: Apple requires it and it must show real contact data; Google has no such required field. B-17 stays Must.
+- Data shown for a private-person account (D12): see D12. Needs Kübra's acceptance (question 1 below).
+
+Questions for Kübra, raised by the verification (recommendations in the architect's report):
+1. Accept that her legal name (both stores) and a postal address, email and phone (Apple support page; imprint; stores if she declares trader status) become public? Also: her trader declaration.
+2. Google test: are 15 to 20 testers enough? Only Android testers count, at least 12 for 14 days.
+3. Scope: terms of use / community rules text and acceptance at sign-up (Google requires acceptance before users post content) added to B-01 and B-15?
+4. Order: server and API live before the first stakeholder test build (after M1), not only in M5.

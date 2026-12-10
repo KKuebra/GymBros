@@ -14,6 +14,8 @@ apps/api/src/database/generated/
 
 # KübrasClan local state
 .agentic/state.db
+.agentic/state.db-shm
+.agentic/state.db-wal
 .agentic/workflow.local.yaml
 
 # OS and editor
