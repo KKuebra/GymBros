@@ -2,7 +2,7 @@
 
 ## 1. Understand the product (5 min)
 
-- [`backlog.md`](backlog.md): what GymBro is, Must/Should features, Kübra's decisions.
+- [`backlog.md`](backlog.md): what GymBros is, Must/Should features, Kübra's decisions.
 - [`architecture.md`](architecture.md) §1–§3: quality goals, system context, building blocks.
 - ADR [`shared/decisions/2026-12-09-tech-stack.md`](shared/decisions/2026-12-09-tech-stack.md):
   why Expo + NestJS + PostgreSQL on one Hetzner server.

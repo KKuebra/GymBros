@@ -200,7 +200,7 @@ a match.
 | i18n | `i18next` keys from day one, German only; API returns codes, never text |
 | IDs | UUID (PostgreSQL 18 `uuidv7()`); no sequence numbers outside the DB |
 | API | REST `/v1`, camelCase JSON, cursor pagination, OpenAPI from `@nestjs/swagger`; shared types in `packages/shared`; Socket.IO events typed in `packages/shared` |
-| Accessibility | Swipe always has button alternatives (WCAG 2.5.1); every interactive element has role + label; font scaling never disabled; contrast via theme tokens (`docs/styleguide.md`) |
+| Accessibility | Swipe always has button alternatives (WCAG 2.5.1); every interactive element has role + label; font scaling never disabled; contrast via theme tokens (`docs/styleguide.md`); verified by automated checks per ticket and one manual audit before the first release (§7) |
 
 ## 7. Test strategy
 
@@ -210,20 +210,35 @@ a match.
 | Component | Jest + React Native Testing Library, queries by role and accessible name | – | yes |
 | Integration | – | repositories + services against real PostgreSQL 18 (`ticket_<id>`), migrations applied first | yes |
 | API / contract | – | Jest + supertest through HTTP: status, problem details, auth ("no token", "other user's resource"), visibility rules; Socket.IO gateway tests with `socket.io-client` | yes |
-| E2E | Maestro flows for main journeys (sign-in, onboarding, swipe → match → chat, post, report) | – | no, local on macOS (iOS simulator / Android emulator) |
+| E2E | Maestro flows for main journeys (sign-in, onboarding, swipe → match → chat, post, report); regression suite, not an acceptance gate (see below) | – | no, local on macOS (iOS simulator / Android emulator) |
 
 - **Validation commands per ticket** (in `.agentic/workflow.yaml`): `npm ci`, lint, `tsc --noEmit`,
   `jest` for touched workspaces, for `api` also `prisma migrate deploy` + integration/API tests.
 - **Bugs: TDD.** A failing reproduction test at the lowest level that shows the bug, then the fix.
 - **Features:** every acceptance criterion id appears in a test name.
-- **Accessibility (BFSG) in every UI ticket:**
-  - automated: RNTL queries by role/name only (an element not found by role/name is an a11y
-    finding); tests for accessibility state (disabled, selected) and announced errors; lint
-    forbids `allowFontScaling={false}`.
-  - per ticket, manual and recorded in `test-report.md`: VoiceOver (iOS) and TalkBack (Android)
-    smoke test of the changed flow, 200 % font size, dark mode contrast.
-  - per release: Xcode Accessibility Inspector and Android Accessibility Scanner audit, results
-    in `docs/accessibility.md` (conformance statement and known limitations).
+- **No manual tests in tickets** (Kübra, 2026-12-10, [ADR](shared/decisions/2026-12-10-no-manual-tests-in-tickets.md)).
+  Every acceptance criterion must be verifiable headless by the validation commands above:
+  unit, component, integration, API or E2E tests, automated a11y checks, lint, or a command with
+  an exit code. A criterion that needs a human look, a screen reader or a device is rewritten into
+  something automatable or moved to the pre-release audit below; `test-report.md` lists automated
+  results only.
+- **Accessibility (BFSG) in every UI ticket, automated only:** RNTL queries by role/name only (an
+  element not found by role/name is an a11y finding); tests for accessibility state (disabled,
+  selected), labels, roles and announced errors; theme-token contrast checked by a unit test
+  against the 4.5:1 / 3:1 limits; lint forbids `allowFontScaling={false}`.
+- **Once before the first release: manual a11y audit** (not a ticket check). Covers VoiceOver (iOS)
+  and TalkBack (Android) on the main journeys, 200 % font size, landscape, dark mode contrast,
+  Xcode Accessibility Inspector, Android Accessibility Scanner, and comprehensibility of texts
+  and errors. Results and known limitations go into `docs/accessibility.md`, the basis of the
+  BFSG conformance statement. Findings become bug tickets (TDD, with an automated test that
+  keeps the fix). Repeat the audit only after major UI changes.
+- **Residual risk:** automated checks cover only part of WCAG 2.1 AA (roughly the machine-testable
+  criteria: names, roles, states, contrast values). Screen-reader reading order and announcements,
+  focus behaviour, layout at 200 % font and in landscape, and understandability stay unverified
+  until the audit (see §9).
+- **E2E (Maestro):** flows are automated but need a simulator or emulator, so they are not part of
+  the Docker validation. No acceptance criterion may depend only on a Maestro flow; Maestro serves
+  as a regression suite that Kübra can run locally before a release.
 - **Security basics** in API tests for every protected endpoint: unauthenticated, other user,
   blocked user, other gym, invalid and oversized input.
 - **Auth tests** (account tickets): same response for existing and unknown email (sign-up, sign-in,
@@ -238,6 +253,7 @@ a match.
 | Date | Title | Status | Link |
 |---|---|---|---|
 | 2026-12-09 | Tech stack, hosting and test strategy | accepted | [ADR](shared/decisions/2026-12-09-tech-stack.md) |
+| 2026-12-10 | No manual tests in tickets; one manual a11y audit before release | accepted | [ADR](shared/decisions/2026-12-10-no-manual-tests-in-tickets.md) |
 
 ## 9. Running costs, limits and risks
 
@@ -315,7 +331,8 @@ under half of every resource; the budget holds with ~4.7 EUR headroom.
 | Email is now required for sign-up and password reset; Brevo free has 300/day and a "Sent with Brevo" footer | no verification or reset mails on a launch-day spike; branding in security mails | gyms launch on different days (decided); footer accepted for the MVP (Kübra, 2026-12-09); per-email/IP limits on mail endpoints; mailer behind an adapter, switch to Scaleway TEM (≤ 0.30 EUR gross/month) if the limit or footer becomes a problem; verify limits in the Brevo account before launch (help-center pages not reachable on 2026-12-09) |
 | Email deliverability (codes land in spam) | users cannot verify or reset | own domain with SPF, DKIM and DMARC at the provider; plain-text plus simple HTML mails |
 | Prisma does not model CHECK constraints | constraint lost in a later migration | constraints in SQL migrations, covered by repository integration tests |
-| Maestro and screen-reader tests cannot run in Docker | regressions slip through | recorded as manual steps in `test-report.md`, run before each release |
+| Maestro cannot run in Docker | E2E regressions slip through clan validation | no acceptance criterion depends only on Maestro; flows run locally before each release |
+| Automated a11y checks cover only part of WCAG 2.1 AA; no manual screen-reader, font-scale or landscape check per ticket (Kübra, 2026-12-10) | a11y defects (reading order, focus, announcements, layout at 200 % font, landscape, comprehensibility) reach `main` unnoticed until the audit; BFSG non-conformance if the audit is skipped | one manual a11y audit before the first release is mandatory and blocks it; its results form `docs/accessibility.md`; strict automated checks in every UI ticket (§7); findings become TDD bug tickets |
 | Large Must scope (B-01..B-09) | delay | cut order in the backlog |
 | Expo SDK upgrades 3×/year | drift | planned chore ticket per SDK release |
 | TypeScript pinned to `~6.0` (deviation, reported by backend-developer 2026-12-09): typescript-eslint and ts-jest do not support TS 7 yet | lagging behind the current major; a later jump is bigger | keep the pin; chore ticket to move to TS 7 once typescript-eslint and ts-jest support it |
