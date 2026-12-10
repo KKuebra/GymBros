@@ -54,8 +54,10 @@ ticket_provider: local
 # `lint` = ESLint + tsc --noEmit of the workspace; `test` = Jest.
 # Every command starts with `npm ci` because each run is a fresh container;
 # node_modules live in container volumes, not in the worktree.
-# apps/mobile: the frontend-developer adds a `mobile` service here and in the
-# compose file when the app is scaffolded.
+# `mobile` exists before apps/mobile does: clan reads this file from the main
+# checkout at start, not from the ticket worktree. Its commands fail until the
+# scaffold ticket creates the @gymbro/mobile workspace; that ticket only refines
+# them. Mobile needs no database.
 validate:
   compose_file: .agentic/docker/compose.yml
   test_database: true # per-ticket PostgreSQL database for the API
@@ -77,6 +79,21 @@ validate:
           npm ci &&
           npm run build:shared &&
           npm run lint --workspace @gymbro/api
+    mobile:
+      test:
+        - sh
+        - -c
+        - >-
+          npm ci &&
+          npm run build:shared &&
+          npm run test --workspace @gymbro/mobile
+      lint:
+        - sh
+        - -c
+        - >-
+          npm ci &&
+          npm run build:shared &&
+          npm run lint --workspace @gymbro/mobile
     shared:
       test:
         - sh
