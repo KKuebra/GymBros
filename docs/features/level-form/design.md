@@ -59,7 +59,7 @@ Migration (GB-014): new table with CHECKs as SQL.
 |---|---|---|---|
 | template | `FormScreen` | reused (GB-008) | `shared/ui/templates` |
 | molecule | `ChoiceGroup` (option with description, "selected" by icon + text) | reused (GB-008) | `shared/ui/molecules` |
-| molecule | `FormError` ("Bewerte mindestens eine Sportart.", AC-4, AC-A5) | reused (GB-008) | `shared/ui/molecules` |
+| molecule | `FormError` ("Wähle mindestens eine Sportart.", AC-4, AC-A5) | reused (GB-008) | `shared/ui/molecules` |
 | organism | `StateView` | reused (GB-008) | `shared/ui/organisms` |
 | organism | `CategoryLevelGroup` | new | `features/level-form/components` |
 | molecule | `LevelSummary` | new | `features/level-form/components` (exported) |

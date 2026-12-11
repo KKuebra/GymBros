@@ -101,6 +101,12 @@ leave without saving, and cannot remove the photo without replacing it.
   hooks invalidate the keys above; this screen refetches on focus or on invalidation).
 - **FR-4** — The screen shows only what the user may see of themselves; it never shows the email,
   birth date or user id.
+- **FR-4a** — Saved notice: when the route parameter `notice=saved` is present (set by GB-022
+  after saving the gym or Wellpass, by GB-023 after saving the levels, and by FR-7 after saving
+  name or photo; no personal data), `OwnProfileScreen` shows the status text
+  "Gespeichert." at the top of the loaded profile, above the photo (role `status`, icon plus text,
+  announced once). Any other value shows nothing. The notice does not move the accessibility focus
+  and does not depend on the three queries beyond being shown with the loaded profile.
 
 ### Edit name and photo
 
@@ -120,7 +126,8 @@ leave without saving, and cannot remove the photo without replacing it.
   current one. Name changed → `PATCH /me/profile {displayName}` (trimmed). All authenticated. While
   any request is pending the primary button is `loading`, the photo buttons and the field are
   disabled, "Wird hochgeladen …" is shown when a photo is uploading. When all needed requests
-  succeed: invalidate `["profile"]` and `["me"]`, announce "Gespeichert." and go back.
+  succeed: invalidate `["profile"]` and `["me"]` and navigate to `(app)/index?notice=saved`; the
+  screen makes no announcement of its own (the notice of FR-4a announces "Gespeichert." once).
 - **FR-8** — Errors: photo `400` (`UNSUPPORTED_FORMAT`, `TOO_LARGE`) → the texts of GB-024; the chosen
   new photo is cleared (the current photo is kept), the name edit is kept, **no** name request is
   sent; name `400` → name texts of GB-024; if the photo had succeeded before, the `FormError`
@@ -166,6 +173,12 @@ locationLabel:"Nord"}, hasWellpass:true}`; ratings boxing `intermediate`, streng
   after `["gym-membership"]` is invalidated, Then the row shows the new gym name without
   restarting the app; likewise for the levels list after `["level-ratings"]` and for name and photo
   after `["profile"]`.
+- **AC-5a** — (FR-4a, gym-membership AC-9, level-form AC-10, AC-8) Given the route `(app)/index` with `notice=saved` and
+  the three resources loaded, Then the text "Gespeichert." is visible above the photo (role
+  `status`, with an icon hidden from assistive technology), it is announced once, and the
+  accessibility focus stays on the title; given no parameter or `notice=foo`, no such text exists
+  and nothing is announced; the a11y helper reports no violation in the state with the notice at
+  font scale 2.
 - **AC-6** — (A2) Given the three requests pending, Then `StateView` loading "Dein Profil wird
   geladen …" with `busy`; given one of them fails (`NetworkError` or `500`), Then the error text
   "Dein Profil konnte nicht geladen werden. Prüfe dein Netz und versuche es erneut." with a button
@@ -182,8 +195,8 @@ locationLabel:"Nord"}, hasWellpass:true}`; ratings boxing `intermediate`, streng
   "entfernen" or "löschen"; focus on the title on mount.
 - **AC-8** — (AC-17) Given the name changed to `"  Max  "` and no new photo, When "Speichern" is
   pressed and the mock answers `200`, Then exactly one `PATCH /me/profile {displayName:"Max"}` is
-  sent and no photo request; `["profile"]` and `["me"]` are invalidated; "Gespeichert." is announced
-  once; the screen goes back.
+  sent and no photo request; `["profile"]` and `["me"]` are invalidated; no `announceForAccessibility`
+  call is made; the route becomes `(app)/index` with the parameter `notice=saved` (no other parameter).
 - **AC-9** — (AC-17) Given the name `""`, `"   "`, 31 characters and `"A\nB"`, Then no request is
   sent, the name error of GB-024 appears (announced), the summary has focus, entries are kept; given
   `"a"` and 30 emoji, it saves.
@@ -192,7 +205,7 @@ locationLabel:"Nord"}, hasWellpass:true}`; ratings boxing `intermediate`, streng
   once), the preview shows the new photo named "Profilfoto von Jörg 💪"; When "Speichern" is pressed,
   exactly one `PUT /me/profile/photo` with `form` `{photo:{uri, name:"photo.jpg", type:"image/jpeg"}}`
   is sent and no `PATCH`; "Wird hochgeladen …" is shown while pending; on `200` the queries are
-  invalidated and the screen goes back.
+  invalidated and the route becomes `(app)/index?notice=saved`.
 - **AC-11** — (AC-18) Given both name and photo changed, Then the `PUT` is sent first and, after it
   succeeds, the `PATCH`; given the `PUT` fails with `UNSUPPORTED_FORMAT`, Then no `PATCH` is sent,
   the new photo is cleared (status "Aktuelles Foto."), the name edit stays, the photo error text of
@@ -267,7 +280,7 @@ locationLabel:"Nord"}, hasWellpass:true}`; ratings boxing `intermediate`, streng
   AC-21); 1.3.2 / 2.4.3 order and focus (AC-1, AC-7); 1.4.1 not by colour alone (kit); 1.4.3 token
   contrast; 1.4.4 / 1.4.10 200 % font and no fixed sizes (AC-2, AC-21); 2.1.1 / 2.4.7 keyboard,
   switch, visible focus (kit); 2.5.3 label in name; 2.5.5-equivalent 48 touch size (AC-21); 3.3.1 /
-  3.3.3 errors in text with suggestion (AC-9, AC-11, AC-12); 4.1.3 status messages ("Gespeichert.",
+  3.3.3 errors in text with suggestion (AC-9, AC-11, AC-12); 4.1.3 status messages ("Gespeichert." announced once by the notice, AC-5a,
   photo status, photo load error, AC-3, AC-8, AC-10). Automated a11y check per screen state.
 - **Security:** authenticated calls only; the token is only sent to the configured API origin
   (GB-024 FR-10); no sensitive value stored or logged (AC-23).
@@ -291,3 +304,8 @@ locationLabel:"Nord"}, hasWellpass:true}`; ratings boxing `intermediate`, streng
   fake timers): AC-1 to AC-19, AC-21, AC-23.
 - File and command checks: AC-20, AC-22. Each test name contains its AC id.
 - No manual tests.
+
+## Changelog
+
+- 2026-12-11: aligned with Kübra's wording / preview round 2 (name/photo save navigates to `(app)/index?notice=saved` instead of announcing; the notice also serves GB-023: FR-4a, FR-7, AC-5a, AC-8, AC-10).
+- 2026-12-11: aligned with preview findings (own profile shows the visible, announced notice "Gespeichert." for `notice=saved`, FR-4a, AC-5a; GB-025 owns the notice, GB-022 passes the parameter).

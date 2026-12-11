@@ -13,7 +13,8 @@ text it is a foreign-language phrase and needs the language marked, `accessibili
 
 - **Logo seen (v0.3):** `apps/Logo.jpeg` (project root `/apps/Logo.jpeg`). The frontend developer
   moves it to `apps/mobile/assets/` later; update the path here then. The yellow and the typography
-  were compared against it by eye (see sections 1 and 6).
+  were compared against it by eye (see sections 1 and 6). **Rule (2026-12-11): the logo always
+  includes the two swoosh arcs; the tagline is optional** (section 8).
 - Brand colours are Kübra's: black, white, yellow. Black and white are exact. Yellow is
   **provisional, read off the logo by eye** (nobody has the hex value and no pixel was sampled).
   All contrast values were **calculated by hand** with the WCAG 2.1 relative
@@ -194,6 +195,12 @@ accent text on light surfaces uses black with a yellow marker or underline. Expo
   does not cut it; the background layer is solid `#000000`. Store assets (App Store 1024 px without
   alpha, Android adaptive foreground/background, splash) are cut from her file by the implementing
   ticket; they are not designed here.
+- **Logo in the UI (Kübra, 2026-12-11):** the logo **always includes the two yellow swoosh arcs**
+  (one above-right, one below-left, together an orbit around the wordmark); a wordmark without the
+  arcs is not the logo. The tagline "NEVER TRAIN ALONE" is **optional** and may be left out where
+  space is short (screen headers, previews). Inside the previews the logo is an inline SVG redrawn
+  from `apps/Logo.jpeg` (system font stands in for the wordmark face); the app uses the original
+  file (cut by the implementing ticket), never this SVG. Minimum height in a screen header: 48.
 - **Accessibility:** the logo is an image with the accessible name "GymBros"; where it sits next to
   the product name as text it is decorative and hidden from screen readers. The claim as text
   (outside the image) is marked as English.
@@ -219,6 +226,18 @@ No open points remain.
 
 No shared components yet (`apps/mobile/src/shared/ui` is not built). Atoms, molecules and organisms
 are listed here by the feature previews as they appear, one line each with level and status.
+
+Built in the previews of `account` and `gym-membership` (2026-12-11; mapped to the GB-008 form kit, not yet code):
+
+| Level | Component | Status |
+|---|---|---|
+| atom | Button (primary, secondary, destructive), TextLink (in-app, external with icon) | GB-008, built in preview |
+| molecule | TextField, PasswordField, CheckboxField, ChoiceGroup, FormError | GB-008, built in preview |
+| molecule | StepHeader ("Schritt x von y" plus bar, D19) | **new**, proposed for GB-008 |
+| molecule | ListRow (settings row with chevron or external icon, danger variant) | **new**, feature level until a second feature needs it |
+| molecule | CodeField, BirthDateField, TermsAcceptance | feature level (`account`) |
+| organism | StateView (loading skeleton, error, empty), MissingGymHint, UnderageNotice | StateView GB-008; the other two feature level |
+| template | FormScreen | GB-008, built in preview |
 
 ## 11. Layout reference (Kübra's draft)
 
@@ -324,3 +343,5 @@ none of these is built because it appears in the draft.
 - 2026-12-09 v1.1 (fix): logo path corrected to `apps/Logo.jpeg` (capital L, as the file is named;
   matters on case-sensitive file systems such as Linux and Docker). No content change.
 - 2026-12-10 v1.2: section 11 now points to the local file `docs/shared/reference/jim-bro.html` (claude.ai link kept as origin), records the personal data check, and adds further layout patterns and a list of accessibility conflicts in the draft with accessible alternatives. No token or colour change. Approved 2026-12-10 under backlog decision D15 (team decides Stage A; Kübra only merges PRs). Only section 11 changed; personal data question decided (demo data may stay, see section 11).
+- 2026-12-11 v1.3: section 10 lists the components built in the `account` and `gym-membership` previews (StepHeader and ListRow are new). No token, colour or rule change. Approved under D15.
+- 2026-12-11 v1.4: logo rule (sections 0 and 8, Kübra's feedback): the logo always includes the two swoosh arcs, the tagline is optional; the previews of `account` and `gym-membership` now draw the logo with both arcs. Section 10 lists the components of the `level-form` and `profile` previews (CategoryLevelGroup, LevelSummary, PhotoPicker, PermissionHint, ProfilePhoto, ProfileSummary); ChoiceGroup gets a neutral "selected" variant for the option "Nicht bewertet". Wording rule for forms: questions are inviting and never ask "how good are you". No token or colour change. Approved under D15.

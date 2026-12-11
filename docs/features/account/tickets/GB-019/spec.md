@@ -102,8 +102,8 @@ and 200 % font size.
   (error text with icon below the group; group `accessibilityHint` = the error; the three
   fields show the 2 px error border). The three values combine to `YYYY-MM-DD` with zero padding.
 - **FR-3** — `TermsAcceptance` is a `CheckboxField`, never pre-checked, with the label of the
-  table, and two `TextLink`s ("Nutzungsbedingungen lesen", "Datenschutzerklärung lesen") that open
-  `links.termsUrl` and `links.privacyUrl` through `openLink`; when it returns `false`, the error
+  table, and two `TextLink`s with `external` ("Nutzungsbedingungen lesen", "Datenschutzerklärung
+  lesen") that open `links.termsUrl` and `links.privacyUrl` through `openLink`; when it returns `false`, the error
   text "Die Seite konnte nicht geöffnet werden." appears (live region) and the form is untouched.
 - **FR-4** — Client validation on submit (and on blur of a field after it was edited): email
   trimmed, matches `^[^\s@]+@[^\s@]+\.[^\s@]+$`, at most `EMAIL_MAX_LENGTH`; password length in
@@ -137,7 +137,9 @@ and 200 % font size.
   "Bestätigungscode", hint, `keyboardType="number-pad"`, `textContentType="oneTimeCode"`,
   `autoComplete="sms-otp"`, paste allowed, A6), primary "Bestätigen", secondary "Neuen Code
   senden" (A5, disabled with its reason text during the wait), text link "Andere E-Mail-Adresse
-  verwenden" (clears the pending email and goes to `(auth)/sign-up`).
+  verwenden" (clears the pending email and goes to `(auth)/sign-up`). The verify screen is
+  onboarding step 1 and uses `StepHeader` of GB-008 through `FormScreen` (`step: 1`, `total: 4`,
+  label "E-Mail bestätigen"); the sign-up screen does not.
 - **FR-10** — Submit: the code must be exactly 6 digits (else field error "format", no request);
   `POST /accounts/email-verification {email, code}` with `auth: false`; while pending the button
   is `loading`. On `200 TokenPair` call `signIn(tokenPair)` of GB-007 and clear the pending email;
@@ -197,7 +199,10 @@ All tests use `renderWithProviders` and `createMockApiClient`; strings are those
   checkbox is unchecked (never pre-ticked).
 - **AC-8** — (AC-4) Given the two links, When pressed, Then `openLink` is called with
   `links.termsUrl` and `links.privacyUrl` respectively; when `openLink` resolves `false`, the text
-  "Die Seite konnte nicht geöffnet werden." is shown in a live region and no other state changes.
+  "Die Seite konnte nicht geöffnet werden." is shown in a live region and no other state changes;
+  both links show the external-link indicator and have the accessibility hint "öffnet außerhalb der
+  App" (`external`, GB-008 AC-28), while "Schon ein Konto? Anmelden" and "Andere E-Mail-Adresse
+  verwenden" have neither.
 - **AC-9** — (AC-5) Given email `anna`, password `abcdefg` (7), date `31 / 2 / 2000`, terms checked,
   When submitting, Then no request is sent, the three field errors of the table are shown next to
   their fields (email, password short, date), the summary lists the same three messages, the typed
@@ -247,6 +252,9 @@ All tests use `renderWithProviders` and `createMockApiClient`; strings are those
   text "Du kannst in etwa einer Minute einen neuen Code anfordern."), link "Andere E-Mail-Adresse
   verwenden"; focus on the title on mount; the a11y helper reports no violation in default, error,
   loading and resent states; no element has a fixed height or width at font scale 2.
+- **AC-18a** — (D19) Given the verify screen, Then the text "Schritt 1 von 4: E-Mail bestätigen" is
+  visible above the title and is the first element in the tree (GB-008 `StepHeader`); the focus on
+  mount is on the title, not on the step text; given the sign-up screen, no "Schritt" text exists.
 - **AC-19** — Given no pending email, When the screen opens, Then the route changes to
   `(auth)/sign-in` and no request is sent.
 - **AC-20** — (AC-A3, story edge) Given the code field, Then `textContentType` is `oneTimeCode`,
@@ -346,3 +354,4 @@ All tests use `renderWithProviders` and `createMockApiClient`; strings are those
 ## Changelog
 
 - 2026-12-11: aligned with architect decisions (`CODE_EXPIRED` removed: FR-11, AC-22, texts table; single `CODE_INVALID` field error "falsch oder abgelaufen"; A5 confirmed).
+- 2026-12-11: aligned with preview findings (verify screen uses `StepHeader` "Schritt 1 von 4", FR-9, AC-18a; terms and privacy links use `TextLink external`, FR-3, AC-8).

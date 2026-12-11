@@ -47,7 +47,9 @@ and 200 % font size.
 3. **A3** — The email for the reset flow is held in memory only (as in GB-019 A2); the reset code
    and the new password are held in component state only.
 4. **A4** — The success notice after a password reset is passed to the sign-in screen as the route
-   parameter `notice=password-reset` (no personal data) and shown once as a status message.
+   parameter `notice=password-reset` (no personal data) and shown once as a status message. The
+   same pattern serves the deletion notice of GB-021: `notice=account-deleted` (no personal data).
+   Any other value of `notice` shows nothing.
 5. **A5** — The resend wait of 60 s on the reset screen works like GB-019 A5 (client side, no
    countdown). On the verify screen opened **from sign-in** (nothing was just sent) the resend
    button is enabled at once.
@@ -62,6 +64,7 @@ and 200 % font size.
 | sign-in links | Passwort vergessen? · Noch kein Konto? Konto erstellen |
 | sign-in errors | required email: Bitte gib deine E-Mail-Adresse ein. · required password: Bitte gib dein Passwort ein. · credentials (also summary): E-Mail oder Passwort ist falsch. |
 | password-reset notice | Dein Passwort wurde geändert. Du kannst dich jetzt anmelden. |
+| account-deleted notice | Dein Konto wurde gelöscht. |
 | verify (from sign-in) intro | Deine E-Mail-Adresse ist noch nicht bestätigt. Gib den Code aus der Mail an {{email}} ein oder fordere einen neuen Code an. |
 | forgot title / intro / primary | Passwort vergessen / Gib deine E-Mail-Adresse ein. Wenn es ein Konto gibt, senden wir dir einen Code zum Zurücksetzen. / Code senden |
 | forgot link / email error | Zurück zur Anmeldung / Bitte gib eine gültige E-Mail-Adresse ein. |
@@ -83,7 +86,9 @@ and 200 % font size.
   `password`; `textContentType="password"`), primary "Anmelden", links "Passwort vergessen?"
   (→ `(auth)/forgot-password`) and "Noch kein Konto? Konto erstellen" (→ `(auth)/sign-up`). When
   the route parameter `notice=password-reset` is present, the status text of the table is shown
-  at the top (role `status`, announced once).
+  at the top (role `status`, announced once). With `notice=account-deleted` the text "Dein Konto
+  wurde gelöscht." is shown in the same place and the same way (visible, role `status`, announced
+  once). At most one notice is shown.
 - **FR-2** — Submit with an empty email or password: the "required" text next to that field, the
   summary `FormError` with focus, no request, entries kept. Otherwise `POST /auth/sessions {email
   (trimmed), password}` with `auth:false`, button `loading` while pending (one request only).
@@ -164,6 +169,12 @@ and 200 % font size.
 - **AC-9** — Given `notice=password-reset` in the route, Then "Dein Passwort wurde geändert. Du
   kannst dich jetzt anmelden." is shown (role `status`, announced once); without the parameter it is
   not shown.
+- **AC-9a** — (deletion notice, GB-021) Given `notice=account-deleted` in the route, Then the text
+  "Dein Konto wurde gelöscht." is visible at the top of the sign-in screen (role `status`),
+  `announceForAccessibility` / the live region announces it once, and the password-reset text is
+  not shown; given an unknown value (`notice=foo`) or no parameter, Then no notice is rendered and
+  nothing is announced; the notice contains no email or other personal data; the a11y helper reports
+  no violation in this state at font scale 2.
 - **AC-10** — (AC-A1 to A4) Given the sign-in screen at font scale 2, in states default, field
   errors, `FormError`, loading and notice, Then the a11y helper reports no violation, no fixed
   height or width exists, every interactive element is at least 48×48 by style.
@@ -282,3 +293,4 @@ and 200 % font size.
 ## Changelog
 
 - 2026-12-11: aligned with architect decisions (`depends_on` GB-019 confirmed; `CODE_EXPIRED` removed from FR-7, AC-18, texts table, edge-case row).
+- 2026-12-11: aligned with preview findings (sign-in shows the visible, announced notice "Dein Konto wurde gelöscht." for `notice=account-deleted`: A4, FR-1, texts table, AC-9a).

@@ -40,11 +40,15 @@ size.
    the safeguard.
 3. **A3** — Initial screen state (selected gym, Wellpass) is taken once from the first loaded
    membership; later refetches never overwrite what the user changed on screen.
-4. **A4** — After a successful save in edit mode the screen announces "Gespeichert." and closes
-   (back to the previous screen). In onboarding mode no own navigation happens: `["me"]` is
+4. **A4** — After a successful save in edit mode the screen makes no announcement of its own and
+   closes by navigating to the own profile `(app)/index` with the route parameter `notice=saved` (no
+   personal data); the visible status text "Gespeichert." is owned, shown and announced once by GB-025. Leaving
+   without saving goes back without the parameter. In onboarding mode no own navigation happens: `["me"]` is
    invalidated and the guard of GB-007 moves to the next step.
 5. **A5** — Texts are drafts (German, i18n keys `gymMembership.*`); Kübra reviews them in the PR.
 6. **A6** — The word "Wellpass" is text only; no logo.
+7. **A7** — The gym list stays a set of selectable rows (`ChoiceGroup`, role `radio`), not a
+   dropdown (preview review, 2026-12-11).
 
 ## Texts (German)
 
@@ -63,7 +67,7 @@ size.
 | not saved offline | Nicht gespeichert. Keine Verbindung. Deine Auswahl bleibt erhalten. Bitte versuche es erneut. |
 | not saved generic | Nicht gespeichert. Bitte versuche es später erneut. |
 | unknown gym | Dieses Studio gibt es nicht mehr in der Liste. Bitte wähle ein anderes. |
-| saved | Gespeichert. |
+| saved (shown and announced by GB-025, not by this screen) | Gespeichert. |
 | link error | Die Seite konnte nicht geöffnet werden. |
 
 ## Requirements
@@ -74,7 +78,9 @@ size.
   the load-error text and a retry button that refetches; no other control is shown (the user
   cannot continue without a gym). An empty list: `StateView` empty with the empty text and retry;
   `MissingGymHint` is shown in this state too.
-- **FR-2** — With a loaded list the screen is a `FormScreen` titled by mode, containing, in order:
+- **FR-2** — With a loaded list the screen is a `FormScreen` titled by mode (in onboarding mode
+  with `StepHeader` of GB-008: `step: 2`, `total: 4`, label "Studio wählen"; edit mode has none),
+  containing, in order:
   `ChoiceGroup` ("Dein Studio"; option label = gym `name`, description = `locationLabel`; value =
   the selected gym id or none), `MissingGymHint`, `CheckboxField` "Ich nutze Wellpass" with the
   explanation as description (both modes, always visible, A6), then the primary action and, in
@@ -87,13 +93,14 @@ size.
   the checkbox state is kept.
 - **FR-5** — Submit with a gym → `PUT /me/gym-membership {gymId, hasWellpass}` once (authenticated);
   the primary button is `loading` while pending; further presses send nothing. Success →
-  invalidate `["me"]` and `["gym-membership"]`; in edit mode announce "Gespeichert." and go back
-  (A4).
+  invalidate `["me"]` and `["gym-membership"]`; in edit mode navigate to
+  `(app)/index?notice=saved` without an announcement of its own (A4).
 - **FR-6** — Errors on save: `NetworkError` → `FormError` "not saved offline"; `400` with `gymId`
   `UNKNOWN_GYM` → `FormError` "unknown gym", the selection is cleared, `["gyms"]` is refetched;
   any other error → `FormError` "not saved generic". `FormError` takes focus; the screen state
   (selection, checkbox) is otherwise kept; a retry is possible by pressing the button again.
-- **FR-7** — `MissingGymHint` shows the hint text and a `TextLink` "Kontakt aufnehmen" that calls
+- **FR-7** — `MissingGymHint` shows the hint text and a `TextLink` with `external` (GB-008 FR-4:
+  indicator and hint "öffnet außerhalb der App") "Kontakt aufnehmen" that calls
   `openLink(links.contactUrl)`; when it resolves `false`, the text "Die Seite konnte nicht geöffnet
   werden." appears in a live region. There is no form to request a gym.
 - **FR-8** — Edit mode, leaving without saving (the "Abbrechen" button, the system back gesture or
@@ -120,7 +127,9 @@ with a 100-character name, unless stated.
   the name `"Fit Studio, Nord"` / `"Fit Studio, Süd"` (name, location label), the location label
   visible as text, `getByRole("checkbox",{name:"Ich nutze Wellpass"})`, the explanation text
   visible, the hint with link "Kontakt aufnehmen", and `getByRole("button",{name:"Weiter"})` exist,
-  in this order; no "Abbrechen" button exists; focus is set to the title on mount.
+  in this order; no "Abbrechen" button exists; focus is set to the title on mount; the text
+  "Schritt 2 von 4: Studio wählen" is visible above the title (GB-008 `StepHeader`); the link
+  "Kontakt aufnehmen" has the external-link indicator and the hint "öffnet außerhalb der App".
 - **AC-2** — (AC-2, AC-A1, AC-A4) Given the list, When the second gym is pressed, Then exactly one
   radio has `accessibilityState.checked` true (the second) and it shows the check icon; pressing
   the first checks it and unchecks the second; with no gym pressed none is checked.
@@ -148,10 +157,12 @@ with a 100-character name, unless stated.
 
 - **AC-8** — (AC-9, AC-11) Given mode `edit` and a membership with g1 and Wellpass false, Then the
   title is "Studio und Wellpass ändern", g1 is checked, the explanation is visible (same text as
-  AC-4), the primary button is "Speichern" and "Abbrechen" exists.
+  AC-4), the primary button is "Speichern" and "Abbrechen" exists; no "Schritt" text exists.
 - **AC-9** — (AC-9) Given g2 selected, When "Speichern" is pressed and the mock answers `200`, Then
-  one `PUT {gymId:"g2",hasWellpass:false}` is sent, "Gespeichert." is announced once, and the
-  screen goes back; given only Wellpass changed, one `PUT {gymId:"g1",hasWellpass:true}`.
+  one `PUT {gymId:"g2",hasWellpass:false}` is sent, no `announceForAccessibility` call is made, and the
+  route becomes `(app)/index` with the parameter `notice=saved` (no other parameter; the visible
+  text is tested in GB-025 AC-5a); given only Wellpass changed, one `PUT {gymId:"g1",
+  hasWellpass:true}` and the same navigation.
 - **AC-10** — (AC-10) Given Wellpass unticked and saved, Then the body has `hasWellpass:false`; the
   screen applies no extra rule or dialog.
 - **AC-11** — (AC-12) Given five saves in a row with alternating values, Then each sends one request
@@ -229,8 +240,8 @@ with a 100-character name, unless stated.
   1.4.3 contrast via tokens (GB-008); 1.4.4 and 1.4.10 (AC-20, AC-22); 2.1.1 and 2.4.7 keyboard,
   switch and visible focus (AC-21, AC-22); 2.4.3 focus order and title focus (AC-1); 2.4.6; 2.5.3
   label in name (AC-21); 2.5.5-equivalent 48 touch size (AC-21); 3.3.1 / 3.3.3 errors in text
-  announced and focused (AC-3, AC-17, AC-18); 4.1.3 status messages ("Gespeichert.", link error,
-  AC-6, AC-9). An automated a11y check covers every screen state.
+  announced and focused (AC-3, AC-17, AC-18); 4.1.3 status messages (link error, AC-6; "Gespeichert." is announced once by the profile, AC-9,
+  GB-025 AC-5a). An automated a11y check covers every screen state.
 - **Security:** only authenticated calls; the user id is never sent (the server takes it from the
   token); nothing stored on the device.
 - **Privacy (GDPR):** gym and Wellpass are personal data: kept in component state until saved, not
@@ -254,3 +265,8 @@ with a 100-character name, unless stated.
   `AccessibilityInfo`, Expo Router test utilities for the guard redirect): AC-1 to AC-22, AC-25.
 - File and command checks: AC-23, AC-24. Each test name contains its AC id.
 - No manual tests.
+
+## Changelog
+
+- 2026-12-11: aligned with Kübra's wording / preview round 2 (no `announceForAccessibility("Gespeichert.")` in edit mode; the profile notice announces once: A4, FR-5, AC-9).
+- 2026-12-11: aligned with preview findings (onboarding mode uses `StepHeader` "Schritt 2 von 4", FR-2, AC-1, AC-8; "Kontakt aufnehmen" uses `TextLink external`, FR-7, AC-1; edit save navigates to the profile with `notice=saved`, A4, FR-5, AC-9; gym list stays selectable radio rows, FR-2, AC-1, AC-2: confirmed, no change).

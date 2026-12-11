@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Vorschau – Profil (B-04) – GymBros</title>
+<style>
+/* ==== BASE-CSS START (shared by all GymBros previews; tokens = docs/styleguide.md v1.2 sections 2 and 7) ==== */
+:root {
+  --bg: #000000; --surface: #121212; --raised: #1E1E1E;
+  --text: #FFFFFF; --text2: #B3B3B3; --on-accent: #000000;
+  --accent: #FFE600; --accent-pressed: #E6CF00; --focus: #FFE600;
+  --border-control: #6B6B6B; --border-strong: #FFFFFF; --border-deco: #2E2E2E;
+  --disabled: #6B6B6B;
+  --error: #FF6B6B; --success: #4ADE80; --warning: #FF9F1C;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --r-s: 8px; --r-m: 12px; --r-l: 20px; --r-pill: 999px;
+  --touch: 48px;
+  --u: 16px; /* 1 text unit; 200 % text = 32px */
+  --fs-caption: calc(var(--u) * .875); --fs-body: var(--u); --fs-h2: calc(var(--u) * 1.25); --fs-title: calc(var(--u) * 1.5);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: #0A0A0A; }
+body { margin: 0; font-family: var(--font); color: var(--text); background: #0A0A0A; line-height: 1.5; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 8px; top: -64px; background: var(--accent); color: var(--on-accent); padding: 12px 16px; border-radius: var(--r-s); z-index: 10; font-weight: 700; }
+.skip:focus { top: 8px; }
+
+/* ---- preview tool (not part of the product) ---- */
+.page { display: grid; grid-template-columns: minmax(260px, 340px) 392px; gap: 24px; justify-content: center; align-items: start; padding: 16px; }
+.tool { background: var(--surface); border: 1px solid var(--border-deco); border-radius: var(--r-m); padding: 16px; font-size: 15px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+.tool h2 { margin: 0 0 4px; font-size: 16px; }
+.tool .badge { color: var(--text2); margin: 0 0 12px; font-size: 14px; }
+.tool label { display: block; margin: 12px 0 4px; font-weight: 600; }
+.tool select { width: 100%; min-height: 48px; font: inherit; color: var(--text); background: var(--raised); border: 2px solid var(--border-control); border-radius: var(--r-s); padding: 0 8px; }
+.tool .chk { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 400; margin: 4px 0; }
+.tool .chk input { width: 24px; height: 24px; accent-color: var(--accent); flex: none; }
+.tool h3 { margin: 20px 0 4px; font-size: 15px; }
+.tool ul, .tool ol { margin: 4px 0; padding-left: 20px; color: var(--text2); font-size: 14px; }
+.tool code { color: var(--text); background: var(--raised); padding: 0 4px; border-radius: 4px; }
+.tool a { color: var(--accent); }
+#log { max-height: 180px; overflow: auto; }
+@media (max-width: 800px) { .page { grid-template-columns: 1fr; padding: 8px; } .tool { position: static; max-height: none; } }
+
+/* ---- phone frame ---- */
+.phone { width: 390px; height: 844px; margin: 0 auto; overflow-y: auto; overflow-x: hidden; background: var(--bg); color: var(--text); font-size: var(--fs-body); border: 2px solid var(--border-deco); border-radius: 36px; position: relative; }
+.phone.large { --u: 32px; }
+@media (max-width: 430px) { .phone { width: 100%; height: auto; min-height: 90vh; border-radius: 0; border: 0; } }
+.screen { display: flex; flex-direction: column; min-height: 100%; padding: 0 16px 32px; }
+.screen > header.top { display: flex; align-items: center; min-height: 56px; padding-top: 8px; }
+.logo { display: block; height: 48px; width: auto; }
+main { display: block; flex: 1; }
+h1 { margin: 16px 0 8px; font-size: var(--fs-title); line-height: 1.25; font-weight: 800; font-style: italic; overflow-wrap: anywhere; }
+h1:focus { outline: none; }
+h2 { margin: 24px 0 8px; font-size: var(--fs-h2); line-height: 1.3; font-weight: 700; }
+p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.muted { color: var(--text2); }
+.caption { font-size: var(--fs-caption); }
+.center { text-align: center; }
+
+/* atom: Button */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: var(--touch); min-width: var(--touch); padding: 12px 16px; margin: 8px 0; border-radius: var(--r-m); border: 2px solid transparent; font: inherit; font-weight: 700; text-align: center; cursor: pointer; text-decoration: none; transition: transform 150ms ease-out, background-color 150ms ease-out; }
+.btn--primary { background: var(--accent); color: var(--on-accent); }
+.btn--secondary { background: transparent; color: var(--text); border-color: var(--border-strong); }
+.btn--destructive { background: var(--error); color: var(--on-accent); }
+.btn--primary:active:not([aria-disabled="true"]) { background: var(--accent-pressed); transform: scale(.98); }
+.btn--secondary:active:not([aria-disabled="true"]) { background: var(--raised); transform: scale(.98); }
+.btn--destructive:active:not([aria-disabled="true"]) { transform: scale(.98); filter: brightness(.9); }
+.btn[aria-disabled="true"] { cursor: progress; }
+.btn:disabled { background: transparent; color: var(--disabled); border: 1.5px dashed var(--border-control); cursor: not-allowed; }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ico { width: 24px; height: 24px; flex: none; }
+
+/* atom: TextLink */
+a.link { display: inline-flex; align-items: center; gap: 4px; min-height: var(--touch); min-width: var(--touch); color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+/* molecule: TextField / PasswordField / CheckboxField / FormError */
+.field { margin: 16px 0; }
+.field label, legend.lbl { display: block; font-weight: 600; margin-bottom: 4px; padding: 0; }
+.hint { color: var(--text2); font-size: var(--fs-caption); margin: 0 0 4px; }
+.field input[type="text"], .field input[type="email"], .field input[type="password"], .field input[type="number"] { width: 100%; min-height: var(--touch); padding: 8px 12px; font: inherit; color: var(--text); background: var(--surface); border: 1.5px solid var(--border-control); border-radius: var(--r-m); }
+.field.has-error input { border: 2px solid var(--error); }
+.pw { display: flex; gap: 8px; align-items: stretch; }
+.pw input { flex: 1; min-width: 0; }
+.pw-toggle { flex: none; min-width: 96px; min-height: var(--touch); padding: 0 12px; font: inherit; font-weight: 600; color: var(--accent); background: transparent; border: 1.5px solid var(--border-control); border-radius: var(--r-m); cursor: pointer; }
+.err { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 0; color: var(--error); font-size: var(--fs-caption); font-weight: 600; }
+.err .ico { width: 20px; height: 20px; margin-top: 1px; }
+.status { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; color: var(--success); font-weight: 600; }
+.status--info { color: var(--text); }
+.form-error { display: flex; gap: 12px; margin: 8px 0 16px; padding: 12px 16px; background: var(--surface); border: 2px solid var(--error); border-radius: var(--r-m); }
+.form-error .ico { color: var(--error); margin-top: 2px; }
+.form-error p { margin: 0 0 4px; font-weight: 700; }
+.form-error ul { margin: 4px 0 0; padding-left: 20px; }
+.form-error:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+.check-row { position: relative; display: flex; gap: 12px; align-items: flex-start; min-height: var(--touch); padding: 8px 0; cursor: pointer; }
+.check-row input { position: absolute; opacity: 0; width: 28px; height: 28px; margin: 0; }
+.box { flex: none; width: 28px; height: 28px; border: 2px solid var(--border-control); border-radius: var(--r-s); background: var(--surface); display: grid; place-items: center; color: transparent; }
+.box .ico { width: 20px; height: 20px; }
+.check-row input:checked + .box { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.check-row input:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
+.has-error .box { border: 2px solid var(--error); }
+.field label.check-row { display: flex; margin-bottom: 0; font-weight: 400; }
+.check-text { padding-top: 2px; }
+.card { background: var(--surface); border-radius: var(--r-m); padding: 16px; margin: 12px 0; }
+.stub { border: 1.5px dashed var(--border-control); border-radius: var(--r-m); padding: 12px 16px; color: var(--text2); font-size: var(--fs-caption); margin: 16px 0; }
+.stepper { margin: 8px 0 0; }
+.stepper p { margin: 0 0 8px; font-weight: 600; color: var(--text2); font-size: var(--fs-caption); }
+.bar { height: 6px; background: var(--raised); border-radius: var(--r-pill); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { border-bottom: 1px solid var(--border-deco); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--touch); padding: 8px 0; color: var(--text); text-decoration: none; font-weight: 500; }
+.row .ico { color: var(--text2); }
+.row--danger { color: var(--error); font-weight: 700; }
+.row--danger .ico { color: var(--error); }
+.back { display: inline-flex; align-items: center; gap: 4px; min-height: var(--touch); min-width: var(--touch); color: var(--text); font-weight: 600; text-decoration: none; padding-right: 8px; }
+.spacer { height: 24px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .btn:active { transform: none !important; } }
+/* ==== BASE-CSS END ==== */
+/* ---- shared patterns (ChoiceGroup rows, StateView, skeleton) ---- */
+.hint--body { font-size: var(--fs-body); color: var(--text2); margin: 4px 0 0 40px; }
+.opts { display: flex; flex-direction: column; gap: 8px; margin: 8px 0 0; }
+.opt { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 64px; padding: 12px 16px; background: var(--surface); border: 1.5px solid var(--border-control); border-radius: var(--r-m); cursor: pointer; }
+.field label.opt { display: flex; margin: 0; padding: 12px 16px; font-weight: 400; }
+.opt input { position: absolute; opacity: 0; width: 28px; height: 28px; right: 16px; top: 50%; margin: -14px 0 0; }
+.opt .txt { display: flex; flex-direction: column; min-width: 0; }
+.opt .rname { font-weight: 700; overflow-wrap: anywhere; }
+.opt .rloc { color: var(--text2); font-size: var(--fs-caption); }
+.mark { flex: none; width: 28px; height: 28px; border: 2px solid var(--border-control); border-radius: var(--r-pill); display: grid; place-items: center; color: transparent; background: var(--bg); }
+.mark .ico { width: 18px; height: 18px; }
+.field label.opt:has(input:checked) { border: 2px solid var(--accent); padding: 11.5px 15.5px; }
+.opt input:checked ~ .mark { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.opt:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.field.has-error label.opt { border-color: var(--error); border-width: 2px; padding: 11.5px 15.5px; }
+.group-label { display: block; font-weight: 600; padding: 0; margin-bottom: 4px; }
+.skel { height: 64px; border-radius: var(--r-m); background: var(--surface); border: 1.5px solid var(--border-deco); margin: 8px 0; }
+.stateview { text-align: center; padding: 24px 0 8px; }
+.stateview .ico-big { width: 48px; height: 48px; margin: 0 auto 12px; display: block; color: var(--text2); }
+.stateview.is-error .ico-big { color: var(--error); }
+.stateview p { margin-bottom: 12px; }
+.hintbox { border-top: 1px solid var(--border-deco); margin: 16px 0 0; padding-top: 8px; }
+.hintbox p { margin: 8px 0 0; }
+.fact { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-bottom: 1px solid var(--border-deco); }
+.fact dt { color: var(--text2); } .fact dd { margin: 0; font-weight: 600; text-align: right; overflow-wrap: anywhere; }
+dl { margin: 0; }
+
+
+/* ---- profile specific ---- */
+.pframe { width: min(100%, calc(var(--u) * 13)); aspect-ratio: 4 / 5; background: var(--surface); border: 1.5px solid var(--border-deco); border-radius: var(--r-m); display: grid; place-items: center; overflow: hidden; margin: 8px 0; }
+.pframe svg { display: block; width: 100%; height: 100%; }
+.pframe--empty { border: 1.5px dashed var(--border-control); color: var(--text2); }
+.pframe--empty .ico { width: 64px; height: 64px; }
+.pframe--text { padding: 16px; text-align: center; color: var(--text2); }
+.pstatus { margin: 4px 0 8px; font-weight: 600; }
+.counter { margin: 4px 0 0; color: var(--text2); font-size: var(--fs-caption); text-align: right; }
+.perm { display: flex; gap: 12px; margin: 8px 0; padding: 12px 16px; background: var(--surface); border: 2px solid var(--warning); border-radius: var(--r-m); }
+.perm > .ico { color: var(--warning); margin-top: 2px; }
+.perm p { margin: 0 0 4px; }
+.perm .btn { margin: 8px 0 0; }
+.privacy { margin: 8px 0 16px; padding: 12px 16px; background: var(--surface); border-radius: var(--r-m); }
+.privacy p { margin: 0; }
+.name-h { margin: 16px 0 8px; font-size: var(--fs-h2); overflow-wrap: anywhere; }
+.row-text { margin: 4px 0; overflow-wrap: anywhere; }
+.sum { list-style: none; margin: 8px 0 0; padding: 0; }
+.sum li { padding: 12px 0; border-bottom: 1px solid var(--border-deco); font-weight: 600; overflow-wrap: anywhere; }
+.section-h { margin: 24px 0 8px; }
+.field input[disabled] { border: 1.5px dashed var(--border-control); color: var(--disabled); }
+</style>
+</head>
+<body>
+<a class="skip" href="#phone">Zur Vorschau springen</a>
+<div class="page">
+
+<!-- ================= PREVIEW TOOL (not part of the product) ================= -->
+<aside class="tool" aria-labelledby="tool-title">
+  <h2 id="tool-title">Vorschau-Werkzeug</h2>
+  <p class="badge">Nicht Teil des Produkts. Feature: Profil (B-04), Tickets GB-024 und GB-025. Alle Fotos sind neutrale Platzhalter.</p>
+  <label for="tool-screen">Bildschirm</label>
+  <select id="tool-screen"></select>
+  <label for="tool-state">Zustand</label>
+  <select id="tool-state"></select>
+  <label class="chk"><input type="checkbox" id="tool-large"> Große Schrift (200 %)</label>
+  <label class="chk"><input type="checkbox" id="tool-nocam"> Kamera-Zugriff wird verweigert</label>
+  <label class="chk"><input type="checkbox" id="tool-nogal"> Galerie-Zugriff wird verweigert</label>
+  <label class="chk"><input type="checkbox" id="tool-nosettings"> „Einstellungen öffnen“ schlägt fehl</label>
+  <h3>Hinweise</h3>
+  <ul>
+    <li>„Foto aufnehmen“ und „Aus Galerie wählen“ wechseln reihum zwischen Hoch-, Quer- und Quadratformat (ohne Verzerrung, kein Zuschnitt).</li>
+    <li>Das Foto lässt sich nie entfernen, nur ersetzen.</li>
+    <li>„So sehen andere dich“ ist eine Referenz für M2 und kein Teil von GB-024 und GB-025.</li>
+    <li>Gespeichert wird nach 0,9 s. Ohne Änderung geht „Speichern“ ohne Anfrage zurück.</li>
+  </ul>
+  <h3>Vorlese-Ansagen (Protokoll)</h3>
+  <p class="badge" style="margin:0">Was ein Screenreader ohne Fokuswechsel ansagen würde.</p>
+  <ol id="log" aria-label="Ansagen-Protokoll"></ol>
+  <h3>Teilbare Adresse</h3>
+  <p class="badge" style="margin:0">Jeder Zustand hat eine URL, z. B. <code>#screen=setup&amp;state=perm-both</code>.</p>
+</aside>
+
+<!-- ================= PHONE ================= -->
+<div class="phone" id="phone"><div id="app"></div></div>
+<div id="sr-live" class="sr-only" role="status" aria-live="polite"></div>
+</div>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const DEFAULT_SCREEN = 'setup';
+const S = { focusNext: false, lastScreen: null };
+
+// ==== KIT START (shared helpers; atomic level in data-component) ====
+const ICONS = {
+  error: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 7v6M12 16.2v.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>',
+  check: '<path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>',
+  back: '<path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  chevron: '<path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>',
+  ext: '<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>',
+  spinner: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="3"/><path d="M12 3a9 9 0 0 1 9 9" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>',
+};
+const icon = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICONS[n]}</svg>`;
+
+
+const parse = () => { const p = new URLSearchParams(location.hash.slice(1)); return { screen: p.get('screen') || DEFAULT_SCREEN, state: p.get('state') || 'default' }; };
+const nav = (screen, state = 'default', focus = true) => {
+  S.focusNext = focus;
+  const h = `screen=${screen}&state=${state}`;
+  if (location.hash.slice(1) === h) render(); else location.hash = h;
+};
+const hrefTo = (screen, state = 'default') => `#screen=${screen}&state=${state}`;
+
+function announce(text) {
+  const live = $('#sr-live'); live.textContent = '';
+  setTimeout(() => { live.textContent = text; }, 30);
+  const li = document.createElement('li'); li.textContent = text; $('#log').prepend(li);
+}
+
+// atom/Button
+const btn = ({ label, variant = 'primary', type = 'button', id = '', loading = false, disabled = false, go = '', act = '', describedby = '', autofocus = false }) =>
+  `<button class="btn btn--${variant}" type="${type}" ${id ? `id="${id}"` : ''} data-component="atom/Button" ${go ? `data-go="${go}"` : ''} ${act ? `data-act="${act}"` : ''}
+   ${loading ? 'aria-disabled="true" aria-busy="true"' : ''} ${disabled ? 'disabled' : ''} ${describedby ? `aria-describedby="${describedby}"` : ''} ${autofocus ? 'data-autofocus' : ''}>${loading ? icon('spinner', 'spin') : ''}<span>${label}</span></button>`;
+
+// atom/TextLink (navigation)
+const navLink = (label, screen, state = 'default') => `<a class="link" data-component="atom/TextLink" href="${hrefTo(screen, state)}">${esc(label)}</a>`;
+// atom/TextLink (opens in system browser; click intercepted in the preview)
+const extLink = (label, key) => `<a class="link" data-component="atom/TextLink" data-open="${esc(key)}" href="https://example.invalid/${esc(key)}" target="_blank" rel="noopener noreferrer">${esc(label)}${icon('ext')}</a>`;
+
+// molecule/FormError  (takes focus, role alert)
+const formError = (msg, details = []) => `<div class="form-error" id="form-error" role="alert" tabindex="-1" data-autofocus data-component="molecule/FormError">${icon('error')}<div><p>${esc(msg)}</p>${details.length ? `<ul>${details.map((d) => `<li>${esc(d)}</li>`).join('')}</ul>` : ''}</div></div>`;
+// field error text (icon + text; live=true only when it is the only announcement)
+const fieldErr = (id, msg, live) => msg ? `<p class="err" id="${id}-err" ${live ? `role="alert" data-announce="${esc(msg)}"` : ''}>${icon('error')}<span>${esc(msg)}</span></p>` : '';
+const status = (msg, kind = 'success') => `<p class="status ${kind === 'info' ? 'status--info' : ''}" role="status" data-announce="${esc(msg)}">${icon('check')}<span>${esc(msg)}</span></p>`;
+
+// molecule/TextField
+const textField = ({ id, name, label, hint = '', type = 'text', value = '', error = '', ac = '', mode = '', live = false, auto = false }) => {
+  const desc = [hint ? `${id}-hint` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ');
+  return `<div class="field ${error ? 'has-error' : ''}" data-component="molecule/TextField">
+    <label for="${id}">${esc(label)}</label>${hint ? `<p class="hint" id="${id}-hint">${esc(hint)}</p>` : ''}
+    <input id="${id}" name="${name}" type="${type}" value="${esc(value)}" ${ac ? `autocomplete="${ac}"` : ''} ${mode ? `inputmode="${mode}"` : ''} ${type === 'email' ? 'autocapitalize="none" spellcheck="false"' : ''}
+     ${error ? 'aria-invalid="true"' : ''} ${desc ? `aria-describedby="${desc}"` : ''} ${auto ? 'data-autofocus' : ''}>
+    ${fieldErr(id, error, live)}</div>`;
+};
+// molecule/PasswordField (visible "Anzeigen", accessible name "<Label> anzeigen")
+const passwordField = ({ id, name, label, hint = '', value = '', error = '', ac = 'new-password', live = false }) => {
+  const desc = [hint ? `${id}-hint` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ');
+  return `<div class="field ${error ? 'has-error' : ''}" data-component="molecule/PasswordField">
+    <label for="${id}">${esc(label)}</label>${hint ? `<p class="hint" id="${id}-hint">${esc(hint)}</p>` : ''}
+    <div class="pw"><input id="${id}" name="${name}" type="password" value="${esc(value)}" autocomplete="${ac}" ${error ? 'aria-invalid="true"' : ''} ${desc ? `aria-describedby="${desc}"` : ''}>
+    <button type="button" class="pw-toggle" data-toggle="${id}" data-label="${esc(label)}" aria-label="${esc(label)} anzeigen">Anzeigen</button></div>
+    ${fieldErr(id, error, live)}</div>`;
+};
+// molecule/CheckboxField
+const checkbox = ({ id, name, label, checked = false, error = '', desc = '', extra = '' }) => {
+  const d = [desc ? `${id}-desc` : '', error ? `${id}-err` : ''].filter(Boolean).join(' ');
+  return `<div class="field ${error ? 'has-error' : ''}" data-component="molecule/CheckboxField">
+    <label class="check-row"><input type="checkbox" id="${id}" name="${name}" ${checked ? 'checked' : ''} ${error ? 'aria-invalid="true"' : ''} ${d ? `aria-describedby="${d}"` : ''}>
+    <span class="box" aria-hidden="true">${icon('check')}</span><span class="check-text">${esc(label)}</span></label>
+    ${desc ? `<p class="hint" id="${id}-desc">${esc(desc)}</p>` : ''}${extra}${fieldErr(id, error, false)}</div>`;
+};
+const stepper = (n, total, label) => `<div class="stepper" data-component="molecule/StepHeader"><p>Schritt ${n} von ${total}: ${esc(label)}</p><div class="bar" aria-hidden="true"><i style="width:${(n / total) * 100}%"></i></div></div>`;
+
+// atom/Logo: wordmark with the two swoosh arcs (tagline omitted, styleguide section 8); accessible name "GymBros"
+const LOGO = '<svg class="logo" data-component="atom/Logo" viewBox="170 235 1210 530" role="img" aria-label="GymBros"><g fill="#FFE600"><path d="M605 372C760 318 1040 248 1215 246C1300 245 1348 285 1334 330C1326 352 1296 364 1252 362C1290 338 1292 312 1262 298C1180 262 900 296 605 372Z"/><path transform="rotate(180 820 491)" d="M605 372C760 318 1040 248 1215 246C1300 245 1348 285 1334 330C1326 352 1296 364 1252 362C1290 338 1292 312 1262 298C1180 262 900 296 605 372Z"/></g><g font-family="system-ui,\'Arial Black\',Arial,sans-serif" font-weight="900" font-style="italic" font-size="196"><text x="185" y="528" fill="#FFFFFF" textLength="520" lengthAdjust="spacingAndGlyphs">GYM</text><text x="725" y="528" fill="#FFE600" textLength="635" lengthAdjust="spacingAndGlyphs">BROS</text></g></svg>';
+
+// template/FormScreen
+const shell = ({ id, title, back = '', step = '', body }) => `<div class="screen" data-component="template/FormScreen" data-screen="${id}">
+  <header class="top">${back ? `<a class="back" href="${hrefTo(back)}">${icon('back')}<span>Zurück</span></a>` : LOGO}</header>
+  <main>${step}<h1 id="title" tabindex="-1">${esc(title)}</h1>${body}</main></div>`;
+// ==== KIT END ====
+ICONS.warn = '<path d="M12 3.5l9.5 16.5h-19z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M12 10v4.5M12 17.2v.6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>';
+ICONS.person = '<circle cx="12" cy="8.5" r="4" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>';
+
+/* ---------- data ---------- */
+const MAX = 30;
+const len = (s) => Array.from(s.trim()).length;
+const validate = (raw) => { const n = raw.trim(); if (!n) return 'required'; if (Array.from(n).length > MAX) return 'long'; if (/[\u0000-\u001F\u007F-\u009F\u2028\u2029]/.test(n)) return 'chars'; return ''; };
+const T = {
+  privacy: 'Anderen wird nur dein Anzeigename gezeigt. Dein vollständiger Name bleibt unsichtbar. Du kannst einen Vornamen oder einen Spitznamen nehmen.',
+  nameReq: 'Bitte gib einen Anzeigenamen ein.', nameLong: 'Der Anzeigename darf höchstens 30 Zeichen lang sein.', nameChars: 'Der Anzeigename darf keine Zeilenumbrüche oder Steuerzeichen enthalten.',
+  photoReq: 'Bitte wähle ein Foto.', photoUnsup: 'Dieses Foto wird nicht unterstützt. Bitte wähle ein anderes Foto (JPEG, PNG oder WebP).', photoLarge: 'Das Foto ist zu groß. Bitte wähle ein kleineres Foto.', photoProc: 'Das Foto konnte nicht verarbeitet werden. Bitte wähle ein anderes Foto.',
+  summary: 'Bitte korrigiere die markierten Angaben.',
+  permCam: 'Ohne Kamerazugriff kannst du kein Foto aufnehmen. Du kannst stattdessen ein Foto aus der Galerie wählen.',
+  permGal: 'Ohne Zugriff auf deine Fotos kannst du kein Foto aus der Galerie wählen. Du kannst stattdessen ein Foto aufnehmen.',
+  permBoth: 'Für GymBros brauchst du ein Profilfoto. Erlaube den Zugriff auf Kamera oder Fotos in den Einstellungen.',
+  settingsErr: 'Die Einstellungen konnten nicht geöffnet werden.',
+  offlineSetup: 'Nicht gespeichert. Keine Verbindung. Deine Angaben und dein Foto bleiben erhalten. Bitte versuche es erneut.',
+  offlineEdit: 'Nicht gespeichert. Keine Verbindung. Deine Änderungen bleiben erhalten. Bitte versuche es erneut.',
+  generic: 'Nicht gespeichert. Bitte versuche es später erneut.',
+  rateMin: 'Zu viele Versuche. Bitte versuche es in 20 Minuten erneut.', rateSec: 'Zu viele Versuche. Bitte versuche es in 45 Sekunden erneut.',
+  loading: 'Dein Profil wird geladen …', loadErr: 'Dein Profil konnte nicht geladen werden. Prüfe dein Netz und versuche es erneut.', photoLoadErr: 'Das Foto konnte nicht geladen werden.',
+  partial: 'Das Foto wurde gespeichert, der Name nicht.',
+};
+const NAME_ERR = { required: T.nameReq, long: T.nameLong, chars: T.nameChars };
+const FORM_ERR = { 'save-offline-setup': T.offlineSetup, 'save-offline-edit': T.offlineEdit, 'save-generic': T.generic, 'rate-minutes': T.rateMin, 'rate-seconds': T.rateSec };
+const GYM = { name: 'Platzhalter-Studio Nord', loc: 'Innenstadt-Nord' };
+const LONG_GYM = { name: 'Platzhalter Fitness- und Gesundheitszentrum Musterstadt-Neustadt am Stadtpark mit Schwimmbad und Sauna', loc: 'Neustadt, direkt am Hauptbahnhof (Westeingang)' };
+const LEVELS = [['bodybuilding', 'Bodybuilding'], ['boxing', 'Boxen'], ['cardio', 'Cardio'], ['strength', 'Kraft']];
+const LBL = { beginner: 'Einsteiger', intermediate: 'Fortgeschritten', pro: 'Profi' };
+const RATINGS = { boxing: 'intermediate', strength: 'pro' };
+const PHOTOS = ['p', 'l', 's']; // portrait, landscape, square
+
+/* neutral placeholder photos (no real people): silhouette on grey */
+const photoSvg = (kind, name) => {
+  const [w, h] = kind === 'p' ? [300, 400] : kind === 'l' ? [400, 300] : [320, 320];
+  const bg = kind === 'p' ? '#3A404C' : kind === 'l' ? '#434A57' : '#363C48';
+  return `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="${esc(name ? 'Profilfoto von ' + name : 'Profilfoto')}" data-component="atom/ProfilePhoto"><rect width="${w}" height="${h}" fill="${bg}"/><circle cx="${w / 2}" cy="${h * .4}" r="${h * .15}" fill="#8B93A3"/><path d="M${w * .2} ${h} C${w * .2} ${h * .68} ${w * .35} ${h * .6} ${w / 2} ${h * .6} C${w * .65} ${h * .6} ${w * .8} ${h * .68} ${w * .8} ${h}Z" fill="#8B93A3"/></svg>`;
+};
+
+const S0 = () => ({
+  su: { name: '', photo: null },
+  ed: { name: S.me.name, photo: null, cur: S.me.photo },
+  ui: {}, refused: { camera: false, gallery: false }, pick: 0,
+});
+S.me = { name: 'Jörg 💪', photo: 'p' };
+Object.assign(S, S0());
+const resetDraft = (which) => { if (which === 'setup') S.su = { name: '', photo: null }; if (which === 'edit') S.ed = { name: S.me.name, photo: null, cur: S.me.photo }; S.ui = {}; S.refused = { camera: false, gallery: false }; };
+
+/* ---------- components ---------- */
+// molecule/PhotoPicker (preview + status + two buttons + permission hint)
+const photoPicker = (ctx) => {
+  const d = ctx === 'su' ? S.su : S.ed;
+  const shown = d.photo || (ctx === 'ed' ? d.cur : null);
+  const chosen = !!d.photo;
+  const nm = d.name.trim();
+  const statusText = ctx === 'su' ? (chosen ? 'Foto gewählt.' : 'Kein Foto gewählt.') : (chosen ? 'Neues Foto gewählt.' : 'Aktuelles Foto.');
+  const labels = (ctx === 'su' && !chosen) ? ['Foto aufnehmen', 'Aus Galerie wählen'] : ['Neues Foto aufnehmen', 'Anderes Foto aus Galerie wählen'];
+  const off = !!S.ui.busy;
+  const frame = shown ? `<div class="pframe">${photoSvg(shown, nm)}</div>` : `<div class="pframe pframe--empty" aria-hidden="true">${icon('person')}</div>`;
+  const err = S.ui.photoErr ? `<p class="err" id="photo-err" role="alert" tabindex="-1" ${S.ui.photoErrFocus ? 'data-autofocus' : ''} data-announce="${esc(S.ui.photoErr)}">${icon('error')}<span>${esc(S.ui.photoErr)}</span></p>` : '';
+  return `<div class="field ${S.ui.photoErr ? 'has-error' : ''}" data-component="molecule/PhotoPicker">
+    <h2 id="photo-h" class="section-h" style="margin-top:0">Dein Foto</h2>
+    ${frame}
+    <p class="pstatus" id="photo-status" role="status">${statusText}</p>
+    ${S.ui.busy && S.ui.busyPhoto ? '<p class="pstatus" role="status" data-announce="Wird hochgeladen …">Wird hochgeladen …</p>' : ''}
+    ${err}
+    ${btn({ label: labels[0], variant: 'secondary', act: `pick-camera:${ctx}`, disabled: off, id: `btn-cam-${ctx}` })}
+    ${btn({ label: labels[1], variant: 'secondary', act: `pick-gallery:${ctx}`, disabled: off, id: `btn-gal-${ctx}` })}
+    ${permHint()}
+  </div>`;
+};
+// molecule/PermissionHint
+const permHint = () => {
+  const { camera, gallery } = S.refused; if (!camera && !gallery) return '';
+  const t = camera && gallery ? T.permBoth : camera ? T.permCam : T.permGal;
+  return `<div class="perm" data-component="molecule/PermissionHint">${icon('warn')}<div><p role="alert" data-announce="${esc(t)}">${esc(t)}</p>
+    ${btn({ label: 'Einstellungen öffnen', variant: 'secondary', act: 'open-settings' })}
+    ${S.ui.settingsErr ? `<p class="err" role="alert" data-announce="${T.settingsErr}">${icon('error')}<span>${T.settingsErr}</span></p>` : ''}</div></div>`;
+};
+// molecule/TextField with counter (display name)
+const nameField = (ctx) => {
+  const d = ctx === 'su' ? S.su : S.ed;
+  const err = S.ui.nameErr ? NAME_ERR[S.ui.nameErr] : '';
+  return `<div class="field ${err ? 'has-error' : ''}" data-component="molecule/TextField">
+    <label for="name">Anzeigename</label><p class="hint" id="name-hint">1–30 Zeichen</p>
+    <input id="name" name="name" type="text" value="${esc(d.name)}" autocomplete="nickname" autocapitalize="words" ${err ? 'aria-invalid="true"' : ''} ${S.ui.busy ? 'disabled' : ''} aria-describedby="name-hint name-count${err ? ' name-err' : ''}">
+    <p class="counter" id="name-count">${len(d.name)}/${MAX}</p>
+    ${fieldErr('name', err, false)}</div>`;
+};
+// molecule/LevelSummary (from level-form)
+const levelSummary = (r) => { const rows = LEVELS.filter(([c]) => r[c]); return `<ul class="sum" role="list" data-component="molecule/LevelSummary">${rows.map(([c, l]) => `<li role="listitem">${l}: ${LBL[r[c]]}</li>`).join('')}</ul>`; };
+// organism/StateView
+const stateView = (kind, text) => `<div class="stateview ${kind === 'error' ? 'is-error' : ''}" data-component="organism/StateView">
+  ${kind === 'loading' ? `<div role="status" aria-busy="true"><p>${text}</p></div><div class="skel" style="height:240px" aria-hidden="true"></div><div class="skel" aria-hidden="true"></div>`
+  : `${icon('error', 'ico-big')}<p role="alert" data-announce="${esc(text)}">${esc(text)}</p>${btn({ label: 'Erneut versuchen', variant: 'secondary', act: 'retry' })}`}</div>`;
+
+const SCREENS = {};
+const def = (id, label, states, fn) => { SCREENS[id] = { label, states, fn }; };
+const formErrs = () => (S.ui.formErr ? formError(S.ui.formErr) : '') + (S.ui.summary ? formError(T.summary, S.ui.summary) : '');
+
+/* ===================== GB-024 Setup ===================== */
+const SETUP_STATES = [['default', 'Standard (leer)'], ['field-errors', 'Name und Foto fehlen'], ['name-required', 'Name fehlt'], ['name-long', 'Name zu lang (31)'], ['name-chars', 'Name: Steuerzeichen'], ['photo-required', 'Foto fehlt'],
+  ['photo-chosen', 'Foto gewählt (hoch)'], ['photo-landscape', 'Foto gewählt (quer)'], ['photo-square', 'Foto gewählt (quadratisch)'],
+  ['perm-camera', 'Kamera verweigert'], ['perm-gallery', 'Galerie verweigert'], ['perm-both', 'Beides verweigert'], ['settings-error', 'Einstellungen nicht ladbar'],
+  ['photo-unsupported', 'Server: Format nicht unterstützt'], ['photo-large', 'Server: Foto zu groß'], ['photo-process', 'Foto nicht verarbeitbar'],
+  ['uploading', 'Lädt hoch'], ['save-offline', 'Nicht gespeichert (offline)'], ['save-generic', 'Nicht gespeichert (Serverfehler)'], ['rate-minutes', 'Zu viele Versuche (20 Minuten)'], ['rate-seconds', 'Zu viele Versuche (45 Sekunden)']];
+def('setup', 'Onboarding: Dein Profil (GB-024)', SETUP_STATES, () => shell({ id: 'setup', title: 'Dein Profil', step: stepper(4, 4, 'Profil'), body: `
+  ${formErrs()}
+  <div class="privacy" data-component="molecule/PrivacyNote"><p>${T.privacy}</p></div>
+  <form novalidate data-form="setup">
+    ${nameField('su')}
+    ${photoPicker('su')}
+    ${btn({ label: 'Speichern', variant: 'primary', type: 'submit', loading: !!S.ui.busy, autofocus: !!S.ui.busy })}
+  </form>` }));
+
+/* ===================== GB-025 Own profile ===================== */
+const HOME_STATES = [['default', 'Standard'], ['saved', 'Nach dem Speichern (Hinweis)'], ['wellpass-no', 'Wellpass: Nein'], ['long', 'Lange Namen'], ['loading', 'Lädt (Skeleton)'], ['load-error', 'Laden fehlgeschlagen'], ['photo-error', 'Foto nicht ladbar']];
+def('home', 'Mein Profil (GB-025)', HOME_STATES, (st) => {
+  const long = st === 'long';
+  const name = long ? 'Maximiliane-Sophie 💪🏋️‍♀️🥊' : S.me.name;
+  const gym = long ? LONG_GYM : GYM;
+  const wp = st === 'wellpass-no' ? 'Nein' : 'Ja';
+  const common = { id: 'home', title: 'Mein Profil' };
+  if (st === 'loading') return shell({ ...common, body: stateView('loading', T.loading) });
+  if (st === 'load-error') return shell({ ...common, body: stateView('error', T.loadErr) });
+  const photo = st === 'photo-error' ? `<div class="pframe pframe--text" role="status" data-announce="${T.photoLoadErr}"><p>${T.photoLoadErr}</p></div>` : `<div class="pframe">${photoSvg(S.me.photo, name)}</div>`;
+  return shell({ ...common, body: `
+    ${st === 'saved' ? status('Gespeichert.') : ''}
+    <div data-component="organism/ProfileSummary">
+    ${photo}
+    <h2 class="name-h">${esc(name)}</h2>
+    ${btn({ label: 'Name und Foto ändern', variant: 'secondary', go: 'edit' })}
+    <h2 class="section-h">Studio</h2>
+    <p class="row-text">${esc(gym.name)}, ${esc(gym.loc)}</p>
+    <p class="row-text">Wellpass: ${wp}</p>
+    <a class="btn btn--secondary" data-component="atom/Button" href="../../gym-membership/preview/index.html#screen=gym-edit">Studio ändern</a>
+    <h2 class="section-h">Level</h2>
+    ${levelSummary(RATINGS)}
+    <a class="btn btn--secondary" data-component="atom/Button" href="../../level-form/preview/index.html#screen=levels-edit">Level ändern</a>
+    <ul class="rows" style="margin-top:16px"><li><a class="row" data-component="molecule/ListRow" href="../../account/preview/index.html#screen=settings"><span>Einstellungen</span>${icon('chevron')}</a></li></ul>
+    </div>` });
+});
+
+/* ===================== GB-025 Edit ===================== */
+const EDIT_STATES = [['default', 'Standard (gespeicherte Werte)'], ['name-required', 'Name fehlt'], ['name-long', 'Name zu lang (31)'], ['name-chars', 'Name: Steuerzeichen'], ['photo-chosen', 'Neues Foto gewählt'],
+  ['perm-camera', 'Kamera verweigert'], ['perm-gallery', 'Galerie verweigert'], ['perm-both', 'Beides verweigert'], ['settings-error', 'Einstellungen nicht ladbar'],
+  ['photo-unsupported', 'Server: Format nicht unterstützt'], ['uploading', 'Speichert'], ['partial', 'Foto gespeichert, Name nicht'], ['save-offline', 'Nicht gespeichert (offline)'], ['save-generic', 'Nicht gespeichert (Serverfehler)'], ['rate-minutes', 'Zu viele Versuche (20 Minuten)']];
+def('edit', 'Name und Foto ändern (GB-025)', EDIT_STATES, () => shell({ id: 'edit', title: 'Name und Foto ändern', back: 'home', body: `
+  ${formErrs()}
+  <form novalidate data-form="edit">
+    ${nameField('ed')}
+    ${photoPicker('ed')}
+    ${btn({ label: 'Speichern', variant: 'primary', type: 'submit', loading: !!S.ui.busy, autofocus: !!S.ui.busy })}
+    ${btn({ label: 'Abbrechen', variant: 'secondary', act: 'cancel', disabled: !!S.ui.busy })}
+  </form>` }));
+
+/* ===================== Reference for M2: how others see the profile ===================== */
+def('public', 'So sehen andere dich (Referenz M2)', [['default', 'Standard']], () => shell({ id: 'public', title: S.me.name, back: 'home', body: `
+  <div class="stub" data-component="preview-stub">Referenz für M2 (Profil anderer Mitglieder), nicht Teil von GB-024 und GB-025.</div>
+  <div class="pframe">${photoSvg(S.me.photo, S.me.name)}</div>
+  <h2 class="section-h">Studio</h2><p class="row-text">${esc(GYM.name)}, ${esc(GYM.loc)}</p>
+  <h2 class="section-h">Level</h2>${levelSummary(RATINGS)}` }));
+
+/* ===================== state presets (applied once when a state is opened) ===================== */
+function applyState(screen, st) {
+  const ed = screen === 'edit';
+  if (screen !== 'setup' && !ed) { S.ui = {}; return; }
+  if (st === 'default') { S.ui = {}; if (!(ed ? false : false)) {} return; }
+  S.ui = {}; S.refused = { camera: false, gallery: false };
+  const d = ed ? S.ed : S.su;
+  if (!ed && !d.name && st !== 'field-errors' && st !== 'name-required') d.name = 'Jörg 💪';
+  if (!ed && !d.photo && !['field-errors', 'photo-required', 'photo-unsupported', 'photo-large', 'default', 'perm-camera', 'perm-gallery', 'perm-both', 'settings-error'].includes(st)) d.photo = st === 'photo-landscape' ? 'l' : st === 'photo-square' ? 's' : 'p';
+  const nameErr = (e) => { S.ui.nameErr = e; S.ui.summary = [NAME_ERR[e]]; };
+  switch (st) {
+    case 'field-errors': d.name = ''; d.photo = null; S.ui.nameErr = 'required'; S.ui.photoErr = T.photoReq; S.ui.summary = [T.nameReq, T.photoReq]; break;
+    case 'name-required': d.name = '   '; nameErr('required'); break;
+    case 'name-long': d.name = 'Maximilian "Max" Mustermann-Beispiel'; nameErr('long'); break;
+    case 'name-chars': d.name = 'Jörg'; nameErr('chars'); break;
+    case 'photo-required': d.photo = null; S.ui.photoErr = T.photoReq; S.ui.summary = [T.photoReq]; break;
+    case 'photo-chosen': if (ed) d.photo = 'l'; break;
+    case 'photo-landscape': case 'photo-square': break;
+    case 'perm-camera': S.refused.camera = true; break;
+    case 'perm-gallery': S.refused.gallery = true; break;
+    case 'perm-both': S.refused = { camera: true, gallery: true }; break;
+    case 'settings-error': S.refused = { camera: true, gallery: true }; S.ui.settingsErr = true; break;
+    case 'photo-unsupported': d.photo = null; S.ui.photoErr = T.photoUnsup; S.ui.photoErrFocus = true; if (ed) d.name = 'Max'; break;
+    case 'photo-large': d.photo = null; S.ui.photoErr = T.photoLarge; S.ui.photoErrFocus = true; break;
+    case 'photo-process': S.ui.photoErr = T.photoProc; S.ui.photoErrFocus = true; break;
+    case 'uploading': S.ui.busy = true; S.ui.busyPhoto = true; if (ed) { d.name = 'Max'; d.photo = 'l'; } break;
+    case 'partial': d.name = 'Jörg'; d.cur = 'l'; d.photo = null; S.ui.nameErr = 'chars'; S.ui.formErr = `${T.partial} ${T.nameChars}`; break;
+    case 'save-offline': S.ui.formErr = ed ? T.offlineEdit : T.offlineSetup; if (ed) { d.name = 'Max'; d.photo = 'l'; } break;
+    case 'save-generic': S.ui.formErr = T.generic; if (ed) { d.name = 'Max'; d.photo = 'l'; } break;
+    case 'rate-minutes': S.ui.formErr = T.rateMin; if (ed) { d.photo = 'l'; } break;
+    case 'rate-seconds': S.ui.formErr = T.rateSec; break;
+  }
+  if (S.ui.summary && S.ui.formErr === undefined) S.ui.summary = S.ui.summary; // summary only after a submit attempt
+}
+
+/* ===================== behaviour ===================== */
+const FORMS = {
+  setup() { submit('su', 'setup'); }, edit() { submit('ed', 'edit'); },
+};
+function submit(ctx, screen) {
+  if (S.ui.busy) return;
+  const d = ctx === 'su' ? S.su : S.ed;
+  const e = {}, msgs = [];
+  const ne = validate(d.name); if (ne) { e.nameErr = ne; msgs.push(NAME_ERR[ne]); }
+  if (ctx === 'su' && !d.photo) { e.photoErr = T.photoReq; msgs.push(T.photoReq); }
+  if (msgs.length) { S.ui = { ...e, summary: msgs }; S.focusNext = true; return rerender(); }
+  const nameChanged = d.name.trim() !== S.me.name, photoChanged = !!d.photo;
+  if (ctx === 'ed' && !nameChanged && !photoChanged) { resetDraft('edit'); return nav('home'); }
+  S.ui = { busy: true, busyPhoto: photoChanged || ctx === 'su' }; S.focusNext = true; rerender();
+  setTimeout(() => {
+    S.me = { name: d.name.trim(), photo: d.photo || S.me.photo };
+    resetDraft('setup'); resetDraft('edit'); S.ui = {};
+    nav('home', ctx === 'ed' ? 'saved' : 'default');
+    if (ctx === 'ed') announce('Gespeichert.');
+  }, 900);
+}
+const ACTS = {
+  pick(arg) {
+    const [src, ctx] = arg.split(':'); const d = ctx === 'su' ? S.su : S.ed;
+    const denied = $(src === 'camera' ? '#tool-nocam' : '#tool-nogal').checked;
+    S.refused[src] = denied; S.ui.settingsErr = false;
+    if (denied) { announce(src === 'camera' ? 'Kamerazugriff verweigert.' : 'Fotozugriff verweigert.'); return rerender(`#btn-${src === 'camera' ? 'cam' : 'gal'}-${ctx}`); }
+    d.photo = PHOTOS[S.pick++ % 3]; S.ui.photoErr = ''; S.ui.summary = null; S.ui.formErr = '';
+    announce(ctx === 'su' ? 'Foto gewählt.' : 'Neues Foto gewählt.');
+    rerender(`#btn-${src === 'camera' ? 'cam' : 'gal'}-${ctx}`);
+  },
+  'open-settings'() { if ($('#tool-nosettings').checked) { S.ui.settingsErr = true; rerender('[data-act="open-settings"]'); } else announce('Vorschau: Die Systemeinstellungen würden sich öffnen.'); },
+  cancel() { resetDraft('edit'); nav('home'); },
+  retry() { nav('home', 'loading', false); setTimeout(() => nav('home', 'default', false), 900); },
+};
+function rerender(focusSel) { render(false); if (focusSel) { const el = $(focusSel); if (el) el.focus(); } }
+function render(apply = true) {
+  const { screen, state } = parse();
+  const sc = SCREENS[screen] || SCREENS[DEFAULT_SCREEN];
+  const changed = S.lastScreen !== screen;
+  if (apply) { if (changed && screen === 'edit') resetDraft('edit'); applyState(screen in SCREENS ? screen : DEFAULT_SCREEN, state); }
+  S.lastScreen = screen;
+  $('#app').innerHTML = sc.fn(state);
+  const ts = $('#tool-screen'), tt = $('#tool-state');
+  ts.value = screen;
+  if (apply) { tt.innerHTML = sc.states.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join(''); tt.value = state; }
+  document.title = `${$('#title') ? $('#title').textContent : sc.label} – Vorschau Profil – GymBros`;
+  $$('#app [data-announce]').forEach((el) => announce(el.dataset.announce));
+  if (changed && apply) $('#phone').scrollTop = 0;
+  if (S.focusNext) { const t = $('#app [data-autofocus]') || $('#title'); if (t) t.focus(); }
+  S.focusNext = false;
+}
+document.addEventListener('submit', (e) => { const f = e.target.closest('form[data-form]'); if (!f) return; e.preventDefault(); FORMS[f.dataset.form](); });
+document.addEventListener('input', (e) => {
+  if (e.target.id !== 'name') return;
+  const { screen } = parse(); (screen === 'edit' ? S.ed : S.su).name = e.target.value;
+  $('#name-count').textContent = `${len(e.target.value)}/${MAX}`;
+  const ph = $('#app svg[role="img"]'); if (ph) ph.setAttribute('aria-label', e.target.value.trim() ? `Profilfoto von ${e.target.value.trim()}` : 'Profilfoto');
+});
+document.addEventListener('click', (e) => {
+  const go = e.target.closest('[data-go]'); if (go) { nav(go.dataset.go); return; }
+  const act = e.target.closest('[data-act]');
+  if (act && act.getAttribute('aria-disabled') !== 'true' && !act.disabled) { const [k, ...rest] = act.dataset.act.split(':'); const key = k === 'pick-camera' ? 'pick' : k === 'pick-gallery' ? 'pick' : k; if (key === 'pick') ACTS.pick(`${k === 'pick-camera' ? 'camera' : 'gallery'}:${rest.join(':')}`); else ACTS[key](); return; }
+  if (e.target.closest('a[href^="#screen="]')) S.focusNext = true;
+});
+$('#tool-screen').innerHTML = Object.entries(SCREENS).map(([v, s]) => `<option value="${v}">${esc(s.label)}</option>`).join('');
+$('#tool-screen').onchange = (e) => { resetDraft('setup'); resetDraft('edit'); nav(e.target.value, 'default', false); };
+$('#tool-state').onchange = (e) => { const { screen } = parse(); if (e.target.value === 'default') { resetDraft('setup'); resetDraft('edit'); } nav(screen, e.target.value, false); };
+$('#tool-large').onchange = (e) => $('#phone').classList.toggle('large', e.target.checked);
+addEventListener('hashchange', () => render());
+render();
+})();
+</script>
+</body>
+</html>

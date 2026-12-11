@@ -302,6 +302,14 @@ Recorded after acceptance; the decision itself is unchanged.
 - **Additional library approved by Kübra on 2026-12-11:** `@types/nodemailer` (devDependency,
   types only) for the `Mailer` port, see `docs/shared/decisions/2026-12-11-mail-port-and-local-outbox.md`.
 
+## Addendum 2026-12-11 — @axe-core/cli
+
+Recorded after acceptance; the decision itself is unchanged.
+
+- **Additional dev-only tool approved by Kübra on 2026-12-11:** `@axe-core/cli` (devDependency)
+  for automated accessibility checks of the HTML previews under `docs/features/*/preview/`. It is
+  never shipped in the app.
+
 ## Answered questions (revision 2, answered by Kübra on 2026-12-09)
 
 1. **Breached-password check (ASVS 5.0 6.2.12, level 2)** against Have I Been Pwned:

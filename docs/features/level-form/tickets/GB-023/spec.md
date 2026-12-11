@@ -43,8 +43,10 @@ external keyboard and 200 % font size.
    form, not one category).
 4. **A4** — Edit entry (the "Ändern" next to the levels on the own profile) is GB-025; this ticket
    delivers the route.
-5. **A5** — After a successful save in edit mode the screen announces "Gespeichert." and goes back;
-   in onboarding mode `["me"]` is invalidated and the guard moves to the next step.
+5. **A5** — After a successful save in edit mode the screen does not announce anything itself; it
+   navigates to the own profile `(app)/index` with the route parameter `notice=saved` (no personal
+   data), where GB-025 shows and announces "Gespeichert." once (FR-4a of GB-025). Leaving without
+   saving goes back without the parameter. In onboarding mode `["me"]` is invalidated and the guard moves to the next step.
 6. **A6** — Texts are drafts (German, i18n keys `levelForm.*`); level descriptions are those of the
    discovery (assumption 1). Kübra reviews all in the PR.
 7. **A7** — The same description text is used for the same level in all categories (D22).
@@ -53,19 +55,19 @@ external keyboard and 200 % font size.
 
 | Key | Text |
 |---|---|
-| title onboarding / edit | Wie gut bist du? / Level ändern |
-| intro | Bewerte dich in den Sportarten, die du machst. Mindestens eine Sportart brauchst du. Die anderen lässt du auf „Nicht bewertet“. |
+| title onboarding / edit | Lass uns dein Fitnesslevel herausfinden / Level ändern |
+| intro | Sag uns, wo du in deinen Sportarten gerade stehst. Mindestens eine Sportart brauchst du. Die anderen lässt du auf „Nicht bewertet“. |
 | category labels (group names) | Bodybuilding · Boxen · Cardio · Kraft |
 | option labels | Nicht bewertet · Einsteiger · Fortgeschritten · Profi |
 | Einsteiger | Du bist neu in diesem Sport oder trainierst unregelmäßig und lernst noch die Grundtechnik. |
 | Fortgeschritten | Du trainierst regelmäßig, beherrschst die Grundtechnik und trainierst selbstständig. |
 | Profi | Du trainierst seit Langem intensiv, beherrschst auch fortgeschrittene Technik und trittst vielleicht bei Wettkämpfen an. |
 | primary onboarding / edit / cancel | Weiter / Speichern / Abbrechen |
-| at least one | Bewerte mindestens eine Sportart. |
+| at least one | Wähle mindestens eine Sportart. |
 | loading / load error | Deine Angaben werden geladen … / Deine Angaben konnten nicht geladen werden. Prüfe dein Netz und versuche es erneut. |
 | not saved offline | Nicht gespeichert. Keine Verbindung. Deine Angaben bleiben erhalten. Bitte versuche es erneut. |
 | not saved generic | Nicht gespeichert. Bitte versuche es später erneut. |
-| saved | Gespeichert. |
+| saved (shown and announced by GB-025, not by this screen) | Gespeichert. |
 | summary row | {{category}}: {{level}} (for example "Boxen: Fortgeschritten") |
 
 ## Requirements
@@ -77,7 +79,9 @@ external keyboard and 200 % font size.
 - **FR-2** — `LevelFormScreen` loads `GET /me/level-ratings` (authenticated, key
   `["level-ratings"]`). Loading → `StateView` loading ("Deine Angaben werden geladen …"); failure →
   `StateView` error with the load-error text and retry (A2); no form is shown in these states.
-- **FR-3** — With the data loaded: `FormScreen` titled by mode, the intro text, then four
+- **FR-3** — With the data loaded: `FormScreen` titled by mode (in onboarding mode with
+  `StepHeader` of GB-008: `step: 3`, `total: 4`, label "Level angeben"; edit mode has none), the
+  intro text, then four
   `CategoryLevelGroup`s in the order Bodybuilding, Boxen, Cardio, Kraft; each is a `ChoiceGroup`
   named by the category label with four options in the order Nicht bewertet, Einsteiger,
   Fortgeschritten, Profi; each level option shows its description as visible text at all times
@@ -87,12 +91,12 @@ external keyboard and 200 % font size.
   bewertet". The initial state is taken once; refetches do not overwrite the user's changes.
   Selecting an option in one category does not change the others; selecting "Nicht bewertet" resets
   that category.
-- **FR-5** — Submit with no category rated (A3): no request; summary `FormError` "Bewerte
+- **FR-5** — Submit with no category rated (A3): no request; summary `FormError` "Wähle
   mindestens eine Sportart." takes the accessibility focus (announced); the form state is kept.
 - **FR-6** — Submit with one to four categories rated: `PUT /me/level-ratings` once with
   `toRequest(state)` (authenticated); the primary button is `loading` while pending; further
-  presses send nothing. Success: invalidate `["me"]` and `["level-ratings"]`; edit mode announces
-  "Gespeichert." and goes back (A5).
+  presses send nothing. Success: invalidate `["me"]` and `["level-ratings"]`; edit mode navigates to
+  `(app)/index?notice=saved` and makes no announcement of its own (A5).
 - **FR-7** — Errors on save: `NetworkError` → `FormError` "not saved offline" with focus, state
   kept; `400` with `ratings` `AT_LEAST_ONE_REQUIRED` → the "at least one" `FormError`; any other
   error → `FormError` "not saved generic". A retry is possible by pressing the button.
@@ -125,9 +129,13 @@ All tests use `renderWithProviders` and `createMockApiClient`.
 ### Onboarding (story AC-1 to AC-7)
 
 - **AC-2** — (AC-1) Given mode `onboarding` and `GET` answering `{ratings:[]}`, Then
-  `getByRole("header",{name:"Wie gut bist du?"})`, the intro, and four `radiogroup`s named
+  `getByRole("header",{name:"Lass uns dein Fitnesslevel herausfinden"})`, the intro ("Sag uns, wo du in
+  deinen Sportarten gerade stehst. Mindestens eine Sportart brauchst du. Die anderen lässt du auf
+  „Nicht bewertet“."), and four `radiogroup`s named
   "Bodybuilding", "Boxen", "Cardio", "Kraft" exist in this order, then `getByRole("button",{name:
-  "Weiter"})`; no "Abbrechen"; focus on the title on mount.
+  "Weiter"})`; no "Abbrechen"; focus on the title on mount; the text "Schritt 3 von 4: Level
+  angeben" is visible above the title (GB-008 `StepHeader`); in mode `edit` no "Schritt" text
+  exists.
 - **AC-3** — (AC-2, AC-A2) Given each group, Then it has four `radio`s in the order "Nicht
   bewertet", "Einsteiger, <description>", "Fortgeschritten, <description>", "Profi, <description>"
   (names as in the texts table); "Nicht bewertet" is checked in every group at the start
@@ -136,7 +144,7 @@ All tests use `renderWithProviders` and `createMockApiClient`.
 - **AC-4** — (AC-3, AC-A1) Given the screen, Then the three descriptions are rendered as visible
   text in every group before any selection; the description of "Nicht bewertet" is absent.
 - **AC-5** — (AC-4, AC-A5) Given all groups on "Nicht bewertet", When "Weiter" is pressed, Then no
-  request is sent, "Bewerte mindestens eine Sportart." is shown in a `FormError` (role `alert`,
+  request is sent, "Wähle mindestens eine Sportart." is shown in a `FormError` (role `alert`,
   announced once) which has the accessibility focus, and all groups are unchanged.
 - **AC-6** — (AC-5) Given Boxen "Fortgeschritten" and Kraft "Profi", When "Weiter" is pressed and
   the mock answers `200`, Then exactly one `PUT /me/level-ratings` with body `{ratings:[
@@ -157,13 +165,15 @@ All tests use `renderWithProviders` and `createMockApiClient`.
 
 - **AC-10** — (AC-9) Given mode `edit` with saved ratings, Then the title is "Level ändern", the
   saved levels are checked, the button is "Speichern" and "Abbrechen" exists; when ratings are
-  changed, added and removed and "Speichern" is pressed, one `PUT` with the full new set is sent and
-  "Gespeichert." is announced once and the screen goes back; removing the last rated category and
+  changed, added and removed and "Speichern" is pressed, one `PUT` with the full new set is sent, no
+  `announceForAccessibility` call is made, and the route becomes `(app)/index` with the parameter
+  `notice=saved` (no other parameter; the visible and announced text is tested in GB-025 AC-5a);
+  removing the last rated category and
   saving shows the at-least-one error and sends nothing.
 - **AC-11** — (AC-10) Given five saves in a row, Then each sends one request and succeeds; no limit
   text, delay or disabled state appears beyond the pending request.
 - **AC-12** — (AC-11) Given changed ratings, When "Abbrechen" or the system back is used, Then no
-  request is sent and the screen goes back; reopening shows the saved ratings.
+  request is sent and the screen goes back without the `notice` parameter; reopening shows the saved ratings.
 
 ### Errors and states
 
@@ -234,7 +244,7 @@ All tests use `renderWithProviders` and `createMockApiClient`.
   2.1.1 / 2.4.7 operable by keyboard and switch with visible focus (AC-18, AC-19); 2.4.3 order and
   focus (AC-2); 2.5.3 label in name; 2.5.5-equivalent 48 touch size (AC-18); 3.3.1 / 3.3.3 the
   at-least-one error is text, announced and focused (AC-5); 4.1.3 status "Gespeichert."
-  announced (AC-10). Automated a11y check on every state.
+  announced once, by the profile (AC-10, GB-025 AC-5a). Automated a11y check on every state.
 - **Security:** only authenticated calls; no user id sent; nothing stored on the device.
 - **Privacy (GDPR):** ratings are profile data: component state only until saved, not logged
   (AC-22); the summary shows only rated categories (AC-16).
@@ -257,3 +267,8 @@ All tests use `renderWithProviders` and `createMockApiClient`.
   router utilities for the guard redirect): AC-2 to AC-19, AC-22.
 - File and command checks: AC-20, AC-21. Each test name contains its AC id.
 - No manual tests.
+
+## Changelog
+
+- 2026-12-11: aligned with Kübra's wording / preview round 2 (onboarding title, intro and at-least-one error reworded: A5, texts table, FR-5, AC-2, AC-5; edit save navigates to `(app)/index?notice=saved` instead of announcing: A5, FR-6, AC-10, AC-12).
+- 2026-12-11: aligned with preview findings (onboarding mode uses `StepHeader` "Schritt 3 von 4", FR-3, AC-2).

@@ -39,13 +39,15 @@ interrupted deletion is explained.
 2. **A2** — Sign-out needs no confirmation (it is undone by signing in again). Deletion has its own
    screen with an explanation and the password; no extra dialog.
 3. **A3** — After a successful deletion the app calls `clearSession()` (no sign-out request) and
-   announces "Dein Konto wurde gelöscht." (`announceForAccessibility`); the guard then shows
-   sign-in. There is no visible notice on the sign-in screen (it belongs to GB-020; a visible
-   notice is a possible follow-up).
+   navigates to `(auth)/sign-in` with the route parameter `notice=account-deleted` (no personal
+   data). The sign-in screen (GB-020 FR-1, AC-9a) shows "Dein Konto wurde gelöscht." as a visible
+   status message and announces it once; this ticket makes no announcement of its own, so the text
+   is not read twice. The target route is inside `(auth)`, so the guard does not redirect again.
 4. **A4** — Change password (priority **Should**, first to cut) is AC-10 to AC-15; after success the
    screen stays open and shows the success text and a button back to the settings.
 5. **A5** — Texts are drafts (German, i18n keys); Kübra reviews them in the PR.
-6. **A6** — This ticket does not depend on GB-019 or GB-020. The password and form-error texts
+6. **A6** — This ticket does not depend on GB-019 or GB-020 (until GB-020 is merged, the sign-in
+   route shows the GB-007 placeholder; the parameter is simply ignored there). The password and form-error texts
    below are the same strings as in those tickets. If the i18n key group `account.formErrors.*`
    (and the password-length validators in `features/account/model/`) already exist when this
    ticket runs, the developer reuses them; otherwise creates them with exactly the texts above,
@@ -69,7 +71,7 @@ interrupted deletion is explained.
 | delete instruction / label | Gib zur Bestätigung dein aktuelles Passwort ein. / Passwort |
 | delete primary / cancel | Konto endgültig löschen / Abbrechen |
 | delete errors | wrong: Das Passwort ist falsch. Es wurde nichts gelöscht. · empty: Bitte gib dein Passwort ein. · offline: Keine Verbindung. Wir wissen nicht, ob dein Konto gelöscht wurde. Prüfe dein Netz und versuche es erneut. Ist es schon gelöscht, kommst du danach zur Anmeldung. |
-| delete announce | Dein Konto wurde gelöscht. |
+| delete notice (shown and announced by GB-020 on sign-in) | Dein Konto wurde gelöscht. |
 | form errors | offline: Keine Verbindung. Deine Eingaben bleiben erhalten. Bitte versuche es erneut. · generic: Etwas ist schiefgelaufen. Bitte versuche es später erneut. · rate (≥ 60 s): Zu viele Versuche. Bitte versuche es in {{minutes}} Minuten erneut. · rate (< 60 s): Zu viele Versuche. Bitte versuche es in {{seconds}} Sekunden erneut. (minutes rounded up) |
 
 ## Requirements
@@ -82,7 +84,13 @@ interrupted deletion is explained.
   "Nutzungsbedingungen", "Impressum", "Kontakt" (role `link`; each calls `openLink` with
   `links.privacyUrl`, `termsUrl`, `imprintUrl`, `contactUrl`); **Konto**: "Passwort ändern" (role
   `link`, navigates to `settings/change-password`), "Abmelden" (role `button`, variant
-  `secondary`), "Konto löschen" (role `link`, navigates to `settings/delete-account`). When
+  `secondary`), "Konto löschen" (role `link`, navigates to `settings/delete-account`). The four
+  link rows of the first section are `TextLink`s with `external` (GB-008 FR-4: indicator and
+  hint "öffnet außerhalb der App"); "Passwort ändern" and "Konto löschen" are in-app and do not
+  set it. "Konto löschen" is a link row, not a button: its label is shown in `color.status.error`
+  with a chevron glyph (`›`, hidden from assistive technology) after the text; it is told apart
+  by its text, the chevron and its position (separated from "Abmelden" by at least `space.4`),
+  never by colour alone. When
   `openLink` resolves `false` the text "Die Seite konnte nicht geöffnet werden." appears as a live
   region and nothing else changes.
 - **FR-2** — "Abmelden" calls `signOut()` of GB-007 once (button busy while pending, second press
@@ -111,8 +119,8 @@ interrupted deletion is explained.
   löschen", a `secondary` button "Abbrechen" (returns to the settings without any request). Empty
   password → text "Bitte gib dein Passwort ein." next to the field, no request, summary focus.
 - **FR-6** — With a password: `POST /me/deletion {password}` (authenticated); busy while pending
-  and a second press sends nothing. `204` → `clearSession()` and announce "Dein Konto wurde
-  gelöscht." (A3). `400` with `password` `WRONG_PASSWORD` → field error "Das Passwort ist falsch.
+  and a second press sends nothing. `204` → `clearSession()` and navigate to
+  `(auth)/sign-in?notice=account-deleted` (A3). `400` with `password` `WRONG_PASSWORD` → field error "Das Passwort ist falsch.
   Es wurde nichts gelöscht." (announced), password kept, nothing else changes. `429` → rate
   `FormError`. `NetworkError` → `FormError` "delete offline"; the entered password is kept; a
   retry that gets `401` (the account is already gone) ends in the sign-in screen through the
@@ -134,6 +142,17 @@ interrupted deletion is explained.
   `links.privacyUrl`, `links.termsUrl`, `links.imprintUrl`, `links.contactUrl` respectively; when
   `openLink` resolves `false`, "Die Seite konnte nicht geöffnet werden." is shown in a live region,
   and the screen stays usable.
+- **AC-2a** — (external links) Given the settings screen, Then the four link rows of "Rechtliches
+  und Kontakt" each have the external-link indicator and the accessibility hint "öffnet außerhalb
+  der App" while their names stay "Datenschutzerklärung", "Nutzungsbedingungen", "Impressum",
+  "Kontakt"; "Passwort ändern" and "Konto löschen" have neither indicator nor hint.
+- **AC-3a** — (not by colour alone) Given the row "Konto löschen", Then `getByRole("link",{name:
+  "Konto löschen"})` exists (role `link`, not `button`); its text colour is the token
+  `color.status.error` (contrast pair of GB-008 AC-1, at least 4.5); a chevron glyph follows the
+  label and is hidden from assistive technology; the accessible name is exactly "Konto löschen";
+  the vertical distance between "Abmelden" and "Konto löschen" is at least `space.4`; and when the
+  colour is ignored (test with the colour style removed) the row is still identifiable by text and
+  chevron.
 - **AC-3** — (AC-23) When "Konto löschen" is pressed, Then the route is `settings/delete-account`;
   "Passwort ändern" → `settings/change-password`; the route `/settings` still resolves (the old
   file is gone).
@@ -166,8 +185,10 @@ interrupted deletion is explained.
   session is still `signedIn`, the cache and storage are untouched, the button is enabled again.
 - **AC-11** — (AC-26) Given the right password and `204`, Then one `POST /me/deletion {password}` is
   sent, `clearSession()` ran (secure-store key deleted, cache empty, status `signedOut`, **no**
-  `DELETE /auth/sessions/current` request), "Dein Konto wurde gelöscht." was announced once, and the
-  route is `(auth)/sign-in`.
+  `DELETE /auth/sessions/current` request), and the route is `(auth)/sign-in` with the parameter
+  `notice=account-deleted` (no other parameter, no email or password in it); this screen makes no
+  `announceForAccessibility` call (the visible and announced text is built and tested in GB-020
+  AC-9a, so this ticket needs no dependency on GB-020).
 - **AC-12** — (edge) Given `NetworkError` on deletion, Then the offline `FormError` of the table
   with focus is shown, the password is kept, the session is unchanged; given the retry then gets
   `401 UNAUTHENTICATED` and the refresh answers `401`, Then the user ends at `(auth)/sign-in` with
@@ -232,12 +253,14 @@ interrupted deletion is explained.
 
 - **Accessibility (WCAG 2.1 AA / BFSG):** 1.3.1 and 4.1.2 headings, roles and names (AC-1, AC-8,
   AC-18); 1.3.2 / 2.4.3 order and focus (AC-1, AC-8); 1.4.1 destructive action told by text, not
-  only colour (button label, explanation text); 1.4.3 contrast of `destructive` (7.56, GB-008);
+  only colour (button label, explanation text; settings row "Konto löschen" by text, chevron and
+  position, AC-3a); 1.4.3 contrast of `destructive` (7.56, GB-008);
   1.4.4 / 1.4.10 (AC-4, AC-17, AC-23); 2.1.1 keyboard / switch (roles and names); 2.4.6; 2.5.3;
   2.5.5-equivalent 48 touch size (AC-4); 3.3.1 / 3.3.3 errors with suggestion (AC-9, AC-10, AC-19,
   AC-21); **3.3.4 error prevention for legal and data deletion:** the consequence is stated in text
   and the current password is required before anything happens (AC-8, AC-10, AC-11); 4.1.3 status
-  messages announced (AC-2, AC-11, AC-20).
+  messages announced (AC-2, AC-20; the deletion notice is shown and announced on sign-in, AC-11,
+  GB-020 AC-9a).
 - **Security:** passwords only in component state (AC-16); deletion needs re-authentication; the
   app does not retry a deletion automatically; secrets never logged.
 - **Privacy (GDPR):** the user can delete all data in the app (Art. 17); the text names what is
@@ -249,7 +272,8 @@ interrupted deletion is explained.
 ## Out of scope
 
 - The entry from the profile to the settings (GB-025); the legal pages themselves (B-15), the web
-  deletion-request page (B-17); a visible notice on the sign-in screen after deletion.
+  deletion-request page (B-17). The visible notice on the sign-in screen is built in GB-020; this
+  ticket only passes the route parameter.
 - Email change, data export, session or device list, sign-out of all devices.
 - Real API calls, Maestro flows, HTML preview and visual polish.
 - Pre-release manual accessibility audit.
@@ -264,3 +288,4 @@ interrupted deletion is explained.
 ## Changelog
 
 - 2026-12-11: aligned with architect decisions (no content change; assumptions A1 to A6 confirmed by architect 2026-12-11).
+- 2026-12-11: aligned with preview findings (deletion navigates to sign-in with `notice=account-deleted`, A3, FR-6, AC-11; legal and contact links use `external`, FR-1, AC-2a; "Konto löschen" row confirmed as link, not by colour alone, FR-1, AC-3a).

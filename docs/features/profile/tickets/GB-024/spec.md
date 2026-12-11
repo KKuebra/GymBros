@@ -98,7 +98,8 @@ display-name rules, authorised image source) are reused by the own-profile scree
 
 ### Screen
 
-- **FR-2** — `ProfileSetupScreen` is a `FormScreen` titled "Dein Profil" with, in order: the privacy
+- **FR-2** — `ProfileSetupScreen` is a `FormScreen` titled "Dein Profil" with `StepHeader` of
+  GB-008 (`step: 4`, `total: 4`, label "Profil") above the title and, in order: the privacy
   text (visible), `TextField` "Anzeigename" (hint, counter text `{{count}}/30` using
   `countCodePoints` of the trimmed value, `autoCapitalize="words"`, `textContentType="nickname"`),
   the photo section (heading "Dein Foto", `PhotoPicker`, `PermissionHint` when relevant), the primary
@@ -179,7 +180,8 @@ props), `Linking` and `AccessibilityInfo`.
   privacy text visible, `getByLabelText("Anzeigename")`, the hint "1–30 Zeichen" and the counter
   "0/30" as text, a section heading "Dein Foto", the status "Kein Foto gewählt.", buttons "Foto
   aufnehmen" and "Aus Galerie wählen", and `getByRole("button",{name:"Speichern"})` exist in this
-  order; focus is on the title on mount.
+  order; focus is on the title on mount; the text "Schritt 4 von 4: Profil" is visible above the
+  title (GB-008 `StepHeader`).
 - **AC-3** — (AC-A1) Given typing `"Jörg 💪"`, Then the counter reads "6/30" and the label stays
   visible; typing a 31st character shows the "long" error on submit but the field is never cut
   (no `maxLength`).
@@ -339,3 +341,7 @@ props), `Linking` and `AccessibilityInfo`.
   `AccessibilityInfo`, fake timers where needed): AC-2 to AC-20, AC-22, AC-26.
 - File and command checks: AC-23 to AC-25. Each test name contains its AC id.
 - No manual tests.
+
+## Changelog
+
+- 2026-12-11: aligned with preview findings (setup screen uses `StepHeader` "Schritt 4 von 4", FR-2, AC-2).
