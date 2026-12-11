@@ -45,6 +45,12 @@ requires a host that starts with a letter or digit (or a bracketed IPv6 address)
 (`https://:3000`, `https://host:abc`, `https://host:99999`, `https://exa<mple.com`) fail at
 start, not at the first request.
 
+The host is then checked like the WHATWG parser does: a host whose last label is numeric must be
+a dotted IPv4 address with exactly four parts of 0–255 (`https://256.1.1.1`, `https://1.2.3.4.5`
+and `https://api.example.123` fail); a bracketed host must be a valid IPv6 address (eight groups,
+or fewer with exactly one `::`, optional IPv4 tail). Stricter than WHATWG on purpose: shortened
+or hex IPv4 forms (`https://1.2.3`, `https://0x7f.0.0.1`) are rejected.
+
 ## ESLint
 
 - Typed linting (`projectService`) rejects `--stdin` snippets for files that are not on disk

@@ -47,6 +47,35 @@ describe("api config", () => {
     );
   });
 
+  it.each([
+    ["https://[2001:db8::1]", "https://[2001:db8::1]/v1"],
+    ["https://[1:2:3:4:5:6:7:8]", "https://[1:2:3:4:5:6:7:8]/v1"],
+    [
+      "https://[::ffff:192.0.2.1]:8443",
+      "https://[::ffff:192.0.2.1]:8443/v1",
+    ],
+    ["https://[::]", "https://[::]/v1"],
+    ["https://192.0.2.1.", "https://192.0.2.1./v1"],
+    ["https://api2.example.com", "https://api2.example.com/v1"],
+  ])("FR-6 accepts the valid host in %p", (baseUrl, expected) => {
+    expect(buildApiUrl(baseUrl, false)).toBe(expected);
+  });
+
+  it.each([
+    "https://[1:2:3:4:5:6:7:8:9]",
+    "https://[1::2::3]",
+    "https://[1:2:3:4::5:6:7:8]",
+    "https://[1.2.3.4::]",
+    "https://[::ffff:256.0.0.1]",
+    "https://[12345::1]",
+    "https://api.example.123",
+  ])("FR-7 rejects the invalid host in %p", (baseUrl) => {
+    const error = errorOf(() => buildApiUrl(baseUrl, true));
+
+    expect(error.message).toContain(VARIABLE);
+    expect(error.message).not.toContain(baseUrl);
+  });
+
   it("reads EXPO_PUBLIC_API_BASE_URL set for the Jest run", () => {
     expect(readApiConfig().apiUrl).toBe("https://api.example.com/v1");
   });

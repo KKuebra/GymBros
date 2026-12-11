@@ -44,6 +44,45 @@ describe("api config edge cases", () => {
     expect(messageOf(() => buildApiUrl(baseUrl, true))).toContain(VARIABLE);
   });
 
+  // Round 2: host forms the WHATWG parser rejects (IPv4 octet out of range,
+  // too many IPv4 parts, malformed IPv6). FR-7: "not parseable as a URL" is invalid.
+  const UNPARSEABLE_HOSTS = [
+    "https://256.1.1.1",
+    "https://999.1.1.1",
+    "https://1.2.3.4.5",
+    "https://[:]",
+    "https://[1:2:3]",
+  ];
+
+  it.each(UNPARSEABLE_HOSTS)("test data: host %p is rejected by the WHATWG URL parser", (value) => {
+    expect(() => new NodeURL(value)).toThrow();
+  });
+
+  it.each(UNPARSEABLE_HOSTS)("FR-7 rejects the unparseable host %p at start", (baseUrl) => {
+    expect(messageOf(() => buildApiUrl(baseUrl, true))).toContain(VARIABLE);
+  });
+
+  // Valid base URLs must keep working (no false rejection by the stricter pattern).
+  it.each([
+    ["https://[::1]:3000", "https://[::1]:3000/v1"],
+    ["https://192.168.0.1:3000", "https://192.168.0.1:3000/v1"],
+    ["HTTPS://API.EXAMPLE.COM", "HTTPS://API.EXAMPLE.COM/v1"],
+    ["https://api.example.com:65535/", "https://api.example.com:65535/v1"],
+  ])("FR-6 accepts the valid base URL %p", (baseUrl, expected) => {
+    expect(buildApiUrl(baseUrl, false)).toBe(expected);
+  });
+
+  it.each(["https://api.example.com:0", "https://api.example.com:65536"])(
+    "FR-7 rejects the port boundary %p",
+    (baseUrl) => {
+      expect(messageOf(() => buildApiUrl(baseUrl, true))).toContain(VARIABLE);
+    },
+  );
+
+  it("FR-7 rejects http with __DEV__ = false even with a valid host and port", () => {
+    expect(messageOf(() => buildApiUrl("http://192.168.0.1:3000", false))).toContain(VARIABLE);
+  });
+
   it.each([
     ["credentials", "https://user:s3cr3t@api.example.com", "s3cr3t"],
     ["query", "https://api.example.com/?token=abc123", "abc123"],
