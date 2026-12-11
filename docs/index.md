@@ -61,6 +61,8 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[shared/knowledge/expo-eas-and-push-limits.md](shared/knowledge/expo-eas-and-push-limits.md)** — EAS free plan (builds, submit), Expo push cost and prerequisites.
 
+**[shared/knowledge/expo-app-setup.md](shared/knowledge/expo-app-setup.md)** — app tooling findings (TypeScript 6 `types`, jest-expo, RNTL 14 async render, React Native `URL`, typed lint on snippets).
+
 ## Getting started
 
 **[onboarding.md](onboarding.md)** — productive in 30 minutes.

@@ -61,11 +61,14 @@ Monorepo with npm workspaces:
 
 ```
 apps/
-  mobile/                 # Expo app (Expo Router, TypeScript strict)
-    src/app/              #   routes only, thin
+  mobile/                 # Expo app (Expo Router, TypeScript strict), app.json
+    src/app/              #   routes only, thin (_layout.tsx renders providers + Slot)
     src/features/<slug>/  #   screens, components, hooks, api, model, __tests__
     src/shared/           #   ui/{atoms,molecules,organisms,templates}, api, config, i18n, theme, lib
-    src/providers/        #   query client, auth session, theme
+    src/providers/        #   app providers (i18n init, config check, safe area, status bar;
+                          #   later query client, auth session)
+    assets/               #   logo (splash) and other static images, imported via @assets/*
+    test/                 #   repo-level Jest tests: config files, lint rules, dependencies, docs
     e2e/                  #   Maestro flows
   api/                    # NestJS API
     src/main.ts, app.module.ts
@@ -84,6 +87,13 @@ Feature slugs (same names in app `features/`, API `modules/` and `docs/features/
 `account`, `gym-membership`, `gym-list`, `level-form`, `profile`, `swipe`, `match-chat`,
 `training-posts`, `safety`, `notifications`. Cross-cutting API modules: `auth` (part of
 `account`), `media` (photo storage and delivery), `health`.
+
+Temporary app slug `placeholder` (GB-002): holds the start placeholder screen only; no API
+module, no `docs/features/` folder. B-01 or the first feature with a start screen deletes it.
+
+App path aliases: `@/*` → `src/*`, `@assets/*` → `assets/*`, `@test/*` → `test/*` (test helpers,
+tests only) (tsconfig `paths` and Jest `moduleNameMapper`). The app's ESLint config additionally forbids colour literals outside
+`src/shared/theme/`, `allowFontScaling={false}` and `maxFontSizeMultiplier` below 2.
 
 Publishing and operations slugs (backlog B-14..B-17, names as proposed by the PO, kept): 
 `operations`, `legal-pages`, `store-listing`, `support-contact`. They exist as `docs/features/<slug>/`

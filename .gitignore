@@ -7,6 +7,10 @@ coverage/
 # Generated code (recreated by `npm install` / `prisma generate`)
 apps/api/src/database/generated/
 
+# Expo local state and generated type file (apps/mobile)
+.expo/
+expo-env.d.ts
+
 # Environment and secrets: only .env.example files are committed
 .env
 .env.*

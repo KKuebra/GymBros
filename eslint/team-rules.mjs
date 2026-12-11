@@ -34,7 +34,7 @@ const restrict = (files, patterns, ignores) => ({
 });
 
 // Import boundaries of the frontend (skills `frontend-architecture`, `atomic-design`).
-// Not used yet: the mobile app adopts them in apps/mobile/eslint.config.mjs.
+// Used by apps/mobile/eslint.config.mjs.
 const sharedImportsFeatures = {
   group: ["@/features/*", "**/features/**", "@/app/*", "**/app/**"],
   message: "shared/ must not depend on features or routes.",
