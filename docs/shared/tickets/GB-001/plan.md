@@ -121,6 +121,13 @@ generator (`moduleFormat = "cjs"`), `.agentic/workflow.yaml`, `packages/shared`,
   `"moduleNameMapper": { "^(\\.{1,2}/.*)\\.js$": "$1" }`. It strips `.js` from relative
   specifiers only; Jest then resolves through `moduleFileExtensions` (`.js` in packages, `.ts`
   in `src/`). The generator config stays unchanged.
+- **Rework after PO rejection (missing run evidence).** The rejection names no defect, only
+  missing output for AC-1, AC-2, AC-4 and AC-5. The implement environment has the same limits as
+  test and accept: Node 25.8.2, no `node_modules`, and `npm ci` and `docker` are not on the
+  permission list. So no code change was made in this round. Evidence for AC-1, AC-2 and AC-5
+  (Node 26 container) is the `validate` log of this branch. AC-4 (build, start,
+  `GET /v1/health`) is not covered by `validate` and needs a run by Kübra or a permission change.
+  Escalated to Kübra as the PO asked, so the ticket does not loop.
 - **`jest.mock` in CommonJS tests of ESM modules.** Mocking an ESM-only package with
   `jest.mock('@nestjs/…')` from a CommonJS test is not used today and is not needed by the
   current tests. Later service tests mock repositories (own CommonJS code), so this is not
