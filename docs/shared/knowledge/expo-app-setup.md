@@ -39,7 +39,11 @@ jest-expo 58.0.16, @testing-library/react-native 14.1.1, TypeScript 6.0, ESLint 
 ## React Native `URL` does not validate
 
 `new URL("not a url")` does not throw in React Native (its `URL` is a thin string wrapper). URL
-validation in `src/shared/config/api-config.ts` uses an explicit pattern instead.
+validation in `src/shared/config/api-config.ts` uses an explicit pattern instead. The pattern
+requires a host that starts with a letter or digit (or a bracketed IPv6 address), allows only
+`[a-z0-9._-]` in host names and a numeric port 1–65535; so values the WHATWG parser rejects
+(`https://:3000`, `https://host:abc`, `https://host:99999`, `https://exa<mple.com`) fail at
+start, not at the first request.
 
 ## ESLint
 
