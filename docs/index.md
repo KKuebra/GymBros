@@ -7,11 +7,12 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[backlog.md](backlog.md)** — what GymBros is, MVP scope, Kübra's product decisions (PO).
 - [Problem and frame](backlog.md#problem-and-frame): concept, platform, EU hosting, 18+, Wellpass rules.
-- [Decisions by Kübra](backlog.md#decisions-by-kübra): D1–D14 (display name, levels, Wellpass, success measure, start size, sign-in, push in MVP, posts, operations and publishing items, no estimate, store accounts, store fees, testers).
+- [Decisions by Kübra](backlog.md#decisions-by-kübra): D1–D15 (display name, levels, Wellpass, success measure, start size, sign-in, push in MVP, posts, operations and publishing items, no estimate, store accounts, store fees, testers, **D15 working mode: no Stage A gates in the MVP**, **D25: no hosted server, domain or Brevo before M5; API local/Docker only until then**).
+- [Team decisions under D15](backlog.md#team-decisions-under-d15): D16–D24 (terms at sign-up, operations order, tester count, onboarding order, birth date, account scope, level scale, display name and photo, gym data).
 - [Backlog](backlog.md#backlog): B-01..B-17 with priority, status and feature folder.
 - [Must share and cut-first order](backlog.md#must-share-and-cut-first-order): what to drop first if time runs short.
 - [Budget risks](backlog.md#budget-risks-20-eurmonth): cost drivers for the 20 EUR/month budget.
-- [Open questions](backlog.md#open-questions): store-rule findings that need Kübra's answer (public personal data, Google testers, terms text, API before first test build).
+- [Open questions](backlog.md#open-questions): what is still asked to Kübra (A public personal data; B was answered as D25) and the start-gym names as input.
 - [Not in MVP](backlog.md#not-in-mvp-wont-now): out of scope with revisit triggers.
 - [Assumptions](backlog.md#assumptions): numbered assumptions 1–17 (unconfirmed unless stated).
 
@@ -24,11 +25,15 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 - §2 [System context](architecture.md#2-system-context): app, API, DB, Brevo, Expo Push; external processors.
 - §3 [Building blocks](architecture.md#3-building-blocks): monorepo layout, feature slugs (incl. `operations`, `legal-pages`, `store-listing`, `support-contact`), layer rules.
 - §4 [Key runtime flows](architecture.md#4-key-runtime-flows): auth (sign-up, verify, sign-in, reset, rate limits, Argon2id), match/chat, photos, report/auto-hide.
-- §5 [Deployment](architecture.md#5-deployment): local, clan validation, Hetzner CPX12, releases, backups and restore test, production API for reviewers.
+- §5 [Deployment](architecture.md#5-deployment): local, clan validation, nothing hosted before M5 (D25), Hetzner CPX12 from M5, releases, backups and restore test, production API for reviewers.
 - §6 [Cross-cutting concepts](architecture.md#6-cross-cutting-concepts): errors, config, logging, security, visibility, i18n, IDs, API, a11y.
 - §7 [Test strategy](architecture.md#7-test-strategy): test levels, validation commands, no manual tests in tickets, pre-release a11y audit, BFSG and auth test rules.
 - §8 [Decisions](architecture.md#8-decisions): ADR index.
 - §9 [Running costs, limits and risks](architecture.md#9-running-costs-limits-and-risks): monthly cost, capacity, levers, risk table (incl. push dependencies, EAS build quota, Google tester rule, public personal data, scaffold deviations).
+
+**[shared/decisions/2026-12-11-mail-port-and-local-outbox.md](shared/decisions/2026-12-11-mail-port-and-local-outbox.md)** — ADR: `Mailer` port, local `.eml` file outbox in development until M5, SMTP (Brevo) from M5, fake mailer in tests (proposed, team under D15).
+
+**[shared/decisions/2026-12-11-access-token-session-check.md](shared/decisions/2026-12-11-access-token-session-check.md)** — ADR: the global auth guard checks the session (`sid`) on every request, so sign-out, password reset/change and deletion end access at once (proposed, team under D15).
 
 **[shared/decisions/2026-12-10-no-manual-tests-in-tickets.md](shared/decisions/2026-12-10-no-manual-tests-in-tickets.md)** — ADR: no manual tests in tickets, one manual a11y audit before release (accepted).
 
@@ -54,6 +59,10 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 - §10 [Component inventory](styleguide.md#10-component-inventory): shared UI components (empty so far).
 - §11 [Layout reference](styleguide.md#11-layout-reference-kübras-draft): patterns taken from Kübra's draft and their adaptation.
 
+## Reference material
+
+**[shared/reference/jim-bro.html](shared/reference/jim-bro.html)** — Kübra's clickable draft "Jim Bro". Reference for layout, components and interaction patterns only; colours, fonts, name and scope come from the styleguide and backlog D1 to D7. Inventory and accessibility conflicts: styleguide §11.
+
 ## Knowledge
 
 **[shared/knowledge/store-publishing-rules.md](shared/knowledge/store-publishing-rules.md)** — Apple and Google store rules checked against official docs (2026-12-10), one URL per statement.
@@ -69,6 +78,16 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 - §3 [Find your way in the code](onboarding.md#3-find-your-way-in-the-code-10-min): "you want to … look at" table.
 - §4 [How work flows](onboarding.md#4-how-work-flows-5-min): Stage A/B, gates.
 
+## Features (M1 Identity)
+
+Each folder has `discovery.md`, `story.md` and `design.md` (no Kübra gate, D15; assumptions listed in each file). Previews and specs follow. Ticket IDs GB-003..GB-025; the shared M1 foundation tickets (GB-003..GB-008) are listed in the account design.
+- **[features/account/discovery.md](features/account/discovery.md)** — B-01: sign-up, verification, sign-in/out, reset, 18+ gate, terms acceptance, deletion (UI).
+- **[features/gym-list/discovery.md](features/gym-list/discovery.md)** — B-09: hand-maintained gym list as seed file, name and location label (no UI).
+- **[features/gym-membership/discovery.md](features/gym-membership/discovery.md)** — B-02: choose gym, Wellpass checkbox, change later (UI).
+- **[features/level-form/discovery.md](features/level-form/discovery.md)** — B-03: self-assessment in four categories, three described levels (UI).
+- **[features/profile/discovery.md](features/profile/discovery.md)** — B-04: one mandatory photo, display name, own profile (UI).
+- Designs (contract, data model, ticket cut): [account](features/account/design.md) (incl. shared foundations GB-003..GB-008), [gym-list](features/gym-list/design.md), [gym-membership](features/gym-membership/design.md), [level-form](features/level-form/design.md), [profile](features/profile/design.md) (incl. `media` module).
+
 ## Tickets (shared)
 
 **[shared/tickets/GB-001/spec.md](shared/tickets/GB-001/spec.md)** — bug: API unit tests fail (NestJS 12 ESM-only vs. CommonJS Jest); blocks all API tickets.
@@ -81,9 +100,14 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 - [Requirements](shared/tickets/GB-002/spec.md#requirements): FR-1..FR-17, NFR-1..NFR-7.
 - [Acceptance criteria](shared/tickets/GB-002/spec.md#acceptance-criteria): AC-1..AC-21 (all automated, no manual checks).
 
+**M1 ticket specs GB-003..GB-025** — all `approved` under D15 (written 2026-12-11, requirements-engineer; Given/When/Then ACs traced to the story ACs, a11y and GDPR criteria, mocked-API frontend tickets).
+- Shared foundations (`shared/tickets/`): [GB-003](shared/tickets/GB-003/spec.md) contract package · [GB-004](shared/tickets/GB-004/spec.md) problem details, correlation id, logging, throttling · [GB-005](shared/tickets/GB-005/spec.md) mail port and file outbox · [GB-006](shared/tickets/GB-006/spec.md) access-token guard · [GB-007](shared/tickets/GB-007/spec.md) app API client, session, guards, links config · [GB-008](shared/tickets/GB-008/spec.md) UI form kit.
+- Account (`features/account/tickets/`): [GB-009](features/account/tickets/GB-009/spec.md) auth module · [GB-010](features/account/tickets/GB-010/spec.md) sign-up and verification · [GB-011](features/account/tickets/GB-011/spec.md) password reset and change · [GB-017](features/account/tickets/GB-017/spec.md) deletion · [GB-018](features/account/tickets/GB-018/spec.md) `GET /v1/me` · [GB-019](features/account/tickets/GB-019/spec.md) sign-up and verify screens · [GB-020](features/account/tickets/GB-020/spec.md) sign-in and reset screens · [GB-021](features/account/tickets/GB-021/spec.md) settings.
+- Gym list: [GB-012](features/gym-list/tickets/GB-012/spec.md). Gym membership: [GB-013](features/gym-membership/tickets/GB-013/spec.md) API · [GB-022](features/gym-membership/tickets/GB-022/spec.md) screen. Level form: [GB-014](features/level-form/tickets/GB-014/spec.md) API · [GB-023](features/level-form/tickets/GB-023/spec.md) screen. Profile: [GB-015](features/profile/tickets/GB-015/spec.md) media · [GB-016](features/profile/tickets/GB-016/spec.md) profile API · [GB-024](features/profile/tickets/GB-024/spec.md) setup screen · [GB-025](features/profile/tickets/GB-025/spec.md) own profile.
+
 ## Not created yet
 
-- `features/<slug>/` (discovery, story, design, tickets, `decisions/`, `knowledge/`) — created per feature at discovery; slugs in architecture §3. More notes go into `shared/knowledge/` (clan `knowledge` phase).
+- `features/<slug>/` for M2 and later (discovery, story, design, tickets, `decisions/`, `knowledge/`) — created per feature at discovery; slugs in architecture §3. More notes go into `shared/knowledge/` (clan `knowledge` phase).
 - `accessibility.md` — BFSG conformance statement, due before the first release, based on the manual a11y audit (architecture §7).
 
 Before asking a question: check `knowledge/` and `decisions/` of the feature and of `shared/`.

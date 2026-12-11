@@ -223,7 +223,19 @@ are listed here by the feature previews as they appear, one line each with level
 ## 11. Layout reference (Kübra's draft)
 
 Kübra's clickable draft "Jim Bro" is the reference for **layout, components and interaction
-patterns only**: https://claude.ai/artifact/Li1MLEEmEHkoQx3Vs39ZMf (decided 2026-12-09).
+patterns only** (decided 2026-12-09).
+
+- **Local file (use this):** `docs/shared/reference/jim-bro.html`, one self-contained HTML file,
+  unchanged export. Open it in a browser; "Ohne Anmeldung ansehen" skips sign-up. It loads Google
+  Fonts from the network; the local file is for looking only and is never copied into a preview
+  or into the app.
+- **Origin:** https://claude.ai/artifact/Li1MLEEmEHkoQx3Vs39ZMf
+- **Personal data check (2026-12-10):** no photos, API keys, phone numbers or real emails. Seed
+  profiles use first names only (Lena, Deniz, Sophie, Marco, ...), one demo profile uses Kübra's
+  first name and age, and real gym brand names appear (Fitness First, McFit, John Reed, Urban Gym).
+  Decided by Kübra (2026-12-10): this demo data is sample data and may stay in the repo unchanged
+  (the repo is private). The rule stays: prototype content is not copied into previews, tests or
+  fixtures; use our own fictional data.
 
 **Not taken from the draft:** colours, fonts and product name (sections 1 to 8 apply), and any
 feature or rule. Scope comes only from `docs/backlog.md` (D1 to D7). The draft shows things that are
@@ -250,6 +262,43 @@ none of these is built because it appears in the draft.
 | Post card | organism | Header with avatar, name, time; photo in 4:5; optional label on the photo; caption below | Label on the photo on a scrim of at least 80 % (section 4, rule 6); caption as real text below the photo |
 | Profile screen | organism | Large avatar centred, name, a box with label/value rows, actions stacked at the bottom | Labels `text.secondary`; destructive action in `status.error` with text, plus confirmation |
 
+### Further patterns in the draft (layout only)
+
+| Pattern | Level | What the draft does | Adapted to this styleguide |
+|---|---|---|---|
+| Navigation model | template | Tab bar for the 4 top-level areas; full-screen stack views (chat, sign-up steps, verification) hide the tab bar and have a back button | Same model; back button ≥ 48 with name "Zurück"; focus moves to the screen title after each navigation |
+| Welcome screen | template | Large headline, short text, primary button, text button below | One yellow button; headline in the display style (section 6) |
+| Form screen | template | Title, labelled fields, inline error text under the field, primary button, switch link ("Neu hier?") | Visible label above the field; error text linked with `aria-describedby`, with icon and text; input kept |
+| Password field with show/hide | molecule | Text button "Zeigen" inside the field, `aria-pressed` | Keep: visible text, ≥ 48 wide, state in the name |
+| Status notice | molecule | Box with icon, bold lead word and sentence ("Status: ausstehend", "Abgelehnt: ...") | Icon plus text always; `role="status"` for info, `role="alert"` for errors; colours from `status.*` |
+| Photo upload box | molecule | Camera button as a label for a file input, preview, replace action | Native picker; preview with alt text; "Anderes Foto" as outlined action |
+| Two-step confirm for rejecting | pattern | First tap reveals a reason field and changes the button to "Ablehnung bestätigen" | Fine for destructive actions; focus moves to the new field |
+| Composer with chips | organism | Photo preview, chips for workout type, optional caption, "Posten" disabled until a type is chosen | Disabled state shows why (hint text), section 5 |
+| Post gate (blurred feed with message) | organism | Feed blurred and `inert` until the user posts | Layout only; the rule itself is out of scope (D1 to D7) |
+| Reaction buttons | atom | Emoji plus count, `aria-pressed`, label "emoji + number" | Needs a text name ("Stark, 3"); the emoji alone is not a name; reactions themselves are out of scope |
+| Round avatar with initial | atom | Coloured circle with the first letter | Colours from the tokens, not the draft's six accent colours; initial is decorative, name is next to it |
+| Count tile ("Leute heute") | molecule | Large number, short label, small avatar row | Number plus text; avatar row hidden from assistive tech |
+| Live region for results | pattern | Hidden `aria-live` element announces "Verifiziert. Foto gelöscht." | Keep; also show the message visibly (toast, ≥ 5 s) |
+| Progress bar in a form | atom | Thin bar under the step header | Also "Schritt x von y" as text |
+
+### Accessibility conflicts in the draft (do not copy)
+
+| Draft behaviour | WCAG | Accessible alternative |
+|---|---|---|
+| Card stack decided by swiping (drag with a threshold); the buttons exist | 2.5.1 | Keep the two buttons as the primary path, swipe optional; both have the same result and a spoken name; no result only by gesture |
+| Match overlay, flying card and stamps animate | 2.3.3 / reduce motion | Draft respects `prefers-reduced-motion`; keep: no movement, instant change |
+| Stamps "LIKE" / "NOPE" and the like button identified by colour (green, red, volt) | 1.4.1 | Text or icon in every case; skip is not red; like = yellow fill plus icon plus name |
+| Muted text `#A3A8B3` on `#1A1C21` and white text on coloured gradients (varying contrast) | 1.4.3 | Only token pairs from section 3; text on photos on a scrim of at least 80 % |
+| Photo area carries name and age over a gradient | 1.4.3 | Solid or scrim panel behind the name |
+| Chips 38 px high; some ghost buttons 44 px | 2.5.8, team default | ≥ 48 for every control |
+| Reaction buttons labelled only with emoji and number | 1.1.1, 2.5.3 | Visible or accessible text name |
+| Selected state of chips and rows only by border colour | 1.4.1 | Check icon plus `aria-pressed` / `accessibilityState` (section 5) |
+| Card is an `article` with one long `aria-label` including bio | 1.3.1 | Real heading for the name, text for the bio, buttons in reading order; no hidden content in one label |
+| Blurred feed hidden with `aria-hidden` and `inert`, without an explanation for the focus order | 1.3.1, 2.4.3 | The explanatory message is real text and reachable; the action leads to the composer |
+| Input focus shown only by border colour (`outline: none` on text fields) | 2.4.7, 1.4.11 | Focus ring ≥ 3:1 from `focus` token, 2 px offset, on every control |
+| Chat replies re-render the whole screen (input value and focus restored by script) | 4.1.3 | Append the message only; announce through `role="log"`; keep focus untouched |
+| Account deletion and log-out are ghost text buttons next to each other | 3.3.4 | Separate, confirm with the consequence named (section 11 table, profile row) |
+
 ### Rules for using the reference
 
 - Measurements in the draft (radii 14 to 28, chips 38 px, shadows) are not taken over; tokens from
@@ -274,3 +323,4 @@ none of these is built because it appears in the draft.
   Own chat bubbles: `surface.default` with `border.control` outline (Kübra's decision), not yellow.
 - 2026-12-09 v1.1 (fix): logo path corrected to `apps/Logo.jpeg` (capital L, as the file is named;
   matters on case-sensitive file systems such as Linux and Docker). No content change.
+- 2026-12-10 v1.2: section 11 now points to the local file `docs/shared/reference/jim-bro.html` (claude.ai link kept as origin), records the personal data check, and adds further layout patterns and a list of accessibility conflicts in the draft with accessible alternatives. No token or colour change. Approved 2026-12-10 under backlog decision D15 (team decides Stage A; Kübra only merges PRs). Only section 11 changed; personal data question decided (demo data may stay, see section 11).

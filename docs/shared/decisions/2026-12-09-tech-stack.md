@@ -295,6 +295,13 @@ Recorded after acceptance; the decision itself is unchanged.
 
 Details and mitigations: `docs/architecture.md` §9 risks.
 
+## Addendum 2026-12-11 — @types/nodemailer
+
+Recorded after acceptance; the decision itself is unchanged.
+
+- **Additional library approved by Kübra on 2026-12-11:** `@types/nodemailer` (devDependency,
+  types only) for the `Mailer` port, see `docs/shared/decisions/2026-12-11-mail-port-and-local-outbox.md`.
+
 ## Answered questions (revision 2, answered by Kübra on 2026-12-09)
 
 1. **Breached-password check (ASVS 5.0 6.2.12, level 2)** against Have I Been Pwned:

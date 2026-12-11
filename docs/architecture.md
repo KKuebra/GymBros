@@ -133,6 +133,12 @@ Endpoint names below are indicative; the binding contract is written in the `acc
 5. **Change password (signed in):** requires the current and the new password; same revocation
    and notice as step 4 except the current session.
 6. **Refresh / sign-out:** `POST /v1/auth/sessions/refresh`, `DELETE /v1/auth/sessions/current`.
+7. **Every authenticated request:** the global guard verifies the JWT and then checks that its
+   session (`sid`) is still active, so sign-out, password reset/change and account deletion end
+   access at once ([ADR 2026-12-11](shared/decisions/2026-12-11-access-token-session-check.md)).
+
+Failed code confirmations always answer the same `CODE_INVALID` (wrong, expired, used up, no code,
+unknown email), so the endpoint does not reveal pending sign-ups or resets.
 
 Codes (verification, reset) are one mechanism with a `purpose`: random 6 digits, stored hashed,
 valid 15 min, 5 wrong attempts invalidate the code, a new code invalidates the old one.
@@ -157,8 +163,10 @@ decision of 2026-12-09; revisited after launch.
 Brute-force and abuse protection (ASVS V6.3.1), all with `@nestjs/throttler` (in-memory store,
 one API process):
 - per IP on every `/v1/auth/*` and `/v1/accounts` endpoint;
-- sign-in per email: progressive limit (e.g. 5 per 15 min, then 20 per day) instead of a hard
-  lockout, so an attacker cannot lock a victim out;
+- sign-in per email **and** IP (5 per 15 min, 20 per day) plus a high per-email ceiling across
+  all IPs (100 per day) instead of an account lockout: one person who knows an email cannot block
+  its sign-in; only a distributed attack can (accepted residual risk, logged, re-evaluated after
+  launch);
 - mail-sending endpoints per email and per IP (e.g. 3 codes per hour), which also protects the
   daily email quota;
 - failed sign-ins and rate-limit hits are logged as security events with correlation id, never
@@ -202,9 +210,15 @@ a match.
   Hetzner backup, the API is started on it and then the server is deleted (hourly billing,
   cents; [source](https://docs.hetzner.com/cloud/billing/faq)). Photo files are on the same disk, so the
   Hetzner backup covers them; the `pg_dump` does not.
-- Store review needs the production API to run before submission (B-14, roadmap M5): reviewers
-  and stakeholders use it with a demo account. Test builds for stakeholders use the same
-  production API (no staging, see risks), with test accounts that are deleted before launch.
+- **Until M5 nothing is hosted** (Kübra, D25): no Hetzner server, no domain, no Brevo account.
+  The API runs only locally or in Docker; the M1–M4 demos run on simulators and developer
+  devices against the local API. Mail goes to a local file outbox
+  ([ADR 2026-12-11](shared/decisions/2026-12-11-mail-port-and-local-outbox.md)); no real mail
+  before M5. There is no hosted stakeholder test build before M5.
+- From M5 (B-14): server, domain, Brevo and the production API go live; backups and a tested
+  restore come before the first tester enters real data. Store review needs this production API
+  (reviewers use a demo account). Test builds for stakeholders use the same production API (no
+  staging, see risks), with test accounts that are deleted before launch.
 - No staging environment (budget). Risk in §9.
 - App updates: store releases; EAS Update only for JS-only fixes compatible with the installed
   runtime (free plan: 1,000 MAU).
@@ -277,6 +291,8 @@ a match.
 |---|---|---|---|
 | 2026-12-09 | Tech stack, hosting and test strategy | accepted | [ADR](shared/decisions/2026-12-09-tech-stack.md) |
 | 2026-12-10 | No manual tests in tickets; one manual a11y audit before release | accepted | [ADR](shared/decisions/2026-12-10-no-manual-tests-in-tickets.md) |
+| 2026-12-11 | Mail port and local file outbox until M5 (D25) | proposed (team, D15) | [ADR](shared/decisions/2026-12-11-mail-port-and-local-outbox.md) |
+| 2026-12-11 | Access tokens checked against the session on every request | proposed (team, D15) | [ADR](shared/decisions/2026-12-11-access-token-session-check.md) |
 
 ## 9. Running costs, limits and risks
 
@@ -369,7 +385,7 @@ under half of every resource; the budget holds with ~4.7 EUR headroom.
 | Large Must scope (B-01..B-10, B-14..B-17); no effort estimate (backlog D11) | delay | cut order in the backlog; estimate after the first tickets |
 | Push (M2b) needs a development build (no remote push in Expo Go on Android since SDK 53), an FCM credential and the paid Apple account; delivery cannot be tested headless in Docker | M2b slips if accounts or builds are late; a push bug reaches `main` unnoticed | developer accounts in M0 (track S step 1); first dev build with `expo-notifications` right after M2; ticket ACs test token registration, content-free payload and Expo ticket/receipt handling with a fake adapter; real delivery goes into the pre-release audit (question to Kübra, see feature design `notifications`) |
 | EAS free plan: 15 builds per platform per month, low-priority queue | test builds for stakeholders, dev builds and the SDK upgrade compete for the quota; a queue wait delays a release | build only when needed (no build per ticket); watch the quota; paid plan only by Kübra's decision |
-| Test builds after M1 need a reachable API, but B-14 sits in M5 | stakeholders cannot test; testers cannot be recruited early | split B-14 in time: server + API live before the first stakeholder build, backups + tested restore before the first tester with real data (roadmap track S) |
+| No hosted API before M5 (D25, supersedes the earlier split of B-14) | stakeholders and testers cannot use the app before M5; real mail delivery (SPF/DKIM/DMARC, Brevo limits) is untested until then | accepted by Kübra; demos on simulators/developer devices against the local API; mail behind a port with a local file outbox (ADR 2026-12-11), switch to SMTP is configuration only; Google's 14-day closed test therefore starts no earlier than M5 (plan time for it) |
 | Google closed test for new personal accounts: at least 12 testers opted in for 14 days in a row; only Android testers with a Google account count | production access blocked; with 15 to 20 testers in total the number may fall below 12 Android users | recruit at least 15 Android testers (20 is safer) in addition to any iOS testers; start right after M2 and keep the 14 days running; plan time for a repeat (question to Kübra) |
 | Private-person store accounts publish personal data: Apple shows the legal name as seller; the Apple support URL must show a postal address, email and phone; an EU trader declaration shows address and phone on both stores; the German imprint needs name, address and email | Kübra's name and address become public | decision by Kübra before account creation (backlog D12), see knowledge note; one contact data set used on all pages |
 | Google requires a web page where users request account deletion, and acceptance of terms before posting content | rejection in review if missing | one page on the static site (deletion request path, names the app); terms acceptance in the sign-up consent of B-01; terms text in B-15 (question to Kübra) |
