@@ -29,6 +29,11 @@ at a separate database, e.g.
 (create it once with `docker compose exec postgres createdb -U gymbro gymbro_test` and run
 `db:migrate:deploy` against it).
 
+The API Jest scripts set `NODE_OPTIONS=--experimental-vm-modules` (needed to load the ESM-only
+NestJS packages). Running Jest outside them (`npx jest`, IDE runner) needs that variable too;
+prefer `npm test -w @gymbro/api -- <pattern>`. Error messages and fixes:
+[`shared/knowledge/api-jest-esm-nestjs.md`](shared/knowledge/api-jest-esm-nestjs.md).
+
 ## 3. Find your way in the code (10 min)
 
 | You want to … | Look at |

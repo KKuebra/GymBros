@@ -30,6 +30,8 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 - §8 [Decisions](architecture.md#8-decisions): ADR index.
 - §9 [Running costs, limits and risks](architecture.md#9-running-costs-limits-and-risks): monthly cost, capacity, levers, risk table (incl. push dependencies, EAS build quota, Google tester rule, public personal data, scaffold deviations).
 
+**[shared/decisions/2026-12-11-api-module-format-and-jest.md](shared/decisions/2026-12-11-api-module-format-and-jest.md)** — ADR: API stays CommonJS; Jest loads ESM-only NestJS 12 via `--experimental-vm-modules`, `reflect-metadata` via `setupFiles` (accepted, from GB-001).
+
 **[shared/decisions/2026-12-10-no-manual-tests-in-tickets.md](shared/decisions/2026-12-10-no-manual-tests-in-tickets.md)** — ADR: no manual tests in tickets, one manual a11y audit before release (accepted).
 
 **[shared/decisions/2026-12-09-tech-stack.md](shared/decisions/2026-12-09-tech-stack.md)** — ADR: stack, hosting, auth, test strategy (accepted).
@@ -60,6 +62,10 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 - Support URL, privacy policy URL, public data of a private-person account, trader status, Google closed-test rule (12 testers, 14 days), account deletion, user-generated content, fees, tester channels, German imprint.
 
 **[shared/knowledge/expo-eas-and-push-limits.md](shared/knowledge/expo-eas-and-push-limits.md)** — EAS free plan (builds, submit), Expo push cost and prerequisites.
+
+**[shared/knowledge/api-jest-esm-nestjs.md](shared/knowledge/api-jest-esm-nestjs.md)** — API Jest with ESM-only NestJS 12: flag, `reflect-metadata` setup, `.js` mapper for the Prisma client, error messages and fixes.
+
+**[shared/knowledge/clan-run-evidence.md](shared/knowledge/clan-run-evidence.md)** — what headless clan phases cannot run, what `validate` covers, how to produce `evidence.md` in the validation container.
 
 ## Getting started
 

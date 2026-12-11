@@ -1,0 +1,41 @@
+# Run evidence in headless clan phases
+
+> Knowledge entry. Learned in GB-001, where the PO rejected twice for missing run output.
+
+## Question
+Why can the test and accept phases not run the checks themselves, and how is run evidence
+produced instead?
+
+## Answer
+- **Limits of the headless phases (as of 2026-12-11):** the worktree has no installed
+  `node_modules` (`node_modules/` and `apps/api/node_modules/` are empty mount points left by
+  the validation container). `npm ci` and `docker compose … run` are not on the permission list.
+  The machine path has Node 25 / 24, not 26. So `npm test` ends with `jest: command not found`
+  (exit 127), and nothing counts as a run.
+- **What `validate` covers:** the `api` commands in `.agentic/workflow.yaml` run `lint`,
+  `test` and `test:integration` in `node:26` + `postgres:18`. They do **not** build or start the
+  API, so an AC like "`node dist/main.js` answers `GET /v1/health` with 200" needs a separate run.
+  The test and accept phases do not get the `validate` log.
+- **Working way to produce evidence:** run all steps in the validation container with one
+  script and record the exit codes, then save the output as `evidence.md` in the ticket folder:
+
+  ```sh
+  WORKTREE_PATH=<worktree> TEST_DB_NAME=agentic_test_<ticket> \
+  docker compose -f .agentic/docker/compose.yml -p agentic-shared run --rm api sh /evidence.sh
+  ```
+
+  Steps in the script, from the repo root: `npm ci`, `npm test`, `npm run lint`,
+  `npm run test:integration -w @gymbro/api`, `npm run build -w @gymbro/api`, then start
+  `node dist/main.js` in `apps/api` and poll `GET http://localhost:3000/v1/health`. Print
+  `node -v` and redact the password in `DATABASE_URL`.
+- Name the tested commit hash in `evidence.md`; the PO noted its absence in GB-001.
+
+## Where it applies
+- Every ticket whose acceptance criteria need a test run, build or started server
+- `.agentic/workflow.yaml` (permission list, `validate` commands)
+
+## Source
+- GB-001: `test-report.md` (blocked checks), `review.md` note 5, `acceptance.md`
+  (backlog proposals), `evidence.md`
+
+_Last confirmed: 2026-12-11 in GB-001_
