@@ -96,7 +96,7 @@ Recorded because the inputs do not fix them. Open ones are listed under "Open qu
   value. A base URL is valid only if all of the following hold; everything else is invalid,
   including a variable that is missing, empty or only whitespace:
   1. Scheme is `https`; `http` is accepted only when `__DEV__` is true.
-  2. Host is exactly one of:
+  2. Host is exactly one of (a single trailing dot after the host name or IPv4 address is allowed):
      - a DNS host name: dot-separated labels of ASCII letters, digits and hyphens; no label
        starts with `xn--`; the last label must not look like a number (all decimal digits, or
        `0x`/`0X` followed by zero or more hex digits), because such a host is read as IPv4
@@ -334,3 +334,4 @@ in `@gymbro/shared`, matching the API's `/v1` prefix (`apps/api/src/configure-ap
 
 - 2026-12-11: FR-7 narrowed to a strict host subset (Kübra)
 - 2026-12-11: FR-7.3 port range 1–65535 (Kübra)
+- 2026-12-11: FR-7.2 single trailing dot allowed
