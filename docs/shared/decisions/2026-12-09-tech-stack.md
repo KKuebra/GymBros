@@ -295,6 +295,33 @@ Recorded after acceptance; the decision itself is unchanged.
 
 Details and mitigations: `docs/architecture.md` §9 risks.
 
+## Addendum 2026-12-11 — installed app packages (GB-002)
+
+Recorded by the software-architect in the GB-002 review (spec FR-17, A10); the decision itself
+is unchanged. Source: `docs/shared/tickets/GB-002/setup.md` and the AC-20 allowlist in
+`apps/mobile/test/dependencies.test.ts`. Versions as installed (`package-lock.json`).
+
+| Package | Version | Basis |
+|---|---|---|
+| `expo` | 58.1.2 | approved list (app) |
+| `expo-router` | 58.0.35 | approved list (app) |
+| `react-native-safe-area-context` | 5.11.1 | approved list (app) |
+| `i18next` | 27.2.12 | approved list (app) |
+| `react-i18next` | 18.0.3 | approved list (app) |
+| `react` | 19.3.0 | required peer of `expo` / `react-native` (React Native with Expo) |
+| `react-native` | 0.88.2 | required peer of `expo` (React Native with Expo) |
+| `expo-constants` | 58.0.16 | required (non-optional) peer of `expo-router` |
+| `expo-linking` | 58.0.17 | required (non-optional) peer of `expo-router` |
+| `react-native-screens` | 4.31.0 | required (non-optional) peer of `expo-router` |
+| `jest-expo` (dev) | 58.0.16 | approved list (app, dev) |
+| `@testing-library/react-native` (dev) | 14.1.1 | approved list (app, dev) |
+| `@types/react` (dev) | 19.3.3 | explicit approval by Kübra, 2026-12-10 (GB-002 spec A10) |
+| `eslint-plugin-react-hooks` (dev) | 7.1.1 | approved team setup "ESLint (+ typescript-eslint, react-hooks)" |
+
+Optional peers of `expo-router` (`react-native-gesture-handler`, `react-native-reanimated`,
+`react-dom`, `react-native-web`, `@expo/ui`, …) are **not** installed. No root or
+`packages/shared` dependency was added.
+
 ## Answered questions (revision 2, answered by Kübra on 2026-12-09)
 
 1. **Breached-password check (ASVS 5.0 6.2.12, level 2)** against Have I Been Pwned:
