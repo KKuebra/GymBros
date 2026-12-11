@@ -8,6 +8,8 @@
     // metadata, and Jest (ts-jest) runs CommonJS. Both rule out
     // verbatimModuleSyntax here; `import type` is still enforced by ESLint
     // (consistent-type-imports), which skips decorator-metadata imports.
+    // ESM-only NestJS 12 is loaded via require(esm); see
+    // docs/shared/decisions/2026-12-11-api-module-format-and-jest.md.
     "verbatimModuleSyntax": false,
     "experimentalDecorators": true,
     "emitDecoratorMetadata": true

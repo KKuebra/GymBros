@@ -222,6 +222,7 @@ a match.
 | Time | UTC, ISO 8601 in the API, `timestamptz` in the DB; local time only in the UI |
 | i18n | `i18next` keys from day one, German only; API returns codes, never text |
 | IDs | UUID (PostgreSQL 18 `uuidv7()`); no sequence numbers outside the DB |
+| Module format | API compiles to CommonJS (`tsc`, Prisma client `cjs`) and loads the ESM-only NestJS 12 packages through Node's native `require(esm)`. API Jest (unit and integration) runs with `--experimental-vm-modules` via `NODE_OPTIONS` in the npm scripts and loads `reflect-metadata` through `setupFiles` ([ADR](shared/decisions/2026-12-11-api-module-format-and-jest.md)). `packages/shared` is ESM |
 | API | REST `/v1`, camelCase JSON, cursor pagination, OpenAPI from `@nestjs/swagger`; shared types in `packages/shared`; Socket.IO events typed in `packages/shared` |
 | Accessibility | Swipe always has button alternatives (WCAG 2.5.1); every interactive element has role + label; font scaling never disabled; contrast via theme tokens (`docs/styleguide.md`); verified by automated checks per ticket and one manual audit before the first release (§7) |
 
@@ -277,6 +278,7 @@ a match.
 |---|---|---|---|
 | 2026-12-09 | Tech stack, hosting and test strategy | accepted | [ADR](shared/decisions/2026-12-09-tech-stack.md) |
 | 2026-12-10 | No manual tests in tickets; one manual a11y audit before release | accepted | [ADR](shared/decisions/2026-12-10-no-manual-tests-in-tickets.md) |
+| 2026-12-11 | API stays CommonJS; Jest loads ESM-only NestJS 12 via `--experimental-vm-modules` | accepted | [ADR](shared/decisions/2026-12-11-api-module-format-and-jest.md) |
 
 ## 9. Running costs, limits and risks
 
@@ -376,5 +378,6 @@ under half of every resource; the budget holds with ~4.7 EUR headroom.
 | Expo SDK upgrades 3×/year | drift | planned chore ticket per SDK release |
 | TypeScript pinned to `~6.0` (deviation, reported by backend-developer 2026-12-09): typescript-eslint and ts-jest do not support TS 7 yet | lagging behind the current major; a later jump is bigger | keep the pin; chore ticket to move to TS 7 once typescript-eslint and ts-jest support it |
 | Prisma pinned to `^7.10.1` (deviation, reported by backend-developer 2026-12-09): `latest` on npm is `8.0.0-rc` | an unpinned install would pull a release candidate | keep the pin (matches "Prisma ORM 7" in the ADR); upgrade to 8 only after a stable release, as its own ticket |
+| API Jest depends on Node's still-experimental `--experimental-vm-modules` to load ESM-only NestJS 12 ([ADR 2026-12-11](shared/decisions/2026-12-11-api-module-format-and-jest.md)) | a Node minor could change vm-module behaviour and break API tests (never the built app); `npx jest` without the flag fails | Node major pinned (`.nvmrc`, `node:26`); always run tests through the npm scripts; drop the flag when Node unflags vm modules; revisit "API as ESM" by ADR if the stack moves to ESM |
 | API build with `tsc`, not the Nest CLI (deviation, reported by backend-developer 2026-12-09) | Nest CLI features (e.g. Swagger CLI plugin, asset copying) are not available automatically | assets and OpenAPI metadata handled explicitly (decorators, build step); revisit only if a requirement needs the Nest CLI, then decide by ADR |
 | `clan` validation uses one shared PostgreSQL container for all projects (Compose project `agentic-shared`), not a per-project `postgres:18` as in §5 (deviation, reported by backend-developer 2026-12-09) | a project needing another PostgreSQL major conflicts with the shared container; tests could run against a different version than production (18) | check the shared container's major is 18 before validation; one database per ticket (`ticket_<id>`) keeps data separate; if versions diverge, give GymBros its own validation Postgres in `.agentic/docker/` |

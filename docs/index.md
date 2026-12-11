@@ -30,6 +30,8 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 - §8 [Decisions](architecture.md#8-decisions): ADR index.
 - §9 [Running costs, limits and risks](architecture.md#9-running-costs-limits-and-risks): monthly cost, capacity, levers, risk table (incl. push dependencies, EAS build quota, Google tester rule, public personal data, scaffold deviations).
 
+**[shared/decisions/2026-12-11-api-module-format-and-jest.md](shared/decisions/2026-12-11-api-module-format-and-jest.md)** — ADR: API stays CommonJS; Jest loads ESM-only NestJS 12 via `--experimental-vm-modules`, `reflect-metadata` via `setupFiles` (accepted, from GB-001).
+
 **[shared/decisions/2026-12-10-no-manual-tests-in-tickets.md](shared/decisions/2026-12-10-no-manual-tests-in-tickets.md)** — ADR: no manual tests in tickets, one manual a11y audit before release (accepted).
 
 **[shared/decisions/2026-12-09-tech-stack.md](shared/decisions/2026-12-09-tech-stack.md)** — ADR: stack, hosting, auth, test strategy (accepted).
