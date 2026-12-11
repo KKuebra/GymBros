@@ -1,75 +1,82 @@
 ---
 blocker: 0   # must be fixed before the tester sees it
-note: 6      # worth knowing, does not block
+note: 7      # worth knowing, does not block
 ---
 
 # Review: GB-002
 
-> Written by the software-architect in the review phase (round 4, after test round 2 returned
-> 5 failures for FR-7). Diff reviewed: `8549828...HEAD` (commits `8b5d36d`, `f88838b`,
-> `9b4a32d`, `da110e3`, `2cdc453`; focus on `2cdc453`). Re-run locally during review:
-> `npm run build:shared`, `npm test -w @gymbro/mobile` (15 suites, 134 tests, green, including
-> the 5 `UNPARSEABLE_HOSTS` cases of the tester), `npm run lint -w @gymbro/mobile` (ESLint +
-> `tsc --noEmit`, exit 0).
+> Written by the software-architect in the review phase (round 5, after test round 4 returned
+> 2 failures for FR-7: port `0`, empty label `https://a..b`). Diff reviewed: `8549828...HEAD`,
+> focus on `9ca2d91` (strict host subset) and `cf20f72` (port 1–65535, empty labels, tests
+> independent of Node's `URL`). Re-run during review on Node 25.8.2: `npm run build:shared`,
+> `npm test -w @gymbro/mobile` (15 suites, 184 tests, green), `npm run lint -w @gymbro/mobile`
+> (ESLint + `tsc --noEmit`, exit 0).
 
 ## Verdict
-Clean. The FR-7 gap is closed at the root: `BASE_URL_PATTERN` now captures the host, and
-`isValidHost` applies the WHATWG rules (a host ending in a numeric label must be a four-part
-IPv4 with octets 0–255; a bracketed host must be a valid IPv6 with at most one `::` and an
-optional IPv4 tail). The logic is split into short pure functions with named constants, the
-error message stays constant without the value, tests cover both rejection and no false
-rejection, and the knowledge file documents the rule including the intended strictness
-(`https://1.2.3`, `https://0x7f.0.0.1` rejected). No new dependency.
+Clean. Both round-4 failures are fixed at the root and match the narrowed FR-7 (changelog
+2026-12-11): `isValidPort` enforces 1–65535 (FR-7.3, spec changed by Kübra, the tester's
+port-0 accept case was turned into a reject case), and `isValidHost` rejects any empty interior
+label. The strict subset (no `_`, no `xn--` label, no hex/decimal last label unless strict
+IPv4, no leading zeros in IPv4 parts or IPv6 IPv4 tails) is implemented in short pure functions
+with named constants; the error message stays constant and never contains the value (asserted
+for every round-4 rejection case). Removing the Node `URL` oracle from the tests is right: the
+spec, not the runtime, defines the subset. No new dependency, no change outside
+`src/shared/config`, tests and docs.
 
 ## Blockers
 None.
 
 ## Notes
-- `apps/mobile/src/shared/config/api-config.ts:38-39` — `isValidIpv4Part` accepts leading
-  zeros, so `https://09.1.1.1` or `https://08.0.0.1` pass, while the WHATWG parser reads a
-  leading `0` as octal and rejects `08`/`09`. Fails only at the first request, not at start;
-  unlikely typo, no AC case. → If tightened later: reject parts with a leading `0` and length
-  > 1 (`/^(0|[1-9]\d{0,2})$/`), consistent with the documented "stricter than WHATWG" rule; add
-  the two cases to `api-config.edge-cases.test.ts`.
+- `apps/mobile/src/shared/config/api-config.ts:94` with
+  `apps/mobile/src/shared/config/__tests__/api-config.test.ts:58` and
+  `api-config.edge-cases.test.ts:94` — one trailing root dot is accepted (`https://192.0.2.1.`,
+  `https://api.example.com.`). FR-7 says "everything else is invalid" and does not list a
+  trailing dot; strictly, `192.0.2.1.` is neither a four-part IPv4 nor a DNS name (its last
+  label is a number). Harmless (WHATWG and DNS resolve it to the same host), but the tester may
+  read it as a deviation. → Kübra adds "one trailing dot is allowed" to FR-7.2 (recommended,
+  matches code, tests and knowledge file); otherwise drop line 94 `replace(/\.$/, "")` and turn
+  the two accept cases into reject cases.
+- `docs/shared/knowledge/expo-app-setup.md:44` — still says host names allow `[a-z0-9._-]`;
+  since `9ca2d91` `_` is rejected (`BASE_URL_PATTERN`, `api-config.ts:17`). The section also
+  omits the `xn--` and leading-zero rules. → Change to `[a-z0-9.-]` and add one sentence:
+  "labels starting with `xn--` and IPv4 parts with leading zeros are rejected (FR-7)".
+- `docs/shared/tickets/GB-002/test-report.md` — still reports round 4 (2 failures) although
+  `cf20f72` fixes both. → Tester rewrites it in round 5; no action for the developer.
 - `apps/mobile/src/providers/AppProviders.tsx:8` — `apiConfig` is exported from `providers/`. If
   B-01 imports it into `src/shared/api`, `shared/` depends on `providers/`, the wrong direction of
   architecture §3. → In B-01 move `export const apiConfig = readApiConfig()` into
   `src/shared/config/index.ts`; `AppProviders` imports it only for the fail-fast side effect.
-- `docs/architecture.md:68` — lists "safe area" under providers, but
-  `apps/mobile/src/providers/AppProviders.tsx:12` relies on Expo Router's root `SafeAreaProvider`.
-  A B-01 developer may add a second provider. → Change to "(i18n init, config check, status bar;
-  safe area comes from Expo Router's root; later query client, auth session)".
-- `.agentic/docker/compose.yml:10-12,27,47,63` — new `agentic_prisma_cache` volume, outside the
-  plan but justified in the comment (network blips in the API `postinstall` `prisma generate`
-  break `mobile` runs); harmless for `api` and `shared`; takes effect only after merge because
-  clan reads `.agentic` from the main checkout. → Mention it in the MR description.
-- `docs/shared/tickets/GB-002/test-report.md` (AC table) — the command parts of AC-1
-  (`npm ls`), AC-6 (`git check-ignore`), AC-18 (Docker validation), AC-20
-  (`npx expo install --check`) and AC-21 (`npx expo config --json`) were not run, and the run
-  used Node 25.8.2 instead of 26. The Jest proxies pass. → Tester runs these commands in the
-  next test round if the environment permits; otherwise Kübra runs them before merging the MR.
+- `docs/architecture.md:68` — lists "safe area" under providers, but `AppProviders` relies on
+  Expo Router's root `SafeAreaProvider`. A B-01 developer may add a second provider. → Change to
+  "(i18n init, config check, status bar; safe area comes from Expo Router's root; later query
+  client, auth session)".
+- `.agentic/docker/compose.yml:10-12` — new `agentic_prisma_cache` volume, outside the plan but
+  justified in its comment; takes effect only after merge because clan reads `.agentic` from the
+  main checkout. → Mention it in the MR description.
 - `apps/mobile/src/app/` (no `+not-found.tsx`) — an unknown deep link (scheme `gymbro`) renders
-  Expo Router's default English "Unmatched Route" screen with interactive elements. Out of this
-  ticket's scope (only route `/`), but it conflicts with FR-16 and WCAG 3.1.1 once deep links
-  matter. → B-01 (or the first ticket with navigation) adds a German `src/app/+not-found.tsx`
-  from i18n keys with an RNTL a11y test.
+  Expo Router's English "Unmatched Route" screen with interactive elements; conflicts with FR-16
+  and WCAG 3.1.1 once deep links matter. Out of this ticket's scope. → First ticket with
+  navigation adds a German `src/app/+not-found.tsx` from i18n keys with an RNTL a11y test.
 
 ## Done in this review
-- Stack ADR addendum (FR-17) in `docs/shared/decisions/2026-12-09-tech-stack.md`, "Addendum
-  2026-12-11 — installed app packages (GB-002)", still matches `apps/mobile/package.json` and the
-  AC-20 allowlist; `2cdc453` adds no dependency.
+- Stack ADR addendum (FR-17) in `docs/shared/decisions/2026-12-09-tech-stack.md` still matches
+  `apps/mobile/package.json`, `setup.md` and the AC-20 allowlist; `9ca2d91` and `cf20f72` add no
+  dependency.
 
 ## Checked
-- [x] Every acceptance criterion is implemented — AC-3 to AC-16, Jest parts of AC-20 and AC-21
-      by named tests; FR-7 now also rejects unparseable IPv4 and IPv6 hosts (tester round-2
-      cases green); command-only parts open for the tester (see notes)
-- [x] Architecture and layer boundaries respected — the fix stays inside
-      `src/shared/config`; routes thin, `process.env` read only there (FR-5 test), colour
-      literals only in the theme, `appBoundaries` active
-- [x] Error handling, input validation, no secrets in code — message constant, never the value
-      (asserted for every new invalid-host case); https only outside `__DEV__`
-- [x] Tests cover the change — the 5 failing tester cases prove the fix; new FR-6 cases guard
-      against false rejection of valid IPv4/IPv6/name hosts
+- [x] Every acceptance criterion is implemented — AC-3 to AC-16 and the Jest parts of AC-20 and
+      AC-21 by named tests; FR-7 (narrowed) covered by 31 reject and 12 accept cases of round 4
+      plus the developer cases. Command-only parts (AC-1 `npm ls`, AC-6 `git check-ignore`,
+      AC-17 clean `npm ci` on Node 26, AC-18 Docker, AC-20 `npx expo install --check`, AC-21
+      `npx expo config --json`) remain for the tester; if the environment refuses them, Kübra
+      runs them before merging.
+- [x] Architecture and layer boundaries respected — change confined to `src/shared/config`;
+      routes thin, `process.env` read only there, colour literals only in the theme,
+      `appBoundaries` active
+- [x] Error handling, input validation, no secrets in code — constant message without the value;
+      https only outside `__DEV__`; strict host subset per FR-7
+- [x] Tests cover the change — the two round-4 failures are now green; tests no longer depend on
+      the Node version
 - [x] Lint rules (function length, complexity) hold — `npm run lint -w @gymbro/mobile` exit 0
 
 Open follow-ups (not this ticket): logo path in `docs/styleguide.md` §0 and §8 (ux-designer);

@@ -171,6 +171,37 @@ describe("api config edge cases", () => {
     expect(buildApiUrl(baseUrl, false)).toBe(expected);
   });
 
+  // Round 5: boundaries and forms not covered before (empty or zero port with
+  // leading zeros, "::" standing for no group, empty brackets, double port,
+  // upper-case http scheme in production, query without a path).
+  it.each([
+    "https://api.example.com:",
+    "https://api.example.com:00000",
+    "https://192.168.0.1:65536",
+    "https://[::ffff:192.0.2.1]:0",
+    "https://[1::2:3:4:5:6:7:8]",
+    "https://[]",
+    "https://api.example.com:1:2",
+    "https://api.example.com?x=1",
+    "https://api.example.com/a b",
+    "https://exa%41mple.com",
+    "HTTP://api.example.com",
+  ])("FR-7 rejects %p in production without leaking the value (round 5)", (baseUrl) => {
+    const message = messageOf(() => buildApiUrl(baseUrl, false));
+
+    expect(message).toContain(VARIABLE);
+    expect(message).not.toContain(baseUrl);
+  });
+
+  it.each([
+    ["https://api.example.com:1", false, "https://api.example.com:1/v1"],
+    ["HTTP://localhost:3000", true, "HTTP://localhost:3000/v1"],
+    ["https://[::ffff:192.0.2.1]:65535/api/", false, "https://[::ffff:192.0.2.1]:65535/api/v1"],
+    ["\thttps://api.example.com\n", false, "https://api.example.com/v1"],
+  ])("FR-7 accepts the valid base URL %p (round 5)", (baseUrl, isDev, expected) => {
+    expect(buildApiUrl(baseUrl, isDev)).toBe(expected);
+  });
+
   it("FR-7 rejects http with __DEV__ = false even with a valid host and port", () => {
     expect(messageOf(() => buildApiUrl("http://192.168.0.1:3000", false))).toContain(VARIABLE);
   });

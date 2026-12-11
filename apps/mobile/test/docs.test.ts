@@ -33,6 +33,18 @@ describe("docs", () => {
     }
   });
 
+  it("root README describes the scaffolded app and links its README", () => {
+    const readme = read(join(repoRoot, "README.md"));
+    const appRow = readme
+      .split("\n")
+      .find((line) => line.startsWith("| `apps/mobile` |"));
+
+    expect(appRow).toBeDefined();
+    expect(appRow).not.toContain("not scaffolded");
+    expect(appRow).toContain("Expo SDK 58");
+    expect(appRow).toContain("apps/mobile/README.md");
+  });
+
   it("AC-6 .env.example documents the variable with a comment and no secret", () => {
     const lines = read(join(appRoot, ".env.example")).split("\n");
     const index = lines.findIndex((line) =>

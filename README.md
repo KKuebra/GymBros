@@ -7,7 +7,7 @@ Monorepo (npm workspaces):
 
 | Path | What |
 |---|---|
-| `apps/mobile` | Expo / React Native app (not scaffolded yet) |
+| `apps/mobile` | Expo SDK 58 / React Native app, currently one placeholder screen; see [`apps/mobile/README.md`](apps/mobile/README.md) |
 | `apps/api` | NestJS API, Prisma ORM 7, PostgreSQL 18 |
 | `packages/shared` | contract types and constants for app and API |
 | `infra` | production Docker Compose scaffold (Caddy, API, PostgreSQL) |
@@ -42,6 +42,16 @@ npm run start -w @gymbro/api
 
 While developing, run `npm run build:watch -w @gymbro/api` and `npm run start:dev -w @gymbro/api`
 in two terminals. Alternative: `docker compose up --build` runs database and API in containers.
+
+## Run the app
+
+```sh
+npm run build:shared                          # the app imports @gymbro/shared from dist/
+cp apps/mobile/.env.example apps/mobile/.env  # EXPO_PUBLIC_API_BASE_URL
+npm run start -w @gymbro/mobile               # Expo dev server (npx expo start)
+```
+
+Details, scripts and the environment variable: [`apps/mobile/README.md`](apps/mobile/README.md).
 
 ## Test
 
