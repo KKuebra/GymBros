@@ -62,12 +62,53 @@ describe("api config edge cases", () => {
     expect(messageOf(() => buildApiUrl(baseUrl, true))).toContain(VARIABLE);
   });
 
+  // Round 3: hosts the WHATWG parser still rejects after the round-2 fix.
+  // IPv4 parts follow the WHATWG number rules: a leading "0" means octal (08, 09
+  // fail), "0x" means hex (so "0x10" is a numeric last label and the host must
+  // be IPv4); the IPv4 tail of an IPv6 address forbids leading zeros; "xn--"
+  // labels are rejected (FR-7 allows a strict host subset, no IDNA validation).
+  const UNPARSEABLE_HOSTS_ROUND_3 = [
+    "https://09.1.1.1",
+    "https://08.0.0.1",
+    "https://[::01.2.3.4]",
+    "https://a.0x10",
+    "https://xn--a.com",
+    "https://xn--",
+  ];
+
+  it.each(UNPARSEABLE_HOSTS_ROUND_3)(
+    "test data: host %p is rejected by the WHATWG URL parser",
+    (value) => {
+      expect(() => new NodeURL(value)).toThrow();
+    },
+  );
+
+  it.each(UNPARSEABLE_HOSTS_ROUND_3)(
+    "FR-7 rejects the unparseable host %p at start (round 3)",
+    (baseUrl) => {
+      expect(messageOf(() => buildApiUrl(baseUrl, true))).toContain(VARIABLE);
+    },
+  );
+
+  // Strict subset: stricter than WHATWG, which reads "010.1.1.1" as 8.1.1.1 and
+  // accepts valid Punycode labels. Both are rejected on purpose.
+  it.each(["https://010.1.1.1", "https://api.xn--bcher-kva.example.com"])(
+    "FR-7 rejects the host outside the strict subset %p",
+    (baseUrl) => {
+      expect(messageOf(() => buildApiUrl(baseUrl, true))).toContain(VARIABLE);
+    },
+  );
+
   // Valid base URLs must keep working (no false rejection by the stricter pattern).
   it.each([
     ["https://[::1]:3000", "https://[::1]:3000/v1"],
     ["https://192.168.0.1:3000", "https://192.168.0.1:3000/v1"],
     ["HTTPS://API.EXAMPLE.COM", "HTTPS://API.EXAMPLE.COM/v1"],
     ["https://api.example.com:65535/", "https://api.example.com:65535/v1"],
+    ["https://[::ffff:192.0.2.1]", "https://[::ffff:192.0.2.1]/v1"],
+    ["https://[1:2:3:4:5:6:7::]", "https://[1:2:3:4:5:6:7::]/v1"],
+    ["https://[1:2:3:4:5:6:192.0.2.1]", "https://[1:2:3:4:5:6:192.0.2.1]/v1"],
+    ["https://api.example.com./", "https://api.example.com./v1"],
   ])("FR-6 accepts the valid base URL %p", (baseUrl, expected) => {
     expect(buildApiUrl(baseUrl, false)).toBe(expected);
   });
