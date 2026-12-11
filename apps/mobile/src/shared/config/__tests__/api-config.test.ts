@@ -57,6 +57,7 @@ describe("api config", () => {
     ["https://[::]", "https://[::]/v1"],
     ["https://192.0.2.1.", "https://192.0.2.1./v1"],
     ["https://api2.example.com", "https://api2.example.com/v1"],
+    ["https://api.example.com:65535", "https://api.example.com:65535/v1"],
   ])("FR-6 accepts the valid host in %p", (baseUrl, expected) => {
     expect(buildApiUrl(baseUrl, false)).toBe(expected);
   });
@@ -69,6 +70,9 @@ describe("api config", () => {
     "https://[::ffff:256.0.0.1]",
     "https://[12345::1]",
     "https://api.example.123",
+    "https://a..b",
+    "https://api..example.com",
+    "https://api.example.com..",
   ])("FR-7 rejects the invalid host in %p", (baseUrl) => {
     const error = errorOf(() => buildApiUrl(baseUrl, true));
 

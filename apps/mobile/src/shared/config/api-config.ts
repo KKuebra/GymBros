@@ -37,6 +37,7 @@ function isAllowedScheme(scheme: string, isDev: boolean): boolean {
 function isValidPort(port: string | undefined): boolean {
   if (port === undefined) return true;
   const value = Number(port);
+  // FR-7.3: decimal 1–65535.
   return value >= 1 && value <= MAX_PORT;
 }
 
@@ -92,7 +93,7 @@ function isValidHost(host: string): boolean {
   if (host.startsWith("[")) return isValidIpv6(host.slice(1, -1));
   const name = host.replace(/\.$/, "");
   const labels = name.split(".");
-  if (hasPunycodeLabel(labels)) return false;
+  if (labels.includes("") || hasPunycodeLabel(labels)) return false;
   const lastLabel = labels.at(-1) ?? "";
   return !NUMBER_LABEL_PATTERN.test(lastLabel) || isValidIpv4(name);
 }

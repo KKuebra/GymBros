@@ -91,10 +91,24 @@ Recorded because the inputs do not fix them. Open ones are listed under "Open qu
   variable `EXPO_PUBLIC_API_BASE_URL`. No other file may read `process.env`.
 - **FR-6** — The config module must expose the API URL as base URL (without trailing slash)
   followed by `API_VERSION_PREFIX`.
-- **FR-7** — The config module must reject an invalid base URL by throwing an `Error` whose
-  message names `EXPO_PUBLIC_API_BASE_URL` and does not contain the rejected value. Invalid
-  means: variable missing, empty, only whitespace, not parseable as a URL, scheme other than
-  `https`, except that `http` is accepted when `__DEV__` is true.
+- **FR-7** — The config module must reject an invalid base URL at start (module load) by throwing
+  an `Error` whose message names `EXPO_PUBLIC_API_BASE_URL` and does not contain the rejected
+  value. A base URL is valid only if all of the following hold; everything else is invalid,
+  including a variable that is missing, empty or only whitespace:
+  1. Scheme is `https`; `http` is accepted only when `__DEV__` is true.
+  2. Host is exactly one of:
+     - a DNS host name: dot-separated labels of ASCII letters, digits and hyphens; no label
+       starts with `xn--`; the last label must not look like a number (all decimal digits, or
+       `0x`/`0X` followed by zero or more hex digits), because such a host is read as IPv4
+       (`a.0x10` is invalid);
+     - an IPv4 address in dotted-decimal form: exactly four decimal parts, each 0–255, no leading
+       zeros (`0` is allowed, `01` is not); no octal and no hexadecimal forms;
+     - an IPv6 address in brackets, in RFC 4291 text form; an embedded IPv4 tail follows the IPv4
+       rule above (no leading zeros, so `[::01.2.3.4]` is invalid).
+  3. Optional port: decimal, 1–65535.
+  4. Optional path.
+  Internationalised host names (IDNA / Punycode, any non-ASCII character, any label starting with
+  `xn--`) are out of scope and rejected; the app does not validate them.
 - **FR-8** — `apps/mobile/.env.example` must document the variable with a comment and an example
   value that is not a secret; `apps/mobile/.env` must be ignored by git.
 - **FR-9** — The theme in `src/shared/theme` must define every semantic colour token of
@@ -307,6 +321,7 @@ in `@gymbro/shared`, matching the API's `/v1` prefix (`apps/api/src/configure-ap
 - Maestro flows, `docs/accessibility.md`, light theme, web platform.
 - Installing `expo-dev-client`, `react-native-gesture-handler`, `react-native-reanimated`.
 - Fixing `npm audit` findings, TypeScript or Prisma upgrades, GB-001 topics.
+- Internationalised host names (IDNA / Punycode): rejected by FR-7, never accepted or validated.
 - Any manual test. Not checked automatically in this ticket, therefore not verified:
   spoken output and reading order of VoiceOver and TalkBack; rendering at 200 % system font
   size, at 320 dp width and in landscape; contrast measured on a real device (only the token
@@ -314,3 +329,8 @@ in `@gymbro/shared`, matching the API's `/v1` prefix (`apps/api/src/configure-ap
   Accessibility Scanner); visual appearance on a simulator or emulator, including the status bar
   content colour and the splash screen; that the Expo dev server starts and the app opens in
   Expo Go (only the configuration is checked, AC-21).
+
+## Changelog
+
+- 2026-12-11: FR-7 narrowed to a strict host subset (Kübra)
+- 2026-12-11: FR-7.3 port range 1–65535 (Kübra)

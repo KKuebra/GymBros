@@ -41,7 +41,8 @@ jest-expo 58.0.16, @testing-library/react-native 14.1.1, TypeScript 6.0, ESLint 
 `new URL("not a url")` does not throw in React Native (its `URL` is a thin string wrapper). URL
 validation in `src/shared/config/api-config.ts` uses an explicit pattern instead. The pattern
 requires a host that starts with a letter or digit (or a bracketed IPv6 address), allows only
-`[a-z0-9._-]` in host names and a numeric port 1–65535; so values the WHATWG parser rejects
+`[a-z0-9._-]` in host names, no empty label (`https://a..b`; one trailing dot is allowed) and a
+numeric port 1–65535 (spec FR-7.3; port 0 is rejected); so values the WHATWG parser rejects
 (`https://:3000`, `https://host:abc`, `https://host:99999`, `https://exa<mple.com`) fail at
 start, not at the first request.
 
@@ -49,7 +50,9 @@ The host is then checked like the WHATWG parser does: a host whose last label is
 a dotted IPv4 address with exactly four parts of 0–255 (`https://256.1.1.1`, `https://1.2.3.4.5`
 and `https://api.example.123` fail); a bracketed host must be a valid IPv6 address (eight groups,
 or fewer with exactly one `::`, optional IPv4 tail). Stricter than WHATWG on purpose: shortened
-or hex IPv4 forms (`https://1.2.3`, `https://0x7f.0.0.1`) are rejected.
+or hex IPv4 forms (`https://1.2.3`, `https://0x7f.0.0.1`) are rejected. Tests must not use Node's
+`URL` as an oracle for this test data: its verdict differs between Node versions (Node 26 in the
+clan Docker run vs. Node 25 locally), so the rejection cases assert only our own rules.
 
 ## ESLint
 
