@@ -32,20 +32,22 @@ function GymFields({ gyms, choice, onPicked }: GymFieldsProps) {
   const { t } = useTranslation();
   return (
     <>
-      <ChoiceGroup
-        options={gyms.map(toOption)}
-        selected={choice.gymId}
-        onSelect={(id) => {
-          choice.setGymId(id);
-          onPicked();
-        }}
-      />
       <CheckboxField
         label={t("gym.wellpass")}
         description={t("gym.wellpassHint")}
         checked={choice.hasWellpass}
         onChange={choice.setHasWellpass}
       />
+      {!choice.hasWellpass && (
+        <ChoiceGroup
+          options={gyms.map(toOption)}
+          selected={choice.gymId}
+          onSelect={(id) => {
+            choice.setGymId(id);
+            onPicked();
+          }}
+        />
+      )}
     </>
   );
 }
@@ -63,10 +65,10 @@ function GymForm({
   const choice = useGymChoice(() =>
     mode === "edit" ? router.back() : router.replace("/"),
   );
-  const { gymId, save } = choice;
+  const { gymId, hasWellpass, save } = choice;
 
   const submit = () =>
-    gymId === undefined ? setMissingGym(true) : save.mutate();
+    !hasWellpass && gymId === undefined ? setMissingGym(true) : save.mutate();
   const error = save.isError
     ? errorMessage(save.error, t)
     : missingGym

@@ -8,7 +8,7 @@ import { ProfileService } from "../../modules/profile/profile.service";
 import { SwipeService } from "../../modules/swipe/swipe.service";
 import { VisibilityService } from "../../modules/visibility/visibility.service";
 import { createDemoPhoto } from "./demo-photo";
-import { DEMO_GYM, DEMO_PASSWORD, DEMO_USERS } from "./demo-data";
+import { DEMO_PASSWORD, DEMO_USERS } from "./demo-data";
 import type { DemoUser } from "./demo-data";
 
 interface SeededUser {
@@ -16,7 +16,7 @@ interface SeededUser {
   readonly demo: DemoUser;
 }
 
-/** Gives a demo user a gym, level ratings and a profile (the three onboarding steps). */
+/** Gives a demo user a gym (or Wellpass), level ratings and a profile (the three onboarding steps). */
 @Injectable()
 export class DemoOnboarding {
   constructor(
@@ -27,8 +27,8 @@ export class DemoOnboarding {
 
   async complete(userId: string, demo: DemoUser): Promise<void> {
     await this.memberships.put(userId, {
-      gymId: DEMO_GYM.id,
-      hasWellpass: demo.hasWellpass,
+      ...(demo.gym ? { gymId: demo.gym.id } : {}),
+      hasWellpass: demo.gym === null,
     });
     await this.levelForm.put(userId, { ratings: demo.ratings });
     if (await this.profiles.hasProfile(userId)) return;

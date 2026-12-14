@@ -3,7 +3,7 @@ import type { INestApplication } from "@nestjs/common";
 import { Test } from "@nestjs/testing";
 import { CURRENT_TERMS_VERSION } from "@gymbro/shared";
 import { SeedModule } from "../src/database/seed/seed.module";
-import { DEMO_GYM, DEMO_USERS } from "../src/database/seed/demo-data";
+import { DEMO_USERS, SEED_GYMS } from "../src/database/seed/demo-data";
 import type { DemoUser } from "../src/database/seed/demo-data";
 import { DemoOnboarding, DemoSeeder } from "../src/database/seed/demo-seeder";
 import { PrismaService } from "../src/database/prisma.service";
@@ -20,11 +20,13 @@ describe("demo like-back tooling (integration)", () => {
     }).compile();
     app = moduleRef.createNestApplication();
     await app.init();
-    await app.get(PrismaService).gym.upsert({
-      where: { id: DEMO_GYM.id },
-      create: DEMO_GYM,
-      update: {},
-    });
+    for (const gym of SEED_GYMS) {
+      await app.get(PrismaService).gym.upsert({
+        where: { id: gym.id },
+        create: gym,
+        update: gym,
+      });
+    }
   });
 
   afterAll(async () => {

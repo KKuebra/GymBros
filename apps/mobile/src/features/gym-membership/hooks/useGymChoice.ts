@@ -13,12 +13,16 @@ export function useGymChoice(onSaved: () => void) {
   useEffect(() => {
     // Pre-select the stored choice once (edit mode); a later edit is not overwritten.
     if (saved === undefined || saved === null) return;
-    setGymId((current) => current ?? saved.gym.id);
+    setGymId((current) => current ?? saved.gym?.id);
     setHasWellpass(saved.hasWellpass);
   }, [saved]);
 
   const save = useMutation({
-    mutationFn: () => putMembership(gymId ?? "", hasWellpass),
+    mutationFn: () =>
+      putMembership({
+        hasWellpass,
+        ...(hasWellpass || gymId === undefined ? {} : { gymId }),
+      }),
     onSuccess: async () => {
       await queryClient.invalidateQueries({ queryKey: ["me"] });
       await queryClient.invalidateQueries({ queryKey: MEMBERSHIP_KEY });

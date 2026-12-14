@@ -47,11 +47,18 @@ missing one; `null` = the user may swipe.
 
 ## 2. Gyms and membership
 
-| Method | Path                    | Auth   | Request                                 | Success                                                                         | Errors                                                                 |
-| ------ | ----------------------- | ------ | --------------------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------- |
-| GET    | `/v1/gyms`              | bearer | -                                       | `200 { items: [{ id, name, locationLabel }] }` sorted by name                   | `401`                                                                  |
-| GET    | `/v1/me/gym-membership` | bearer | -                                       | `200 { membership: { gym: { id, name, locationLabel }, hasWellpass } \| null }` | `401`                                                                  |
-| PUT    | `/v1/me/gym-membership` | bearer | `{ gymId: uuid, hasWellpass: boolean }` | `200` same shape as GET (idempotent)                                            | `400` `gymId` `INVALID_FORMAT`/`UNKNOWN_GYM`; `hasWellpass` `REQUIRED` |
+D39: a Wellpass user does **not** choose a gym. Everyone else has exactly one gym. Gyms carry
+`isWellpass` (part of Wellpass). The database enforces "gym XOR Wellpass"
+(`gym_memberships_gym_xor_wellpass_check`).
+
+| Method | Path                    | Auth   | Request                                  | Success                                                                                             | Errors                                                                                                                                             |
+| ------ | ----------------------- | ------ | ---------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/v1/gyms`              | bearer | -                                        | `200 { items: [{ id, name, locationLabel, isWellpass }] }` sorted by name                           | `401`                                                                                                                                              |
+| GET    | `/v1/me/gym-membership` | bearer | -                                        | `200 { membership: { gym: { id, name, locationLabel, isWellpass } \| null, hasWellpass } \| null }` | `401`                                                                                                                                              |
+| PUT    | `/v1/me/gym-membership` | bearer | `{ hasWellpass: boolean, gymId?: uuid }` | `200` same shape as GET (idempotent); `gym` is `null` when `hasWellpass`                            | `400` `hasWellpass` `REQUIRED`; `gymId` `INVALID_FORMAT`/`UNKNOWN_GYM`, `REQUIRED` (no Wellpass, no gym), `NOT_ALLOWED_WITH_WELLPASS` (both given) |
+
+`membership: null` = the gym step is still open (`nextOnboardingStep: "gym"`). A Wellpass user
+without a gym has finished that step.
 
 ## 3. Level form
 
@@ -82,8 +89,16 @@ photo `photo` is `null`; render initials.
 ## 5. Swipe
 
 Viewer must have gym + level ratings + profile, else `403 ONBOARDING_INCOMPLETE`.
-Candidates: members of the viewer's gym (and Wellpass members), minus yourself, minus people you
-already decided on, complete profiles only. Stable order per viewer.
+Candidates (D39, symmetric), minus yourself, minus people you already decided on, complete
+profiles only. Stable order per viewer:
+
+| Viewer                       | Sees                                      |
+| ---------------------------- | ----------------------------------------- |
+| Wellpass user                | Wellpass users + members of Wellpass gyms |
+| Member of a Wellpass gym     | members of the own gym + Wellpass users   |
+| Member of a non-Wellpass gym | members of the own gym only               |
+
+`gymName` on cards (deck, match partner) is the gym name, or `"Wellpass"` for a Wellpass user.
 
 `DeckCard = { userId, displayName, gymName, ratings: [{ category, level }], photo: Photo | null }`
 `MatchCreated = { matchId, partner: { displayName, photo: Photo | null } }`

@@ -10,7 +10,11 @@ async function upsertGyms(prisma: PrismaService): Promise<void> {
     await prisma.gym.upsert({
       where: { id: gym.id },
       create: gym,
-      update: { name: gym.name, locationLabel: gym.locationLabel },
+      update: {
+        name: gym.name,
+        locationLabel: gym.locationLabel,
+        isWellpass: gym.isWellpass,
+      },
     });
   }
 }

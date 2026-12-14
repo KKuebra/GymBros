@@ -6,6 +6,7 @@ export interface SeedGym {
   readonly id: string;
   readonly name: string;
   readonly locationLabel: string;
+  readonly isWellpass: boolean;
 }
 
 export const SEED_GYMS: readonly SeedGym[] = [
@@ -13,16 +14,19 @@ export const SEED_GYMS: readonly SeedGym[] = [
     id: "00000000-0000-4000-8000-000000000001",
     name: "Demo Gym Mitte",
     locationLabel: "Berlin",
+    isWellpass: true,
   },
   {
     id: "00000000-0000-4000-8000-000000000002",
     name: "Iron Temple Demo",
     locationLabel: "Hamburg",
+    isWellpass: true,
   },
   {
     id: "00000000-0000-4000-8000-000000000003",
     name: "Pulse Studio Demo",
     locationLabel: "München",
+    isWellpass: false,
   },
 ];
 
@@ -30,22 +34,26 @@ export interface DemoUser {
   readonly email: string;
   readonly displayName: string;
   readonly color: string;
-  readonly hasWellpass: boolean;
+  /** `null` = Wellpass user without a gym (D39). */
+  readonly gym: SeedGym | null;
   /** Likes every complete person in the gym (re-run the seed after you finish onboarding). */
   readonly likesEveryone: boolean;
   readonly ratings: readonly { category: LevelCategory; level: Level }[];
 }
 
-/** All demo users train in the first gym and share this password (fake, local only). */
+/** All demo users share this password (fake, local only). */
 export const DEMO_PASSWORD = "Demo-Passwort-1";
-export const DEMO_GYM = SEED_GYMS[0] as SeedGym;
+
+const GYM_MITTE = SEED_GYMS[0] as SeedGym;
+/** The one demo gym that is not part of Wellpass. */
+const GYM_PULSE = SEED_GYMS[2] as SeedGym;
 
 export const DEMO_USERS: readonly DemoUser[] = [
   {
     email: "mia@demo.gymbros.local",
     displayName: "Mia",
     color: "#e76f51",
-    hasWellpass: false,
+    gym: GYM_MITTE,
     likesEveryone: true,
     ratings: [
       { category: "strength", level: "intermediate" },
@@ -56,7 +64,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     email: "jonas@demo.gymbros.local",
     displayName: "Jonas",
     color: "#2a9d8f",
-    hasWellpass: false,
+    gym: GYM_MITTE,
     likesEveryone: true,
     ratings: [{ category: "bodybuilding", level: "pro" }],
   },
@@ -64,7 +72,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     email: "lena@demo.gymbros.local",
     displayName: "Lena",
     color: "#8d6cc4",
-    hasWellpass: true,
+    gym: null,
     likesEveryone: true,
     ratings: [
       { category: "boxing", level: "intermediate" },
@@ -75,7 +83,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     email: "tim@demo.gymbros.local",
     displayName: "Tim",
     color: "#3a86ff",
-    hasWellpass: false,
+    gym: GYM_MITTE,
     likesEveryone: true,
     ratings: [
       { category: "strength", level: "pro" },
@@ -86,7 +94,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     email: "sophie@demo.gymbros.local",
     displayName: "Sophie",
     color: "#d62e79",
-    hasWellpass: false,
+    gym: GYM_MITTE,
     likesEveryone: true,
     ratings: [{ category: "cardio", level: "intermediate" }],
   },
@@ -94,7 +102,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     email: "leon@demo.gymbros.local",
     displayName: "Leon",
     color: "#f4a261",
-    hasWellpass: false,
+    gym: GYM_MITTE,
     likesEveryone: false,
     ratings: [
       { category: "boxing", level: "beginner" },
@@ -105,7 +113,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     email: "emma@demo.gymbros.local",
     displayName: "Emma",
     color: "#43aa8b",
-    hasWellpass: false,
+    gym: null,
     likesEveryone: false,
     ratings: [
       { category: "bodybuilding", level: "beginner" },
@@ -116,7 +124,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     email: "noah@demo.gymbros.local",
     displayName: "Noah",
     color: "#577590",
-    hasWellpass: false,
+    gym: GYM_PULSE,
     likesEveryone: false,
     ratings: [{ category: "strength", level: "intermediate" }],
   },

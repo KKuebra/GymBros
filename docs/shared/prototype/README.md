@@ -18,7 +18,7 @@ cp apps/mobile/.env.example apps/mobile/.env    # app -> API URL, see step 5
 docker compose up -d --wait postgres            # PostgreSQL 18 on localhost:5432
 npm run db:migrate:deploy -w @gymbro/api
 npm run build -w @gymbro/api                    # also builds packages/shared
-npm run db:seed -w @gymbro/api                  # 3 gyms + 8 demo users
+npm run db:seed -w @gymbro/api                  # 3 gyms (2 Wellpass) + 8 demo users (Lena, Emma: Wellpass; Noah: non-Wellpass gym)
 ```
 
 **Port 5432 already taken?** Use another host port and tell the API:
@@ -67,7 +67,7 @@ development only.
 
 ## 5. Click through
 
-Register (birth date `TT.MM.JJJJ`, 18+) -> verification code -> gym (pick **Demo Gym Mitte**) ->
+Register (birth date `TT.MM.JJJJ`, 18+) -> verification code -> gym (pick **Demo Gym Mitte**, or tick Wellpass instead) ->
 level form -> profile (name, photo optional) -> swipe -> match -> matches tab -> chat.
 
 **Verification code:** no mail is sent. Print the code of the newest mail in the outbox:

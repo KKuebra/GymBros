@@ -85,9 +85,9 @@
   },
   "gym": {
     "title": "Wo trainierst du?",
-    "editTitle": "Studio und Wellpass ändern",
+    "editTitle": "Studio oder Wellpass ändern",
     "wellpass": "Ich nutze Wellpass",
-    "wellpassHint": "Mit Wellpass siehst du Mitglieder aller Studios und wirst in allen Studios gezeigt.",
+    "wellpassHint": "Mit Wellpass wählst du kein Studio. Du siehst Wellpass-Nutzer und Mitglieder aller Wellpass-Studios und wirst von ihnen gesehen.",
     "required": "Bitte wähle dein Studio.",
     "empty": "Es gibt noch keine Studios."
   },
@@ -127,7 +127,7 @@
     "permissionDenied": "Ohne Zugriff auf deine Fotos geht es nicht. Erlaube den Zugriff in den Einstellungen.",
     "photoOf": "Profilfoto von {{name}}",
     "gym": "Studio: {{name}}",
-    "wellpassOn": "Wellpass: ja",
+    "wellpassOn": "Studio: Wellpass",
     "levels": "Dein Level",
     "editLevels": "Level ändern",
     "editGym": "Studio ändern",
@@ -136,7 +136,7 @@
   },
   "swipe": {
     "empty": {
-      "NO_ONE_IN_SCOPE": "Im Moment ist niemand in deinem Studio zu sehen. Schau später wieder vorbei.",
+      "NO_ONE_IN_SCOPE": "Im Moment ist niemand für dich zu sehen. Schau später wieder vorbei.",
       "ALL_DECIDED": "Du hast alle gesehen. Schau später wieder vorbei.",
       "NO_ONE_FITS_FILTER": "Niemand passt zu deinem Filter."
     },

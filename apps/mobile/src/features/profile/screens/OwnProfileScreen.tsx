@@ -25,11 +25,11 @@ function GymAndLevels() {
   const ratings = useRatings().data?.ratings ?? [];
   return (
     <>
-      {membership != null && (
-        <BodyText>{t("profile.gym", { name: membership.gym.name })}</BodyText>
-      )}
       {membership?.hasWellpass === true && (
-        <BodyText tone="secondary">{t("profile.wellpassOn")}</BodyText>
+        <BodyText>{t("profile.wellpassOn")}</BodyText>
+      )}
+      {membership?.gym != null && (
+        <BodyText>{t("profile.gym", { name: membership.gym.name })}</BodyText>
       )}
       <Heading level={2}>{t("profile.levels")}</Heading>
       <LevelSummary ratings={ratings} />

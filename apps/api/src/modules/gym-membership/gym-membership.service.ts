@@ -1,12 +1,14 @@
 import { Injectable } from "@nestjs/common";
 import type {
+  Gym,
   GymMembershipResponse,
   PutGymMembershipRequest,
 } from "@gymbro/shared";
 import { ValidationFailedError } from "../../common/problem/domain-error";
 import { GymListService } from "../gym-list/gym-list.service";
 import { GymMembershipRepository } from "./gym-membership.repository";
-import type { MembershipRow } from "./gym-membership.repository";
+import { visibilityScopeOf } from "./domain/visibility-scope";
+import type { MemberPlacement } from "./domain/visibility-scope";
 
 @Injectable()
 export class GymMembershipService {
@@ -18,46 +20,61 @@ export class GymMembershipService {
   async get(userId: string): Promise<GymMembershipResponse> {
     const row = await this.repository.find(userId);
     if (!row) return { membership: null };
-    const gym = await this.gyms.findById(row.gymId);
-    return { membership: gym ? { gym, hasWellpass: row.hasWellpass } : null };
+    const gym = row.gymId ? await this.gyms.findById(row.gymId) : undefined;
+    return { membership: { gym: gym ?? null, hasWellpass: row.hasWellpass } };
   }
 
-  /** Idempotent: sets the user's one gym and Wellpass flag. */
+  /**
+   * Idempotent. A Wellpass user has no gym (D39); everyone else has exactly
+   * one, which must exist.
+   */
   async put(
     userId: string,
     request: PutGymMembershipRequest,
   ): Promise<GymMembershipResponse> {
-    const gym = await this.gyms.findById(request.gymId);
-    if (!gym) {
+    const gym = await this.resolveGym(request);
+    await this.repository.upsert(userId, {
+      gymId: gym?.id ?? null,
+      hasWellpass: request.hasWellpass,
+    });
+    return { membership: { gym, hasWellpass: request.hasWellpass } };
+  }
+
+  private async resolveGym(
+    request: PutGymMembershipRequest,
+  ): Promise<Gym | null> {
+    if (request.hasWellpass) {
+      if (request.gymId === undefined) return null;
       throw new ValidationFailedError([
-        { field: "gymId", code: "UNKNOWN_GYM" },
+        { field: "gymId", code: "NOT_ALLOWED_WITH_WELLPASS" },
       ]);
     }
-    await this.repository.upsert(userId, request);
-    return { membership: { gym, hasWellpass: request.hasWellpass } };
+    const gym =
+      request.gymId === undefined
+        ? undefined
+        : await this.gyms.findById(request.gymId);
+    if (gym) return gym;
+    throw new ValidationFailedError([
+      { field: "gymId", code: request.gymId ? "UNKNOWN_GYM" : "REQUIRED" },
+    ]);
   }
 
   async hasMembership(userId: string): Promise<boolean> {
     return (await this.repository.find(userId)) !== null;
   }
 
-  /** Gym name per user, for cards; users without a gym are absent. */
-  getGymNames(userIds: readonly string[]): Promise<Map<string, string>> {
-    return this.repository.findGymNames(userIds);
+  /** Gym name per user, "Wellpass" for Wellpass users, for cards. */
+  getGymLabels(userIds: readonly string[]): Promise<Map<string, string>> {
+    return this.repository.findGymLabels(userIds);
   }
 
-  /** `null` when the user has no gym yet (an incomplete viewer sees nobody). */
-  getVisibilityInputs(userId: string): Promise<MembershipRow | null> {
-    return this.repository.find(userId);
+  /** `null` when the user has not chosen yet (an incomplete viewer sees nobody). */
+  getPlacement(userId: string): Promise<MemberPlacement | null> {
+    return this.repository.findPlacement(userId);
   }
 
-  /**
-   * Users who can see each other with the viewer (D3, two-sided): a Wellpass
-   * viewer sees every member, others see their own gym plus Wellpass members.
-   */
-  listUserIdsInScope(viewer: MembershipRow): Promise<string[]> {
-    return viewer.hasWellpass
-      ? this.repository.listAllUserIds()
-      : this.repository.listUserIdsInGymOrWellpass(viewer.gymId);
+  /** Users the viewer shares a scope with (D39); may include the viewer. */
+  listUserIdsInScope(viewer: MemberPlacement): Promise<string[]> {
+    return this.repository.listUserIdsInScope(visibilityScopeOf(viewer));
   }
 }

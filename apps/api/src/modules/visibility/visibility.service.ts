@@ -5,8 +5,9 @@ import { ProfileService } from "../profile/profile.service";
 
 /**
  * The one place that decides who may see whom (ADR 2026-12-11-visibility-module).
- * Prototype rule: same gym (Wellpass members count for every gym), complete
- * accounts only (gym + level ratings + profile).
+ * Prototype rule D39: same gym, plus Wellpass users and Wellpass gyms (see
+ * visibility-scope), complete accounts only (gym or Wellpass + level ratings +
+ * profile).
  */
 @Injectable()
 export class VisibilityService {
@@ -16,7 +17,7 @@ export class VisibilityService {
     private readonly profiles: ProfileService,
   ) {}
 
-  /** Onboarding finished: gym, level ratings and profile all exist. */
+  /** Onboarding finished: gym or Wellpass, level ratings and profile all exist. */
   async isComplete(userId: string): Promise<boolean> {
     const steps = await Promise.all([
       this.memberships.hasMembership(userId),
@@ -29,7 +30,7 @@ export class VisibilityService {
   /** Complete users the viewer may see; nobody for an incomplete viewer. */
   async listVisibleUserIds(viewerId: string): Promise<string[]> {
     if (!(await this.isComplete(viewerId))) return [];
-    const inputs = await this.memberships.getVisibilityInputs(viewerId);
+    const inputs = await this.memberships.getPlacement(viewerId);
     if (!inputs) return [];
     const inScope = (await this.memberships.listUserIdsInScope(inputs)).filter(
       (id) => id !== viewerId,

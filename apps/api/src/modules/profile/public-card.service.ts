@@ -5,7 +5,7 @@ import { LevelFormService } from "../level-form/level-form.service";
 import { toPhoto } from "../media/domain/photo";
 import { ProfileRepository } from "./profile.repository";
 
-/** What other people see of a person (never age, Wellpass or email). */
+/** What other people see of a person (never age or email); `gymName` is "Wellpass" for Wellpass users. */
 export interface PublicCard {
   readonly userId: string;
   readonly displayName: string;
@@ -27,9 +27,9 @@ export class PublicCardService {
   async getPublicCards(
     userIds: readonly string[],
   ): Promise<Map<string, PublicCard>> {
-    const [rows, gymNames, ratings] = await Promise.all([
+    const [rows, gymLabels, ratings] = await Promise.all([
       this.repository.findMany(userIds),
-      this.memberships.getGymNames(userIds),
+      this.memberships.getGymLabels(userIds),
       this.levelForm.getRatingsFor(userIds),
     ]);
     return new Map(
@@ -39,7 +39,7 @@ export class PublicCardService {
           userId: row.userId,
           displayName: row.displayName,
           photo: row.photoMediaId ? toPhoto(row.photoMediaId) : null,
-          gymName: gymNames.get(row.userId) ?? "",
+          gymName: gymLabels.get(row.userId) ?? "",
           ratings: ratings.get(row.userId) ?? [],
         },
       ]),

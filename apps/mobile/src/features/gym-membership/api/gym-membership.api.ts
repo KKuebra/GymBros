@@ -15,10 +15,9 @@ export function fetchMembership(): Promise<GymMembershipResponse> {
   return apiRequest("/me/gym-membership");
 }
 
+/** A Wellpass user sends no gym (D39). */
 export function putMembership(
-  gymId: string,
-  hasWellpass: boolean,
+  body: PutGymMembershipRequest,
 ): Promise<GymMembershipResponse> {
-  const body: PutGymMembershipRequest = { gymId, hasWellpass };
   return apiRequest("/me/gym-membership", { method: "PUT", body });
 }

@@ -83,6 +83,7 @@ model Gym {
   id            String   @id @db.Uuid
   name          String
   locationLabel String   @map("location_label")
+  isWellpass    Boolean  @default(false) @map("is_wellpass")
   createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 
@@ -94,13 +95,13 @@ model Gym {
 
 model GymMembership {
   userId      String   @id @map("user_id") @db.Uuid
-  gymId       String   @map("gym_id") @db.Uuid
+  gymId       String?  @map("gym_id") @db.Uuid
   hasWellpass Boolean  @default(false) @map("has_wellpass")
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gym  Gym  @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  gym  Gym? @relation(fields: [gymId], references: [id], onDelete: Restrict)
 
   @@index([gymId])
   @@map("gym_memberships")
