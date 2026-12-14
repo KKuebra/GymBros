@@ -9,6 +9,6 @@ const ONBOARDING_ROUTES = {
 export const HOME_ROUTE = "/swipe";
 
 /** First open onboarding step, or the swipe tab when the user is complete. */
-export function routeForStep(step: OnboardingStep): string {
+export function routeForStep(step: OnboardingStep | null): string {
   return step === null ? HOME_ROUTE : ONBOARDING_ROUTES[step];
 }

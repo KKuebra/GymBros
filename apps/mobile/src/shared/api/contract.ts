@@ -1,36 +1,19 @@
-// Wire types of the REST contract (docs/features/*/design.md "API contract").
-// Prototype copy: they move to @gymbro/shared once the API package exports them.
+// Wire types of the REST contract. The single source is @gymbro/shared; the app keeps its
+// short names (Category, Rating, ProblemField) as aliases.
+import type { ProblemDetails as SharedProblemDetails } from "@gymbro/shared";
 
-export type TokenPair = {
-  readonly accessToken: string;
-  readonly accessTokenExpiresAt: string;
-  readonly refreshToken: string;
-  readonly refreshTokenExpiresAt: string;
-};
+export type {
+  FieldError as ProblemField,
+  Level,
+  LevelCategory as Category,
+  LevelRating as Rating,
+  Photo,
+  TokenPair,
+} from "@gymbro/shared";
+export { LEVEL_CATEGORIES as CATEGORIES, LEVELS } from "@gymbro/shared";
 
-export type ProblemField = { readonly field: string; readonly code: string };
-
-export type ProblemDetails = {
-  readonly status: number;
-  readonly code: string;
-  readonly errors?: readonly ProblemField[];
-};
-
-export const CATEGORIES = [
-  "bodybuilding",
-  "boxing",
-  "cardio",
-  "strength",
-] as const;
-export type Category = (typeof CATEGORIES)[number];
-
-export const LEVELS = ["beginner", "intermediate", "pro"] as const;
-export type Level = (typeof LEVELS)[number];
-
-export type Rating = { readonly category: Category; readonly level: Level };
-
-export type Photo = {
-  readonly mediaId: string;
-  readonly thumbPath: string;
-  readonly fullPath: string;
-};
+/** The parts of a problem+json body the app reads. */
+export type ProblemDetails = Pick<
+  SharedProblemDetails,
+  "status" | "code" | "errors"
+>;

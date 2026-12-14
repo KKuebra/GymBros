@@ -1,20 +1,14 @@
+import type {
+  AcceptedResponse,
+  MeResponse,
+  SignUpRequest,
+} from "@gymbro/shared";
 import { apiRequest } from "@/shared/api";
 import type { TokenPair } from "@/shared/api";
 
-export type OnboardingStep = "gym" | "levels" | "profile" | null;
-export type MeResponse = {
-  readonly userId: string;
-  readonly nextOnboardingStep: OnboardingStep;
-};
+export type { MeResponse, OnboardingStep } from "@gymbro/shared";
 
-export type SignUpInput = {
-  readonly email: string;
-  readonly password: string;
-  readonly birthDate: string;
-  readonly acceptedTermsVersion: string;
-};
-
-export function signUp(input: SignUpInput): Promise<unknown> {
+export function signUp(input: SignUpRequest): Promise<AcceptedResponse> {
   return apiRequest("/accounts", { method: "POST", auth: false, body: input });
 }
 
@@ -26,7 +20,7 @@ export function verifyEmail(email: string, code: string): Promise<TokenPair> {
   });
 }
 
-export function resendCode(email: string): Promise<unknown> {
+export function resendCode(email: string): Promise<AcceptedResponse> {
   return apiRequest("/accounts/email-verification/code", {
     method: "POST",
     auth: false,

@@ -1,50 +1,25 @@
+import type {
+  ChatSummary,
+  MatchDetail,
+  MatchListResponse,
+  MessagePage,
+  Message,
+  ReadMarkerRequest,
+  SendMessageRequest,
+} from "@gymbro/shared";
 import { apiRequest } from "@/shared/api";
-import type { Photo, Rating } from "@/shared/api";
 
-export type Author = "me" | "partner";
+export type {
+  ChatSummary,
+  MatchDetail,
+  MatchListItem,
+  MatchListResponse,
+  Message,
+  MessageAuthor as Author,
+  MessagePage,
+} from "@gymbro/shared";
 
-export type MatchListItem = {
-  readonly matchId: string;
-  readonly createdAt: string;
-  readonly lastActivityAt: string;
-  readonly partner: {
-    readonly displayName: string;
-    readonly photo: Photo | null;
-  };
-  readonly lastMessage: {
-    readonly author: Author;
-    readonly bodyPreview: string;
-    readonly createdAt: string;
-  } | null;
-  readonly unreadCount: number;
-};
-
-export type MatchDetail = {
-  readonly matchId: string;
-  readonly partner: {
-    readonly displayName: string;
-    readonly photo: Photo | null;
-    readonly gymName: string;
-    readonly ratings: readonly Rating[];
-  };
-};
-
-export type Message = {
-  readonly id: string;
-  readonly author: Author;
-  readonly body: string;
-  readonly createdAt: string;
-  readonly clientMessageId: string | null;
-};
-
-export type MessagePage = {
-  readonly items: readonly Message[];
-  readonly nextCursor: string | null;
-};
-
-export function fetchMatches(): Promise<{
-  readonly items: readonly MatchListItem[];
-}> {
+export function fetchMatches(): Promise<MatchListResponse> {
   return apiRequest("/matches?limit=50");
 }
 
@@ -65,9 +40,10 @@ export function sendMessage(
   clientMessageId: string,
   body: string,
 ): Promise<Message> {
+  const payload: SendMessageRequest = { clientMessageId, body };
   return apiRequest(`/matches/${matchId}/messages`, {
     method: "POST",
-    body: { clientMessageId, body },
+    body: payload,
   });
 }
 
@@ -75,18 +51,14 @@ export function putReadMarker(
   matchId: string,
   lastReadMessageId: string,
 ): Promise<void> {
-  return apiRequest(`/matches/${matchId}/read-marker`, {
-    method: "PUT",
-    body: { lastReadMessageId },
-  });
+  const body: ReadMarkerRequest = { lastReadMessageId };
+  return apiRequest(`/matches/${matchId}/read-marker`, { method: "PUT", body });
 }
 
 export function deleteMatch(matchId: string): Promise<void> {
   return apiRequest(`/matches/${matchId}`, { method: "DELETE" });
 }
 
-export function fetchChatSummary(): Promise<{
-  readonly matchesWithUnread: number;
-}> {
+export function fetchChatSummary(): Promise<ChatSummary> {
   return apiRequest("/me/chat-summary");
 }
