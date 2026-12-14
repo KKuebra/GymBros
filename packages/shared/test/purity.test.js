@@ -1,6 +1,6 @@
 // Script tests for package purity, dependencies and docs (spec GB-003 AC-7, AC-8, AC-9).
 import { readdirSync, readFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { dirname, join, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const packageRoot = join(dirname(fileURLToPath(import.meta.url)), "..");
@@ -19,6 +19,7 @@ const FORBIDDEN = [
   ["process.env", /process\.env/],
   ["import from another package", /\bfrom\s+["'](?!\.\.?\/)/],
   ["dynamic import or require", /\b(import|require)\s*\(/],
+  ["side-effect import", /\bimport\s+["'](?!\.\.?\/)/],
 ];
 
 const findViolations = (source) =>
@@ -26,9 +27,10 @@ const findViolations = (source) =>
     ([name]) => name,
   );
 
-const sourceFiles = readdirSync(srcDir, { withFileTypes: true })
-  .filter((entry) => entry.isFile() && entry.name.endsWith(".ts"))
-  .map((entry) => entry.name);
+// Recursive, so a later split into `src/<feature>/` is scanned too.
+const sourceFiles = readdirSync(srcDir, { recursive: true }).filter(
+  (path) => path.endsWith(".ts") && !path.split(sep).includes("__tests__"),
+);
 
 describe("purity", () => {
   it("AC-7 finds the contract source files outside __tests__", () => {
@@ -52,6 +54,7 @@ describe("purity", () => {
       "export const g = () => 1;",
       "export const e = process.env.X;",
       'export const m = import("./m.js");',
+      'import "reflect-metadata";',
     ].join("\n");
 
     expect(findViolations(sample)).toEqual(FORBIDDEN.map(([name]) => name));

@@ -77,6 +77,8 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[shared/knowledge/clan-run-evidence.md](shared/knowledge/clan-run-evidence.md)** — what headless clan phases cannot run, what `validate` covers, how to produce `evidence.md` in the validation container.
 
+**[shared/knowledge/shared-contract-package.md](shared/knowledge/shared-contract-package.md)** — `@gymbro/shared`: build before consumers, native ESM Jest against `dist/`, type tests, purity scan limits, Dockerfile gap before the first production import.
+
 ## Getting started
 
 **[onboarding.md](onboarding.md)** — productive in 30 minutes.
