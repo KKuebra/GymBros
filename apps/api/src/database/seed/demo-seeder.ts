@@ -45,6 +45,11 @@ export class DemoAccounts {
     private readonly onboarding: DemoOnboarding,
   ) {}
 
+  /** User id of an existing demo user, or undefined when the seed has not run yet. */
+  async findUserId(demo: DemoUser): Promise<string | undefined> {
+    return (await this.auth.findAccount(demo.email))?.userId;
+  }
+
   async ensure(demo: DemoUser): Promise<string> {
     const userId = await this.ensureVerifiedUser(demo.email);
     await this.onboarding.complete(userId, demo);
@@ -90,6 +95,22 @@ export class DemoSeeder {
       await this.likeEveryoneVisible(user.userId);
     }
     this.logger.log(`Seeded ${users.length} demo users.`);
+  }
+
+  /**
+   * Makes every "likes everyone" demo user like all users they can see now, e.g. a
+   * person who finished onboarding after the seed ran. Dev tooling only.
+   */
+  async likeBack(): Promise<number> {
+    let likers = 0;
+    for (const demo of DEMO_USERS.filter((user) => user.likesEveryone)) {
+      const userId = await this.accounts.findUserId(demo);
+      if (userId === undefined) continue;
+      await this.likeEveryoneVisible(userId);
+      likers += 1;
+    }
+    this.logger.log(`${likers} demo users now like everyone they can see.`);
+    return likers;
   }
 
   private async likeEveryoneVisible(userId: string): Promise<void> {
