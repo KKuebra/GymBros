@@ -41,8 +41,10 @@ jest-expo 58.0.16, @testing-library/react-native 14.1.1, TypeScript 6.0, ESLint 
 `new URL("not a url")` does not throw in React Native (its `URL` is a thin string wrapper). URL
 validation in `src/shared/config/api-config.ts` uses an explicit pattern instead. The pattern
 requires a host that starts with a letter or digit (or a bracketed IPv6 address), allows only
-`[a-z0-9._-]` in host names, no empty label (`https://a..b`; one trailing dot is allowed) and a
-numeric port 1–65535 (spec FR-7.3; port 0 is rejected); so values the WHATWG parser rejects
+`[a-z0-9.-]` in host names (no `_`), no empty label (`https://a..b`; one trailing dot is allowed)
+and a numeric port 1–65535 (spec FR-7.3; port 0 is rejected). Labels starting with `xn--`
+(punycode, not validated) and IPv4 parts with leading zeros (WHATWG reads them as octal) are
+rejected too. So values the WHATWG parser rejects
 (`https://:3000`, `https://host:abc`, `https://host:99999`, `https://exa<mple.com`) fail at
 start, not at the first request.
 
@@ -66,5 +68,33 @@ clan Docker run vs. Node 25 locally), so the rejection cases assert only our own
 
 `expo export --platform ios --platform android` writes Hermes bundles and assets into `dist/`
 (gitignored) and needs no `.env`; the bundle then throws at start because the API URL is
-missing (intended fail-fast). The top-level `splash` key in `app.json` was accepted by the export;
-`npx expo config --json` was not run in the implement phase (not in the allowed commands).
+missing (intended fail-fast). The top-level `splash` key in `app.json` is accepted by both the
+export and `npx expo config --json` (exit 0 on Node 26, GB-002 `evidence.md`).
+
+For the `expo config` evidence run, `.env` was copied from `.env.example` first and deleted
+afterwards; whether it also passes without `.env` was not tested.
+`npx expo install --check` needs no `.env` and reports "Dependencies are up to date" for SDK 58.
+
+## Routing gaps to know
+
+- There is no `src/app/+not-found.tsx`. An unknown deep link (scheme `gymbro`) shows Expo Router's
+  built-in **English** "Unmatched Route" screen with interactive elements, which breaks the
+  German-only UI and WCAG 3.1.1. The first ticket with navigation adds a German not-found route
+  from i18n keys, with an RNTL a11y test.
+- `apiConfig` is exported from `src/providers/AppProviders.tsx` (module-load fail-fast). Do not
+  import it from `src/shared/`: that points `shared → providers`, against architecture §3. Move
+  `export const apiConfig = readApiConfig()` into `src/shared/config/index.ts` when the API
+  client (B-01) needs it.
+
+## Test hygiene for `process.env`
+
+Restoring with `process.env.X = original` when `original` is `undefined` stores the string
+`"undefined"` and leaks into later tests in the same worker. Delete the key instead:
+`if (original === undefined) delete process.env.X; else process.env.X = original;`.
+
+## Sources
+
+- GB-002: `review.md` (notes), `test-report.md` (observations), `evidence.md`
+- Installed package metadata in `node_modules` (versions above)
+
+_Last confirmed: 2026-12-14 in GB-002_
