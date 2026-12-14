@@ -1,11 +1,7 @@
+import type { ProfileResponse, UpdateDisplayNameRequest } from "@gymbro/shared";
 import { apiRequest } from "@/shared/api";
-import type { Photo } from "@/shared/api";
 
-export type Profile = {
-  readonly displayName: string;
-  readonly photo: Photo | null;
-};
-export type ProfileResponse = { readonly profile: Profile | null };
+export type { Profile, ProfileResponse } from "@gymbro/shared";
 
 /** A picked image file as expo-image-picker reports it. */
 export type PickedPhoto = {
@@ -18,32 +14,42 @@ export function fetchProfile(): Promise<ProfileResponse> {
   return apiRequest("/me/profile");
 }
 
-/** The picked file is read into a Blob so the typed FormData API can carry it. */
-async function appendPhoto(form: FormData, photo: PickedPhoto): Promise<void> {
-  const blob = await (await fetch(photo.uri)).blob();
-  form.append("photo", blob, photo.fileName);
+/**
+ * React Native's FormData uploads a `{ uri, name, type }` part straight from disk and sends
+ * the file name; a Blob part would go out without one and the API would not see a file.
+ */
+export function appendPhoto(
+  form: Pick<FormData, "append">,
+  photo: PickedPhoto,
+): void {
+  const filePart = {
+    uri: photo.uri,
+    name: photo.fileName,
+    type: photo.mimeType,
+  };
+  // The DOM typings only know Blob parts; React Native's runtime accepts this object.
+  form.append("photo", filePart as unknown as Blob);
 }
 
-export async function createProfile(
+export function createProfile(
   displayName: string,
   photo: PickedPhoto | undefined,
 ): Promise<ProfileResponse> {
   const form = new FormData();
   form.append("displayName", displayName);
-  if (photo !== undefined) await appendPhoto(form, photo);
+  if (photo !== undefined) appendPhoto(form, photo);
   return apiRequest("/me/profile", { method: "POST", body: form });
 }
 
 export function updateDisplayName(
   displayName: string,
 ): Promise<ProfileResponse> {
-  return apiRequest("/me/profile", { method: "PATCH", body: { displayName } });
+  const body: UpdateDisplayNameRequest = { displayName };
+  return apiRequest("/me/profile", { method: "PATCH", body });
 }
 
-export async function replacePhoto(
-  photo: PickedPhoto,
-): Promise<ProfileResponse> {
+export function replacePhoto(photo: PickedPhoto): Promise<ProfileResponse> {
   const form = new FormData();
-  await appendPhoto(form, photo);
+  appendPhoto(form, photo);
   return apiRequest("/me/profile/photo", { method: "PUT", body: form });
 }
