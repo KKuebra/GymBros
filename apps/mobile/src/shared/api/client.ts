@@ -1,6 +1,7 @@
 import { API_VERSION_PREFIX } from "@gymbro/shared";
 import { readApiConfig } from "@/shared/config";
 import { ApiError, NETWORK_ERROR_CODE, toApiError } from "./api-error";
+import { isTransportFailure, logRequestFailure } from "./request-failure";
 
 /** The session owner (features/account) plugs in here; the client knows no storage. */
 export type AuthHandler = {
@@ -67,7 +68,9 @@ async function send(
       `${readApiConfig().apiUrl}${path}`,
       buildInit(options, token),
     );
-  } catch {
+  } catch (error: unknown) {
+    logRequestFailure(options.method ?? "GET", path, error);
+    if (!isTransportFailure(error)) throw error;
     throw new ApiError({ status: 0, code: NETWORK_ERROR_CODE });
   }
 }

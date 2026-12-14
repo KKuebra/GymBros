@@ -79,6 +79,39 @@ describe("apiRequest", () => {
     });
   });
 
+  it("reports an expo/fetch transport failure as a network failure", async () => {
+    fetchMock.mockRejectedValue(
+      new Error("fetch failed: The request timed out."),
+    );
+
+    await expect(apiRequest("/me")).rejects.toMatchObject({
+      code: NETWORK_ERROR_CODE,
+    });
+  });
+
+  it("passes an error raised while building the request through unchanged", async () => {
+    const cause = new Error("Unsupported FormDataPart implementation");
+    fetchMock.mockRejectedValue(cause);
+
+    await expect(apiRequest("/me")).rejects.toBe(cause);
+  });
+
+  it("logs the cause of a failed request in development, without the body", async () => {
+    const warn = jest.spyOn(console, "warn").mockImplementation(() => {});
+    fetchMock.mockRejectedValue(new TypeError("Network request failed"));
+
+    await apiRequest("/me/profile/photo", {
+      method: "PUT",
+      body: { secret: "do-not-log" },
+    }).catch(() => undefined);
+
+    expect(warn).toHaveBeenCalledWith(
+      "[api] PUT /me/profile/photo failed before a response: TypeError: Network request failed",
+    );
+    expect(JSON.stringify(warn.mock.calls)).not.toContain("do-not-log");
+    warn.mockRestore();
+  });
+
   it("returns undefined for 204", async () => {
     fetchMock.mockResolvedValue(json(204, undefined));
 

@@ -92,6 +92,20 @@ Restoring with `process.env.X = original` when `original` is `undefined` stores 
 `"undefined"` and leaks into later tests in the same worker. Delete the key instead:
 `if (original === undefined) delete process.env.X; else process.env.X = original;`.
 
+## File uploads: the global `fetch` is expo/fetch
+
+- In SDK 58, `expo/src/winter/runtime.native.ts` replaces the global `fetch` with expo/fetch
+  (opt-out `EXPO_PUBLIC_USE_RN_FETCH=1`, not used here). It serialises `FormData` itself in
+  `convertFormDataAsync` and accepts only strings and Blobs.
+- React Native's `{ uri, name, type }` file object makes `fetch()` throw
+  `Unsupported FormDataPart implementation` before any request leaves the device.
+- Upload a local file as a Blob: `(await fetch(fileUri)).blob()`, then
+  `form.append("photo", blob, "photo.jpg")` (see `features/profile/api/profile.api.ts`).
+- jest-expo stubs Expo's FormData patch; tests that need the real behaviour use
+  `jest.requireActual("expo/src/winter/FormData")` on React Native's FormData.
+- `manipulateAsync` from expo-image-manipulator is deprecated (wrapper around
+  `ImageManipulator.manipulate(...).renderAsync()`), still works in SDK 58.
+
 ## Sources
 
 - GB-002: `review.md` (notes), `test-report.md` (observations), `evidence.md`
