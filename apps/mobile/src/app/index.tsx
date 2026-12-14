@@ -1,5 +1,5 @@
-import { PlaceholderScreen } from "@/features/placeholder";
+import { EntryGate } from "@/features/account";
 
 export default function Index() {
-  return <PlaceholderScreen />;
+  return <EntryGate />;
 }

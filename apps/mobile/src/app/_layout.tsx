@@ -1,11 +1,36 @@
+import { Stack } from "expo-router";
 import { AppProviders } from "@/providers/AppProviders";
-import { Slot } from "expo-router";
+import { useSession } from "@/features/account";
+import { color } from "@/shared/theme";
 
-// Slot instead of Stack: no native header, the route is the only content.
+function RootNavigator() {
+  const { status } = useSession();
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+        contentStyle: { backgroundColor: color.bg.default },
+      }}
+    >
+      <Stack.Screen name="index" />
+      <Stack.Protected guard={status === "signedOut"}>
+        <Stack.Screen name="(auth)" />
+      </Stack.Protected>
+      <Stack.Protected guard={status === "signedIn"}>
+        <Stack.Screen name="onboarding" />
+        <Stack.Screen name="(tabs)" />
+        <Stack.Screen name="edit" />
+        <Stack.Screen name="chat/[matchId]" />
+        <Stack.Screen name="match-found" />
+      </Stack.Protected>
+    </Stack>
+  );
+}
+
 export default function RootLayout() {
   return (
     <AppProviders>
-      <Slot />
+      <RootNavigator />
     </AppProviders>
   );
 }
