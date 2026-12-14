@@ -1,6 +1,6 @@
 # Roadmap – GymBros
 
-Status: DRAFT v0.2 (2026-12-10), owner: product-owner. Overview for stakeholders. Scope and priorities live in [backlog.md](backlog.md); this file only orders them. v0.2: push moved into the MVP as M2b (D8), new items B-14 to B-17, store account, fees and testers decided (D11 to D14).
+Status: DRAFT v0.3 (2026-12-10), owner: product-owner. Overview for stakeholders. Scope and priorities live in [backlog.md](backlog.md); this file only orders them. v0.3: hosted server, domain and mail account only from M5, no hosted stakeholder test build before M5 (D25, supersedes D17 in this respect). v0.2: push moved into the MVP as M2b (D8), new items B-14 to B-17, store account, fees and testers decided (D11 to D14).
 
 **Schedule: open.** No dates and no effort figures are given here (D11). An estimate is made only after the first tickets, with real experience values.
 
@@ -14,8 +14,8 @@ Status: DRAFT v0.2 (2026-12-10), owner: product-owner. Overview for stakeholders
 | M2b Push | B-10 Push notifications (new match, new chat message) | A user who is not in the app is notified of a new match or message |
 | M3 Safety | B-08 Report, block, auto-hide, review | A user reports or blocks someone; content is hidden; Kübra decides |
 | M4 Training posts | B-07 Training posts | A user posts a training photo; the own gym (and Wellpass users) see it |
-| S Stores (runs alongside M0 to M5) | developer accounts on Kübra as a private person and app identity (early), tester list from M1, test builds for stakeholders (after M1 and M2), Google test phase, B-16 store listings, B-15 privacy policy and imprint page, B-17 support contact, submission and review (in M5) | Stakeholders and members of the start gyms test the app on their own phones before launch; the app is published in the Apple App Store and Google Play Store |
-| M5 Release | pre-release a11y audit, accessibility statement, B-14 operations (production server, backups, tested restore, live production API), B-15 legal pages, B-16 store listings, B-17 support contact, store submission and review (track S), staggered gym launch | The app is in the stores and live in 3 gyms |
+| S Stores (runs alongside M0 to M5) | developer accounts on Kübra as a private person and app identity (early), tester list from M1, hosted test builds for stakeholders (from M5, D25), Google test phase, B-16 store listings, B-15 privacy policy and imprint page, B-17 support contact, submission and review (in M5) | Stakeholders and members of the start gyms test the app on their own phones before launch; the app is published in the Apple App Store and Google Play Store |
+| M5 Release | pre-release a11y audit, accessibility statement, B-14 operations (hosted server, domain and mail account ordered here, D25; backups, tested restore, live production API), B-15 legal pages, B-16 store listings, B-17 support contact, store submission and review (track S), staggered gym launch | The app is in the stores and live in 3 gyms |
 
 MVP = M0 to M5 including track S. After the MVP: M6 (B-11 to B-13).
 
@@ -25,13 +25,13 @@ MVP = M0 to M5 including track S. After the MVP: M6 (B-11 to B-13).
 - Goal: a working base so feature work can start.
 - Contains: GB-001 (fix failing API unit tests; spec approved; blocks all API tickets), GB-002 (Expo skeleton `apps/mobile`; spec is a draft).
 - Depends on: nothing.
-- Then: B-01 starts with Stage A.
+- Then: M1 starts. Stage A for M1 (discovery, preview, story, design, specs) runs without Kübra gates under D15; she reviews and merges the PRs.
 
 ### M1 Identity
 - Goal: a user can create an account and a complete profile.
 - Contains: B-01 account (email and password, verification, password reset, 18+ gate, consent, deletion), B-09 gym list (hand-maintained), B-02 gym selection and Wellpass checkbox, B-03 level form, B-04 profile (one photo, display name).
 - Depends on: M0. B-09 before B-02 (gyms must exist before a user can pick one); B-01 before the rest.
-- Demo: sign-up to finished profile on a real device.
+- Demo: sign-up to finished profile on a real device, against the local API (D25).
 - From here on: the tester list is built (D14).
 
 ### M2 Connect
@@ -80,8 +80,8 @@ Steps, in order. "Both" = same on Apple and Google.
 | 1 Developer account | Apple Developer Program account, as private person (D12) | Google Play Console account, as private person (D12) | Early, during M0 (verification can take time) |
 | 2 App identity | Bundle ID, app name | Package name, app name | Both: fixed before the first test build; treat as unchangeable once the app is published (not verified in the docs). Part of B-16 |
 | 3 Build and signing | EAS Build, certificates managed by EAS | EAS Build, upload key managed by EAS | Both: first test build after M1 |
-| 4 Test channel for stakeholders | TestFlight (internal testers) | Internal test track | After M1 (sign-up to profile on a real device), again after M2 (swipe, match, chat). Tester list from M1 (D14) |
-| 5 Google test phase | - | Required for this account (created after 2023-11-13): closed test with at least 12 Android testers opted in for 14 days in a row, then apply for production | Start after M2, so it runs in parallel to M3/M4 |
+| 4 Test channel for stakeholders | TestFlight (internal testers) | Internal test track | Hosted builds only from M5 (D25; the API is local until then). Tester list from M1 (D14) |
+| 5 Google test phase | - | Required for this account (created after 2023-11-13): closed test with at least 12 Android testers opted in for 14 days in a row, then apply for production | Start with the first hosted test build, M5 at the earliest (D25). The 14-day minimum then sits on the release path and may delay launch |
 | 6 Store listing | Description, screenshots, icon, category | Description, screenshots, icon, category | B-16. Texts and screenshots from the real app after M2; final in M5 |
 | 7 Privacy information | Privacy labels (App Privacy) | Data safety form | Both: after M1 data collection is known; final in M5. Must match the privacy policy and what the app really does |
 | 8 Privacy policy URL | Required | Required | Both: published page (B-15), before submission |
@@ -113,7 +113,7 @@ Resolved in track S (architect, 2026-12-10; sources in the [knowledge note](shar
 - Tester invitation: TestFlight internal needs App Store Connect users, so gym members need external TestFlight (email or public link, Beta App Review for the first build); Google internal track up to 100 testers, closed test by email list or Google Group.
 
 New dependencies found:
-- Test builds after M1 need a reachable API, but B-14 sits in M5. Proposed: server and API live before the first stakeholder build; backups and tested restore before the first tester with real data (question 4 in the backlog).
+- Test builds need a reachable API, but a hosted API only comes in M5. Decided D25 (Kübra, 2026-12-10): server, domain and Brevo are ordered from M5; until then the API runs locally or in Docker, email verification is tested locally, and there is no hosted stakeholder build before M5. Backups and tested restore come before the first tester with real data, also at M5. D17 is superseded in this respect.
 - Push (M2b) needs a development build, an FCM credential and the paid Apple account; both accounts early in M0 as planned.
 - Account deletion needs a public web page for Google, and terms acceptance before posting (backlog question 3).
 

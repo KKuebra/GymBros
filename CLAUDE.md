@@ -29,3 +29,9 @@
 - Schema changes only via Prisma migrations; CHECK constraints and partial indexes as SQL in the migration.
 - **Never log or return** emails, passwords, hashes, codes, tokens, message text or photos.
 - `eslint/team-rules.mjs` enforces clean-code limits and import boundaries – run `npm run lint` before finishing.
+
+## Project overrides (Kübra, 2026-12-14)
+
+- **Accessibility (BFSG/WCAG) is not a requirement here** and overrides any global accessibility rule. Write no a11y tests or a11y acceptance checks; ignore a11y ACs still in older specs. Normal good practice (e.g. text labels) is fine but never a reason to return a ticket.
+- **Tester scope:** test the spec's acceptance criteria and its listed edge cases. Additional findings go into the test report as notes and are not a reason to return the ticket; `failed` counts only AC/spec-edge-case failures.
+- **Product-owner acceptance:** accept on the test report's command evidence. Missing evidence for commands the phase cannot run is a note, not a rejection, if Docker validation passed.

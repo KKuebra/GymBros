@@ -295,6 +295,20 @@ Recorded after acceptance; the decision itself is unchanged.
 
 Details and mitigations: `docs/architecture.md` §9 risks.
 
+## Addendum 2026-12-11 — @types/nodemailer
+
+Recorded after acceptance; the decision itself is unchanged.
+
+- **Additional library approved by Kübra on 2026-12-11:** `@types/nodemailer` (devDependency,
+  types only) for the `Mailer` port, see `docs/shared/decisions/2026-12-11-mail-port-and-local-outbox.md`.
+
+## Addendum 2026-12-11 — @axe-core/cli
+
+Recorded after acceptance; the decision itself is unchanged.
+
+- **Additional dev-only tool approved by Kübra on 2026-12-11:** `@axe-core/cli` (devDependency)
+  for automated accessibility checks of the HTML previews under `docs/features/*/preview/`. It is
+  never shipped in the app.
 ## Addendum 2026-12-11 — installed app packages (GB-002)
 
 Recorded by the software-architect in the GB-002 review (spec FR-17, A10); the decision itself

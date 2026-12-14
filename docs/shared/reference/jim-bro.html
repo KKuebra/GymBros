@@ -1,0 +1,972 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Jim Bro</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;800;900&family=Manrope:wght@400;600;700;800&display=swap">
+<style>
+/* Layout: eine Handy-Spalte (max 440px), Screen-Stack wie in der Flutter-App, Tab-Leiste unten. */
+:root {
+  --bg: #0E0F12;
+  --surface: #1A1C21;
+  --surface-hi: #262931;
+  --volt: #C6F432;
+  --on-volt: #0E0F12;
+  --text: #F2F3F5;
+  --muted: #A3A8B3;
+  --like: #4ADE80;
+  --nope: #F87171;
+  --display: "Barlow Condensed", "Arial Narrow", Impact, sans-serif;
+  --body: "Manrope", system-ui, -apple-system, "Segoe UI", sans-serif;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { background: var(--bg); color: var(--text); font-family: var(--body); font-size: 15px; -webkit-font-smoothing: antialiased; overflow: hidden; }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 3px solid var(--volt); outline-offset: 2px; }
+.app { height: 100%; max-width: 440px; margin: 0 auto; display: flex; flex-direction: column; position: relative; }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; }
+.pad { padding-inline: 20px; }
+.scroll { flex: 1; min-height: 0; overflow-y: auto; padding: 8px 20px 20px; }
+
+h1, h2 { font-family: var(--display); font-weight: 900; text-transform: uppercase; letter-spacing: 0.01em; margin: 0; text-wrap: balance; line-height: 0.95; }
+h1 { font-size: 3.4rem; }
+h2 { font-size: 2.2rem; }
+.muted { color: var(--muted); line-height: 1.5; }
+.tag { display: inline-block; background: var(--volt); color: var(--on-volt); font-family: var(--display); font-weight: 900; letter-spacing: 0.18em; padding: 4px 10px; border-radius: 6px; font-size: 1rem; }
+
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 56px; border: 0; border-radius: 16px; background: var(--volt); color: var(--on-volt); font-weight: 800; font-size: 1rem; cursor: pointer; }
+.btn:disabled { background: var(--surface-hi); color: var(--muted); cursor: not-allowed; }
+.btn.ghost { background: transparent; color: var(--muted); min-height: 44px; }
+.btn.outline { background: transparent; color: var(--text); border: 2px solid var(--surface-hi); }
+
+/* Welcome */
+.welcome { padding: 28px 20px 20px; gap: 0; }
+.welcome .grow { flex: 1; }
+.feat { display: flex; gap: 12px; align-items: center; margin-top: 12px; }
+.feat svg { flex: none; }
+
+/* Fragebogen */
+.qhead { display: flex; align-items: center; gap: 8px; padding: 8px 12px 0; }
+.icon-btn { width: 48px; height: 48px; border-radius: 50%; border: 0; background: transparent; display: grid; place-items: center; cursor: pointer; }
+.progress { height: 4px; background: var(--surface-hi); margin: 8px 20px 0; border-radius: 2px; overflow: hidden; }
+.progress i { display: block; height: 100%; background: var(--volt); transition: width .25s; }
+.step-title { margin: 20px 0 8px; }
+.choices { display: grid; gap: 10px; margin-top: 20px; }
+.choice { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 58px; padding: 12px 16px; text-align: left; background: var(--surface); border: 2px solid transparent; border-radius: 16px; cursor: pointer; }
+.choice[aria-pressed="true"], .choice[aria-checked="true"] { border-color: var(--volt); background: color-mix(in srgb, var(--volt) 12%, var(--surface)); }
+.choice .t { font-weight: 700; font-size: 1rem; }
+.choice .s { color: var(--muted); font-size: 0.82rem; margin-top: 2px; }
+.choice .grow { flex: 1; min-width: 0; }
+.mark { width: 22px; height: 22px; flex: none; border: 2px solid var(--muted); border-radius: 50%; display: grid; place-items: center; }
+.choice.multi .mark { border-radius: 6px; }
+.choice[aria-pressed="true"] .mark, .choice[aria-checked="true"] .mark { background: var(--volt); border-color: var(--volt); }
+.choice[aria-pressed="true"] .mark::after { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--on-volt); }
+.choice[aria-checked="true"] .mark::after { content: "✓"; color: var(--on-volt); font-weight: 900; font-size: 14px; }
+.bars { display: flex; align-items: flex-end; gap: 3px; }
+.bars i { width: 6px; border-radius: 2px; background: var(--surface-hi); }
+.bars i.on { background: var(--volt); }
+label.f { display: block; font-weight: 700; margin: 20px 0 8px; }
+input[type=text], .chat-in input { width: 100%; min-height: 54px; padding: 0 16px; border-radius: 14px; border: 2px solid transparent; background: var(--surface); color: var(--text); font: inherit; font-size: 1rem; }
+input[type=text]:focus { border-color: var(--volt); outline: none; }
+input[type=range] { width: 100%; accent-color: var(--volt); height: 32px; }
+.age { font-family: var(--display); font-size: 2.4rem; font-weight: 800; color: var(--volt); font-variant-numeric: tabular-nums; }
+.qfoot { padding: 8px 20px 16px; }
+
+/* Entdecken */
+.bar-title { padding: 14px 20px 6px; display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.bar-title h2 { font-size: 2rem; }
+.gymname { color: var(--muted); font-size: 0.8rem; text-align: right; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deck { flex: 1; min-height: 0; position: relative; margin: 6px 16px 0; }
+.card { position: absolute; inset: 0; background: var(--surface); border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; box-shadow: 0 14px 30px rgba(0,0,0,.55); touch-action: pan-y; user-select: none; -webkit-user-select: none; }
+.card.back { transform: scale(.94); }
+.card.fly { transition: transform .3s ease-in; }
+.card.snap { transition: transform .35s cubic-bezier(.2,1.6,.4,1); }
+.photo { flex: 5; min-height: 0; position: relative; display: flex; align-items: flex-end; padding: 18px 20px; }
+.photo .big { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--display); font-weight: 900; font-size: 9rem; color: rgba(255,255,255,.22); }
+.photo .who { position: relative; }
+.photo .name { font-family: var(--display); font-weight: 800; font-size: 2.4rem; text-transform: uppercase; color: #fff; line-height: 1; }
+.photo .where { color: rgba(255,255,255,.8); font-size: 0.85rem; margin-top: 4px; }
+.score { position: absolute; top: 14px; right: 14px; background: var(--volt); color: var(--on-volt); font-weight: 800; padding: 6px 12px; border-radius: 20px; font-variant-numeric: tabular-nums; }
+.info { flex: 4; min-height: 0; overflow-y: auto; padding: 16px 20px; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; }
+.pill { background: var(--surface-hi); padding: 6px 10px; border-radius: 20px; font-size: 0.8rem; font-weight: 600; }
+.pill.strong { background: color-mix(in srgb, var(--volt) 16%, var(--surface)); color: var(--volt); }
+.bio { margin: 12px 0 8px; line-height: 1.45; }
+.reason { display: flex; gap: 6px; color: var(--muted); font-size: 0.86rem; margin-top: 4px; }
+.reason b { color: var(--volt); }
+.stamp { position: absolute; top: 34px; font-family: var(--display); font-weight: 900; font-size: 2.6rem; letter-spacing: .08em; padding: 0 12px; border: 4px solid; border-radius: 8px; opacity: 0; pointer-events: none; }
+.stamp.like { left: 22px; color: var(--like); transform: rotate(-16deg); }
+.stamp.nope { right: 22px; color: var(--nope); transform: rotate(16deg); }
+.actions { display: flex; justify-content: center; align-items: center; gap: 32px; padding: 14px 0; }
+.round { border-radius: 50%; display: grid; place-items: center; cursor: pointer; background: var(--surface); }
+.round.nope { width: 64px; height: 64px; border: 2px solid var(--nope); }
+.round.like { width: 76px; height: 76px; border: 0; background: var(--volt); }
+.empty { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 32px; gap: 10px; }
+.empty h3 { font-size: 1.15rem; margin: 6px 0 0; }
+
+/* Matches & Chat */
+.mlist { list-style: none; margin: 0; padding: 0; }
+.mitem { display: flex; align-items: center; gap: 14px; width: 100%; padding: 12px 0; border: 0; border-bottom: 1px solid var(--surface-hi); background: none; text-align: left; cursor: pointer; }
+.av { flex: none; border-radius: 50%; display: grid; place-items: center; color: #fff; font-family: var(--display); font-weight: 900; }
+.mitem .grow { flex: 1; min-width: 0; }
+.mitem .last { color: var(--muted); font-size: 0.85rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.chathead { display: flex; align-items: center; gap: 8px; padding: 8px 12px; border-bottom: 1px solid var(--surface-hi); }
+.msgs { flex: 1; min-height: 0; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; }
+.msg { max-width: 78%; padding: 10px 14px; border-radius: 18px; line-height: 1.4; overflow-wrap: anywhere; }
+.msg.them { background: var(--surface-hi); align-self: flex-start; border-bottom-left-radius: 4px; }
+.msg.me { background: var(--volt); color: var(--on-volt); align-self: flex-end; border-bottom-right-radius: 4px; }
+.chat-in { display: flex; gap: 8px; padding: 10px 12px 12px; }
+.chat-in input { flex: 1; min-width: 0; }
+.send { width: 54px; height: 54px; flex: none; border-radius: 50%; border: 0; background: var(--volt); display: grid; place-items: center; cursor: pointer; }
+
+/* Community */
+.today { display: flex; align-items: center; gap: 10px; padding: 12px 14px; background: var(--surface); border-radius: 16px; margin-top: 4px; }
+.today .num { font-family: var(--display); font-weight: 900; font-size: 2.2rem; color: var(--volt); line-height: 1; font-variant-numeric: tabular-nums; }
+.faces { display: flex; margin-left: auto; }
+.faces .av { border: 2px solid var(--surface); margin-left: -8px; }
+.compose { margin-top: 14px; border: 2px dashed var(--surface-hi); border-radius: 20px; padding: 18px; display: grid; gap: 12px; text-align: center; }
+.compose.ready { border-style: solid; border-color: var(--volt); text-align: left; }
+.cam { position: relative; overflow: hidden; }
+.cam:focus-within { outline: 3px solid var(--volt); outline-offset: 2px; }
+.cam input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+.preview { width: 100%; aspect-ratio: 4 / 5; max-width: 100%; object-fit: cover; border-radius: 14px; display: block; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { border: 2px solid var(--surface-hi); background: none; border-radius: 20px; padding: 7px 12px; font-size: 0.85rem; font-weight: 700; cursor: pointer; min-height: 38px; }
+.chip[aria-pressed="true"] { background: var(--volt); color: var(--on-volt); border-color: var(--volt); }
+.feed { display: grid; gap: 18px; margin-top: 18px; }
+.post { background: var(--surface); border-radius: 22px; overflow: hidden; }
+.post.mine { outline: 2px solid var(--volt); }
+.post-head { display: flex; align-items: center; gap: 10px; padding: 12px 14px; }
+.post-head .grow { flex: 1; min-width: 0; }
+.post-head small { color: var(--muted); display: block; font-size: 0.78rem; }
+.ph { position: relative; aspect-ratio: 4 / 5; max-width: 100%; display: grid; place-items: center; overflow: hidden; }
+.ph img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.ph .emoji { font-size: 6rem; filter: drop-shadow(0 6px 16px rgba(0,0,0,.4)); }
+.ph .wk { position: absolute; left: 12px; top: 12px; background: rgba(14,15,18,.75); color: #F2F3F5; font-weight: 800; font-size: 0.78rem; padding: 5px 10px; border-radius: 20px; letter-spacing: .04em; text-transform: uppercase; }
+.ph .stat { position: absolute; right: 12px; bottom: 12px; background: rgba(14,15,18,.75); color: #F2F3F5; font-family: var(--display); font-weight: 800; font-size: 1.1rem; padding: 4px 10px; border-radius: 10px; }
+.caption { padding: 12px 14px 4px; line-height: 1.45; overflow-wrap: anywhere; }
+.reacts { display: flex; gap: 8px; padding: 8px 14px 14px; flex-wrap: wrap; }
+.react { display: flex; align-items: center; gap: 6px; border: 0; background: var(--surface-hi); border-radius: 20px; padding: 7px 12px; cursor: pointer; font-weight: 700; font-variant-numeric: tabular-nums; min-height: 38px; }
+.react[aria-pressed="true"] { background: color-mix(in srgb, var(--volt) 22%, var(--surface)); color: var(--volt); }
+.gate { position: relative; }
+.feed.blurred { filter: blur(14px) saturate(.7); pointer-events: none; max-height: 560px; overflow: hidden; }
+.gate-msg { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; text-align: center; padding: 24px; }
+.gate-msg b { font-family: var(--display); font-weight: 900; font-size: 1.9rem; text-transform: uppercase; }
+.gate-msg span { color: var(--text); max-width: 26ch; line-height: 1.45; }
+.field-err { color: var(--nope); font-size: .85rem; margin-top: 6px; min-height: 1.1em; }
+.pw { position: relative; }
+.pw input { padding-right: 56px; }
+.pw button { position: absolute; right: 4px; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: .8rem; font-weight: 700; }
+.notice { display: flex; gap: 10px; padding: 14px; border-radius: 14px; background: var(--surface); border: 1.5px solid var(--muted); line-height: 1.45; }
+.notice.ok { border-color: var(--volt); } .notice.bad { border-color: var(--nope); }
+.steps { display: grid; gap: 10px; margin: 18px 0; }
+.steps li { display: flex; gap: 10px; align-items: flex-start; list-style: none; line-height: 1.45; }
+.steps .n { flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--volt); color: var(--on-volt); font-weight: 800; font-size: .8rem; display: grid; place-items: center; }
+.steps ol { margin: 0; padding: 0; display: grid; gap: 10px; }
+.vcard { background: var(--surface); border-radius: 20px; overflow: hidden; }
+.vcard img { width: 100%; max-height: 300px; object-fit: cover; display: block; }
+.vcard .body { padding: 16px; display: grid; gap: 12px; }
+.row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.btn.danger { background: transparent; color: var(--nope); border: 2px solid var(--nope); }
+.verified { display: inline-flex; align-items: center; gap: 6px; color: var(--volt); font-weight: 700; font-size: .9rem; }
+.demo-hint { font-size: .78rem; color: var(--muted); text-align: center; margin-top: 4px; }
+.lock { color: var(--muted); font-size: 0.85rem; text-align: center; margin-top: 2px; }
+
+/* Profil */
+.pbox { background: var(--surface); border-radius: 20px; padding: 6px 16px; margin-top: 20px; }
+.prow { display: grid; grid-template-columns: 100px 1fr; gap: 12px; padding: 11px 0; border-bottom: 1px solid var(--surface-hi); }
+.prow:last-child { border-bottom: 0; }
+.prow span:first-child { color: var(--muted); font-size: 0.85rem; }
+
+/* Tabs */
+.tabs { display: flex; background: var(--surface); padding: 6px 8px calc(6px + env(safe-area-inset-bottom, 0px)); }
+.tab { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; border: 0; background: none; padding: 6px 0; cursor: pointer; color: var(--muted); font-size: 0.75rem; font-weight: 600; position: relative; }
+.tab .ind { width: 60px; height: 32px; border-radius: 16px; display: grid; place-items: center; }
+.tab[aria-current="page"] { color: var(--text); font-weight: 800; }
+.tab[aria-current="page"] .ind { background: var(--volt); color: var(--on-volt); }
+.badge { position: absolute; top: 2px; left: calc(50% + 6px); background: var(--nope); color: #fff; font-size: 0.68rem; font-weight: 800; min-width: 18px; height: 18px; border-radius: 9px; display: grid; place-items: center; padding: 0 4px; }
+
+/* Match-Overlay */
+.overlay { position: absolute; inset: 0; background: rgba(8,9,11,.82); display: grid; place-items: center; padding: 20px; z-index: 5; }
+.dialog { background: var(--surface); border-radius: 28px; padding: 28px 22px 16px; text-align: center; width: 100%; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.dialog h2 { color: var(--volt); font-size: 2.6rem; }
+@keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.dialog { animation: pop .3s ease-out; }
+@media (prefers-reduced-motion: reduce) { .dialog { animation: none; } .card.fly, .card.snap, .progress i { transition: none; } }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+</style>
+
+<div class="app" id="app"></div>
+<div class="sr" aria-live="polite" id="live"></div>
+
+<script>
+// ---------- Daten (wie lib/models + lib/data in der Flutter-App) ----------
+const GENDER = { female: 'Frau', male: 'Mann', diverse: 'Divers' };
+const EXP = [
+  ['beginner', 'Einsteiger:in', 'Weniger als 1 Jahr regelmäßig'],
+  ['intermediate', 'Fortgeschritten', 'Routine, kennt die Grundübungen'],
+  ['advanced', 'Erfahren', 'Strukturierte Pläne, Progression'],
+  ['expert', 'Profi', 'Wettkampf oder Trainer-Niveau'],
+];
+const ACT = [
+  ['low', '1–2× pro Woche', 'Locker dabei', 1],
+  ['medium', '3–4× pro Woche', 'Regelmäßig', 2],
+  ['high', '5–6× pro Woche', 'Sehr aktiv', 3],
+  ['daily', 'Täglich', 'Gym ist mein zweites Zuhause', 4],
+];
+const FOCUS = { strength: '🏋️ Kraft', cardio: '🏃 Ausdauer', functional: '🤸 Functional', calisthenics: '💪 Calisthenics', classes: '🧘 Kurse', mobility: '🦵 Mobility' };
+const INTENT = { peer: 'Partner auf Augenhöhe', getGuidance: 'Anleitung bekommen', giveGuidance: 'Anleitung geben', accountability: 'Motivation & Verbindlichkeit', casual: 'Lockerer Austausch' };
+const TIMES = [['earlyMorning', 'Früh', '6–9 Uhr'], ['midday', 'Mittags', '11–14 Uhr'], ['afternoon', 'Nachmittags', '14–18 Uhr'], ['evening', 'Abends', '18–22 Uhr'], ['weekend', 'Wochenende', 'Sa & So']];
+const GYMS = [
+  ['ff-sendling', 'Fitness First', 'Fitness First München-Sendling'],
+  ['mcfit-schwabing', 'McFit', 'McFit München-Schwabing'],
+  ['johnreed-giesing', 'John Reed', 'John Reed München-Giesing'],
+  ['urban-maxvorstadt', 'Urban Gym', 'Urban Gym Maxvorstadt'],
+];
+const expIdx = k => EXP.findIndex(e => e[0] === k);
+const actOf = k => ACT.find(a => a[0] === k);
+const timeLabel = k => TIMES.find(t => t[0] === k)[1];
+const gymName = id => (GYMS.find(g => g[0] === id) || GYMS[0])[2];
+
+const P = (id, name, age, gender, gym, exp, act, focus, intent, times, bio) => ({ id, name, age, gender, gym, exp, act, focus, intent, times, matchWith: [], bio });
+const PROFILES = [
+  P('u1', 'Lena', 27, 'female', 'ff-sendling', 'advanced', 'high', ['strength', 'mobility'], ['peer', 'giveGuidance'], ['earlyMorning', 'weekend'], 'Powerlifting-Fan, suche jemanden zum Spotten bei Bankdrücken.'),
+  P('u2', 'Deniz', 31, 'male', 'ff-sendling', 'beginner', 'medium', ['strength', 'cardio'], ['getGuidance', 'accountability'], ['evening'], 'Seit 3 Monaten dabei. Brauche jemanden, der mich abends rausholt.'),
+  P('u3', 'Sophie', 24, 'female', 'ff-sendling', 'intermediate', 'medium', ['classes', 'functional', 'mobility'], ['casual', 'accountability'], ['afternoon', 'evening'], 'Kurs-Junkie, HIIT & Yoga. Gern auch mal danach einen Kaffee.'),
+  P('u4', 'Marco', 35, 'male', 'ff-sendling', 'expert', 'daily', ['calisthenics', 'strength'], ['giveGuidance', 'peer'], ['earlyMorning', 'midday'], 'Calisthenics-Coach in Teilzeit. Zeige gern Muscle-Ups.'),
+  P('u5', 'Aylin', 29, 'female', 'ff-sendling', 'intermediate', 'high', ['cardio', 'functional'], ['peer', 'accountability'], ['evening', 'weekend'], 'Trainiere für meinen ersten Halbmarathon 🏃‍♀️'),
+  P('u9', 'Emre', 33, 'male', 'ff-sendling', 'intermediate', 'medium', ['strength', 'functional'], ['peer', 'casual'], ['evening', 'weekend'], 'Upper/Lower-Split, nach Feierabend. Suche jemanden mit ähnlichem Rhythmus.'),
+  P('u6', 'Jonas', 26, 'male', 'mcfit-schwabing', 'advanced', 'high', ['strength'], ['peer'], ['evening'], 'Push/Pull/Legs, 5 Tage die Woche.'),
+  P('u7', 'Kim', 30, 'diverse', 'mcfit-schwabing', 'beginner', 'low', ['mobility', 'classes'], ['casual', 'getGuidance'], ['weekend'], 'Wiedereinstieg nach langer Pause, Geduld erwünscht 😊'),
+  P('u10', 'Clara', 28, 'female', 'mcfit-schwabing', 'intermediate', 'medium', ['cardio', 'classes'], ['accountability'], ['earlyMorning', 'evening'], 'Spinning-Fan. Morgens brauche ich jemanden, der mich aus dem Bett holt.'),
+  P('u8', 'Tobi', 28, 'male', 'johnreed-giesing', 'intermediate', 'medium', ['functional', 'strength'], ['peer', 'casual'], ['midday', 'afternoon'], 'Homeoffice-Mittagspausen-Trainer.'),
+  P('u11', 'Mia', 25, 'female', 'johnreed-giesing', 'advanced', 'high', ['strength', 'calisthenics'], ['peer', 'giveGuidance'], ['midday', 'evening'], 'Klimmzüge sind mein Ding. Zeige gern, wie man den ersten schafft.'),
+  P('u12', 'Felix', 37, 'male', 'urban-maxvorstadt', 'expert', 'high', ['strength', 'mobility'], ['giveGuidance'], ['earlyMorning', 'afternoon'], 'Ehemaliger Gewichtheber, jetzt mehr Technik als Gewicht.'),
+  P('u13', 'Nora', 30, 'female', 'urban-maxvorstadt', 'beginner', 'medium', ['functional', 'cardio'], ['getGuidance', 'casual'], ['afternoon', 'weekend'], 'Neu im Studio und noch etwas verloren an den Geräten.'),
+];
+const LIKES_BACK = new Set(['u1', 'u3', 'u5', 'u9', 'u6', 'u10', 'u8', 'u11', 'u12', 'u13']);
+
+// ---------- Matching (wie lib/logic/matching.dart) ----------
+function eligible(me, o) {
+  if (me.gym !== o.gym) return false;
+  const acc = (a, b) => a.matchWith.length === 0 || a.matchWith.includes(b.gender);
+  return acc(me, o) && acc(o, me);
+}
+function score(me, o) {
+  const reasons = []; let t = 0;
+  const fs = me.focus.filter(f => o.focus.includes(f));
+  const fu = new Set([...me.focus, ...o.focus]);
+  t += 40 * fs.length / fu.size;
+  if (fs.length) reasons.push('Beide: ' + fs.map(f => FOCUS[f].split(' ').slice(1).join(' ')).join(', '));
+  const ts = me.times.filter(x => o.times.includes(x));
+  if (ts.length) { t += 25 * Math.min(1, ts.length / me.times.length); reasons.push('Zeit passt: ' + ts.map(timeLabel).join(', ')); }
+  const me_e = expIdx(me.exp), o_e = expIdx(o.exp), diff = Math.abs(me_e - o_e);
+  const mentor = (me.intent.includes('getGuidance') && o.intent.includes('giveGuidance') && o_e > me_e) ||
+                 (me.intent.includes('giveGuidance') && o.intent.includes('getGuidance') && me_e > o_e);
+  if (mentor) { t += 20; reasons.push('Mentoring passt'); }
+  else { t += 20 * (1 - diff / 3); if (diff === 0) reasons.push('Gleiches Level'); }
+  const ad = Math.abs(actOf(me.act)[3] - actOf(o.act)[3]);
+  t += 15 * (1 - ad / 3); if (ad === 0) reasons.push('Gleicher Rhythmus');
+  return { value: Math.max(0, Math.min(100, Math.round(t))), reasons };
+}
+
+// ---------- Community (ein Foto pro Person und Tag) ----------
+const WORKOUTS = ['Push', 'Pull', 'Legs', 'Ganzkörper', 'Cardio', 'Kurs', 'Mobility'];
+const MIN = 60000;
+// [profilId, Minuten her, Workout, Emoji, Kennzahl, Caption, Grundreaktionen]
+const SEED_POSTS = [
+  ['u5', 35, 'Cardio', '🏃‍♀️', '12 km', '12 km auf dem Laufband, Halbmarathon kann kommen.', { muscle: 8, fire: 14, clap: 5 }],
+  ['u1', 95, 'Legs', '🏋️‍♀️', '140 kg', 'Neuer Kniebeuge-PR! Danke an den Spotter von gestern.', { muscle: 21, fire: 17, clap: 9 }],
+  ['u4', 180, 'Pull', '🤸‍♂️', '3 × 8', 'Muscle-Up-Session am Morgen. Wer lernen will: Freitag 7 Uhr an der Stange.', { muscle: 12, fire: 6, clap: 11 }],
+  ['u3', 260, 'Kurs', '🧘‍♀️', '45 min', 'HIIT um 17 Uhr war voll. Morgen wieder?', { muscle: 3, fire: 9, clap: 4 }],
+  ['u9', 420, 'Push', '💪', '80 kg', 'Bankdrücken nach Feierabend. Studio war schön leer.', { muscle: 6, fire: 3, clap: 2 }],
+  ['u10', 50, 'Cardio', '🚴‍♀️', '40 min', 'Spinning um 7. Wach bin ich jetzt.', { muscle: 4, fire: 7, clap: 3 }],
+  ['u6', 140, 'Push', '🏋️‍♂️', '5 × 5', 'Push Day, Schulter fühlt sich gut an.', { muscle: 9, fire: 5, clap: 1 }],
+  ['u11', 70, 'Pull', '🧗‍♀️', '10 Klimmzüge', 'Zehn am Stück! Vor einem Jahr war es einer.', { muscle: 19, fire: 22, clap: 15 }],
+  ['u8', 200, 'Ganzkörper', '⏱️', '30 min', 'Mittagspausen-Zirkel, schnell und dreckig.', { muscle: 5, fire: 4, clap: 2 }],
+  ['u12', 120, 'Mobility', '🦵', '20 min', 'Technik vor Gewicht. Heute nur Hüftmobilität.', { muscle: 3, fire: 2, clap: 6 }],
+  ['u13', 300, 'Ganzkörper', '🙌', '1. Woche', 'Erste Woche geschafft und schon Muskelkater überall.', { muscle: 7, fire: 6, clap: 18 }],
+];
+const REACTS = [['muscle', '💪'], ['fire', '🔥'], ['clap', '👏']];
+const dayKey = d => new Date(d).toDateString();
+function ago(ts) {
+  const m = Math.max(1, Math.round((Date.now() - ts) / MIN));
+  if (m < 60) return `vor ${m} Min.`;
+  const h = Math.round(m / 60); return `vor ${h} Std.`;
+}
+const SEED_TS = Date.now();
+function feed() {
+  const others = SEED_POSTS.map(([pid, mins, wk, emo, stat, cap, base]) => ({
+    id: 'p-' + pid, pid, ts: SEED_TS - mins * MIN, wk, emo, stat, cap, base,
+  })).filter(x => { const p = PROFILES.find(y => y.id === x.pid); return p && p.gym === S.me.gym; });
+  const mine = myPostToday();
+  const all = mine ? [{ ...mine, id: 'mine', pid: 'me', base: { muscle: 0, fire: 0, clap: 0 } }, ...others] : others;
+  return all.sort((a, b) => b.ts - a.ts);
+}
+function myPostToday() { return S.myPost && dayKey(S.myPost.ts) === dayKey(Date.now()) ? S.myPost : null; }
+function shrinkImage(file) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onerror = rej;
+    r.onload = () => {
+      const img = new Image();
+      img.onerror = rej;
+      img.onload = () => {
+        const max = 900, k = Math.min(1, max / Math.max(img.width, img.height));
+        const c = document.createElement('canvas');
+        c.width = Math.round(img.width * k); c.height = Math.round(img.height * k);
+        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+        res(c.toDataURL('image/jpeg', 0.8));
+      };
+      img.src = r.result;
+    };
+    r.readAsDataURL(file);
+  });
+}
+
+// ---------- State ----------
+const store = {
+  get() { try { return JSON.parse(localStorage.getItem('jimbro') || 'null'); } catch { return null; } },
+  set(v) { try { localStorage.setItem('jimbro', JSON.stringify(v)); } catch {} },
+};
+const saved = store.get();
+const S = {
+  view: 'welcome',
+  account: saved ? saved.account || null : null,
+  membership: saved ? saved.membership || null : null,
+  verifyImg: null,
+  authMode: 'register',
+  loggedOut: saved ? !!saved.loggedOut : false,
+  tab: 'discover',
+  me: saved ? saved.me : null,
+  swiped: new Set(saved ? saved.swiped : []),
+  matches: saved ? saved.matches : [],
+  chatWith: null,
+  step: 0,
+  draft: newDraft(),
+  newMatch: null,
+  myPost: saved ? saved.myPost || null : null,
+  reacted: new Set(saved ? saved.reacted || [] : []),
+  composer: { img: null, wk: null, cap: '' },
+};
+function newDraft() { return { name: '', age: 25, gender: null, gym: null, act: null, exp: null, focus: [], intent: [], times: [], matchWith: [] }; }
+function persist() {
+  const base = { account: S.account, loggedOut: S.loggedOut, me: S.me, swiped: [...S.swiped], matches: S.matches, reacted: [...S.reacted],
+    membership: S.membership ? { ...S.membership, img: S.membership.status === 'pending' ? S.membership.img : null } : null };
+  try { localStorage.setItem('jimbro', JSON.stringify({ ...base, myPost: S.myPost })); }
+  catch { store.set({ ...base, myPost: S.myPost ? { ...S.myPost, img: null } : null }); } // Foto zu groß für den Speicher
+}
+// Wohin nach Login/Start? Konto → Fragebogen → Verifizierung → App
+function route() {
+  if (!S.account || S.loggedOut) return 'welcome';
+  if (!S.me) return 'quiz';
+  if (!isVerified()) return 'verify';
+  return 'home';
+}
+function isVerified() {
+  const m = S.membership;
+  return !!(m && m.status === 'verified' && m.gym === S.me.gym && m.expires > Date.now());
+}
+S.view = route();
+function candidates() {
+  if (!S.me) return [];
+  return PROFILES.filter(p => eligible(S.me, p) && !S.swiped.has(p.id))
+    .map(p => [p, score(S.me, p)]).sort((a, b) => b[1].value - a[1].value);
+}
+const say = msg => { const l = document.getElementById('live'); l.textContent = ''; setTimeout(() => l.textContent = msg, 30); };
+
+// ---------- Helpers ----------
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+const COLORS = ['#7C3AED', '#0EA5E9', '#F97316', '#EC4899', '#14B8A6', '#CA8A04'];
+const colorOf = id => COLORS[[...id].reduce((a, c) => a + c.charCodeAt(0), 0) % COLORS.length];
+const initial = n => (n.trim()[0] || '?').toUpperCase();
+const av = (p, size) => `<span class="av" aria-hidden="true" style="width:${size}px;height:${size}px;background:${colorOf(p.id)};font-size:${size * .45}px">${esc(initial(p.name))}</span>`;
+const ICON = {
+  back: '<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6"/></svg>',
+  x: '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  dumbbell: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11"/></svg>',
+  fire: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3.5 5 5.5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5.3 1.6 1.2 2.5 2 2.5-1-3 0-6 1-8z"/></svg>',
+  chat: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg>',
+  user: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>',
+  send: '<svg width="22" height="22" viewBox="0 0 24 24" fill="#0E0F12" aria-hidden="true"><path d="M3 20l18-8L3 4v6l12 2-12 2z"/></svg>',
+  camera: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  people: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.5-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M16 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.7 3 2.5 3.5 5.2"/></svg>',
+  check: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#C6F432" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l5 5L20 6"/></svg>',
+};
+
+// ---------- Render ----------
+const app = document.getElementById('app');
+function render() {
+  if (S.view === 'welcome') return renderWelcome();
+  if (S.view === 'auth') return renderAuth();
+  if (S.view === 'quiz') return renderQuiz();
+  if (S.view === 'verify') return renderVerify();
+  if (S.view === 'admin') return renderAdmin();
+  if (S.view === 'chat') return renderChat();
+  renderHome();
+}
+
+function renderWelcome() {
+  app.innerHTML = `
+  <main class="screen welcome">
+    <div><span class="tag">JIM BRO</span></div>
+    <div class="grow"></div>
+    <h1>Finde deinen<br>Gym-Buddy.</h1>
+    <p class="muted" style="margin:14px 0 22px">Beantworte ein paar Fragen zu deinem Training. Wir zeigen dir Leute aus deinem Studio, die zu Level, Fokus und Trainingszeiten passen.</p>
+    <div class="feat">${ICON.check}<span>Kurzer Fragebogen, ca. 1 Minute</span></div>
+    <div class="feat">${ICON.check}<span>Nur verifizierte Mitglieder deines Studios</span></div>
+    <div class="feat">${ICON.check}<span>Swipen oder per Button, ganz ohne Geste</span></div>
+    <div class="feat">${ICON.check}<span>Bei Match direkt schreiben</span></div>
+    <div class="grow"></div>
+    <div style="display:grid;gap:6px;margin-top:20px">
+      <button class="btn" id="start">Los geht's</button>
+      <button class="btn ghost" id="demo">Ohne Anmeldung ansehen (Beispielprofil)</button>
+    </div>
+  </main>`;
+  document.getElementById('start').onclick = () => { S.view = 'auth'; S.authMode = 'register'; render(); };
+  document.getElementById('demo').onclick = () => {
+    S.account = { email: 'demo@jimbro.app' };
+    S.membership = { status: 'verified', gym: 'ff-sendling', expires: Date.now() + 182 * 864e5, submitted: Date.now() };
+    finish({ name: 'Kübra', age: 30, gender: 'female', gym: 'ff-sendling', act: 'medium', exp: 'intermediate', focus: ['strength', 'functional'], intent: ['peer', 'accountability'], times: ['evening', 'weekend'], matchWith: [] });
+  };
+}
+
+const STEPS = 8;
+function stepValid() {
+  const d = S.draft;
+  return [d.name.trim().length >= 2 && d.gender, d.gym, d.act, d.exp, d.focus.length, d.intent.length, d.times.length, true][S.step];
+}
+function choice({ key, title, sub = '', multi = false, on, extra = '' }) {
+  const attr = multi ? `role="checkbox" aria-checked="${on}"` : `role="radio" aria-checked="${on}" aria-pressed="${on}"`;
+  return `<button type="button" class="choice ${multi ? 'multi' : ''}" data-key="${key}" ${multi ? attr : `aria-pressed="${on}"`}>
+    <span class="grow"><span class="t">${esc(title)}</span>${sub ? `<span class="s" style="display:block">${esc(sub)}</span>` : ''}</span>
+    ${extra}<span class="mark" aria-hidden="true"></span></button>`;
+}
+function bars(n) { return `<span class="bars" aria-hidden="true">${[1, 2, 3, 4].map(i => `<i class="${i <= n ? 'on' : ''}" style="height:${6 + i * 5}px"></i>`).join('')}</span>`; }
+
+function renderQuiz() {
+  const d = S.draft, s = S.step;
+  const toggle = (arr, k) => arr.includes(k) ? arr.splice(arr.indexOf(k), 1) : arr.push(k);
+  let title, sub, body, onPick;
+  switch (s) {
+    case 0:
+      title = 'Wer bist du?'; sub = 'Dein Vorname und Alter sind für andere sichtbar.';
+      body = `<label class="f" for="q-name">Vorname</label>
+        <input type="text" id="q-name" autocomplete="given-name" value="${esc(d.name)}" placeholder="z. B. Kübra">
+        <label class="f" for="q-age">Alter: <span class="age" id="age-out">${d.age}</span></label>
+        <input type="range" id="q-age" min="18" max="70" value="${d.age}" aria-valuetext="${d.age} Jahre">
+        <div class="f" style="font-weight:700;margin-top:16px" id="g-lbl">Geschlecht</div>
+        <div class="choices" role="radiogroup" aria-labelledby="g-lbl" style="margin-top:8px">${Object.entries(GENDER).map(([k, v]) => choice({ key: k, title: v, on: d.gender === k })).join('')}</div>`;
+      onPick = k => d.gender = k; break;
+    case 1:
+      title = 'In welchem Studio trainierst du?'; sub = 'Du siehst nur Leute aus deinem Studio. Später verifizieren wir die Mitgliedschaft.';
+      body = `<div class="choices" role="radiogroup" aria-label="Studio">${GYMS.map(g => choice({ key: g[0], title: g[2], sub: g[1], on: d.gym === g[0] })).join('')}</div>`;
+      onPick = k => d.gym = k; break;
+    case 2:
+      title = 'Wie aktiv bist du?'; sub = 'Wie oft trainierst du aktuell pro Woche? Ehrlich ist besser als ambitioniert.';
+      body = `<div class="choices" role="radiogroup" aria-label="Aktivitätslevel">${ACT.map(a => choice({ key: a[0], title: a[1], sub: a[2], on: d.act === a[0], extra: bars(a[3]) })).join('')}</div>`;
+      onPick = k => d.act = k; break;
+    case 3:
+      title = 'Wie erfahren bist du?'; sub = 'Grobe Selbsteinschätzung reicht. Level allein entscheidet nicht übers Match.';
+      body = `<div class="choices" role="radiogroup" aria-label="Erfahrung">${EXP.map(e => choice({ key: e[0], title: e[1], sub: e[2], on: d.exp === e[0] })).join('')}</div>`;
+      onPick = k => d.exp = k; break;
+    case 4:
+      title = 'Was trainierst du?'; sub = 'Mehrfachauswahl. Das ist das stärkste Match-Signal.';
+      body = `<div class="choices" role="group" aria-label="Trainingsfokus">${Object.entries(FOCUS).map(([k, v]) => choice({ key: k, title: v, multi: true, on: d.focus.includes(k) })).join('')}</div>`;
+      onPick = k => toggle(d.focus, k); break;
+    case 5:
+      title = 'Was suchst du?'; sub = 'Mehrfachauswahl. So wird ein Level-Unterschied zum Vorteil statt zum Ausschluss.';
+      body = `<div class="choices" role="group" aria-label="Was suchst du">${Object.entries(INTENT).map(([k, v]) => choice({ key: k, title: v, multi: true, on: d.intent.includes(k) })).join('')}</div>`;
+      onPick = k => toggle(d.intent, k); break;
+    case 6:
+      title = 'Wann trainierst du?'; sub = 'Ohne gemeinsame Zeit kein gemeinsames Training.';
+      body = `<div class="choices" role="group" aria-label="Trainingszeiten">${TIMES.map(t => choice({ key: t[0], title: t[1], sub: t[2], multi: true, on: d.times.includes(t[0]) })).join('')}</div>`;
+      onPick = k => toggle(d.times, k); break;
+    default:
+      title = 'Wen möchtest du sehen?'; sub = 'Optional. Nichts ausgewählt heißt: alle. Die Einstellung gilt in beide Richtungen.';
+      body = `<div class="choices" role="group" aria-label="Wen möchtest du sehen">${Object.entries(GENDER).map(([k, v]) => choice({ key: k, title: v, multi: true, on: d.matchWith.includes(k) })).join('')}</div>`;
+      onPick = k => toggle(d.matchWith, k);
+  }
+  const pct = Math.round((s + 1) / STEPS * 100);
+  app.innerHTML = `
+  <main class="screen">
+    <div class="qhead">
+      <button class="icon-btn" id="q-back" aria-label="Zurück">${ICON.back}</button>
+      <span class="muted" style="font-size:.85rem">Schritt ${s + 1} von ${STEPS}</span>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Fortschritt" aria-valuenow="${pct}" aria-valuemin="0" aria-valuemax="100"><i style="width:${pct}%"></i></div>
+    <div class="scroll">
+      <h2 class="step-title" tabindex="-1" id="q-title">${esc(title)}</h2>
+      <p class="muted" style="margin:0">${esc(sub)}</p>
+      ${body}
+    </div>
+    <div class="qfoot"><button class="btn" id="q-next" ${stepValid() ? '' : 'disabled'}>${s === STEPS - 1 ? 'Profil erstellen' : 'Weiter'}</button></div>
+  </main>`;
+
+  const next = document.getElementById('q-next');
+  const refresh = () => next.disabled = !stepValid();
+  app.querySelectorAll('.choice').forEach(b => b.onclick = () => {
+    onPick(b.dataset.key);
+    const multi = b.classList.contains('multi');
+    if (multi) b.setAttribute('aria-checked', b.getAttribute('aria-checked') !== 'true');
+    else app.querySelectorAll('.choice').forEach(o => { const on = o === b; o.setAttribute('aria-pressed', on); o.setAttribute('aria-checked', on); });
+    refresh();
+  });
+  const name = document.getElementById('q-name');
+  if (name) name.oninput = () => { d.name = name.value; refresh(); };
+  const age = document.getElementById('q-age');
+  if (age) age.oninput = () => { d.age = +age.value; document.getElementById('age-out').textContent = d.age; age.setAttribute('aria-valuetext', d.age + ' Jahre'); };
+  document.getElementById('q-back').onclick = () => { if (S.step === 0) S.view = S.me ? 'home' : 'auth'; else S.step--; render(); focusTitle(); };
+  next.onclick = () => {
+    if (!stepValid()) return;
+    if (S.step < STEPS - 1) { S.step++; render(); focusTitle(); }
+    else finish(d);
+  };
+}
+function focusTitle() { const t = document.getElementById('q-title'); if (t) t.focus({ preventScroll: true }); }
+
+function finish(d) {
+  const editing = !!S.me;
+  S.me = { id: 'me', name: d.name.trim(), age: d.age, gender: d.gender, gym: d.gym, act: d.act, exp: d.exp, focus: [...d.focus], intent: [...d.intent], times: [...d.times], matchWith: [...d.matchWith] };
+  if (!editing) { S.swiped = new Set(); S.matches = []; S.tab = 'discover'; }
+  S.view = route();
+  persist(); render();
+  say(S.view === 'verify' ? 'Profil gespeichert. Jetzt Mitgliedschaft verifizieren.' : 'Profil gespeichert.');
+}
+
+// ---------- Login / Registrierung (Demo: Konto liegt nur in diesem Browser) ----------
+function renderAuth() {
+  const reg = S.authMode === 'register';
+  app.innerHTML = `
+  <main class="screen">
+    <div class="qhead"><button class="icon-btn" id="a-back" aria-label="Zurück">${ICON.back}</button></div>
+    <form class="scroll" id="a-form" novalidate>
+      <h2 class="step-title" tabindex="-1" id="a-title">${reg ? 'Konto erstellen' : 'Willkommen zurück'}</h2>
+      <p class="muted" style="margin:0">${reg ? 'Danach füllst du den Fragebogen aus und verifizierst deine Mitgliedschaft.' : 'Log dich mit deiner E-Mail ein.'}</p>
+      <label class="f" for="a-email">E-Mail</label>
+      <input type="text" id="a-email" inputmode="email" autocomplete="email" value="${esc(S.account?.email || '')}" aria-describedby="a-email-err">
+      <div class="field-err" id="a-email-err" aria-live="polite"></div>
+      <label class="f" for="a-pw" style="margin-top:8px">Passwort</label>
+      <div class="pw"><input type="password" id="a-pw" autocomplete="${reg ? 'new-password' : 'current-password'}" aria-describedby="a-pw-hint a-pw-err" style="width:100%;min-height:54px;padding:0 56px 0 16px;border-radius:14px;border:2px solid transparent;background:var(--surface);color:var(--text);font:inherit;font-size:1rem">
+        <button type="button" id="a-eye" aria-label="Passwort anzeigen" aria-pressed="false">Zeigen</button></div>
+      <div class="muted" id="a-pw-hint" style="font-size:.82rem;margin-top:6px">${reg ? 'Mindestens 8 Zeichen' : ''}</div>
+      <div class="field-err" id="a-pw-err" aria-live="polite"></div>
+      <div style="display:grid;gap:6px;margin-top:22px">
+        <button class="btn" type="submit">${reg ? 'Registrieren' : 'Einloggen'}</button>
+        <button class="btn ghost" type="button" id="a-switch">${reg ? 'Schon ein Konto? Einloggen' : 'Neu hier? Konto erstellen'}</button>
+      </div>
+      <p class="demo-hint">Testversion: Dein Konto wird nur in diesem Browser gespeichert. In der App übernimmt das Supabase.</p>
+    </form>
+  </main>`;
+  const pw = document.getElementById('a-pw'), eye = document.getElementById('a-eye');
+  eye.onclick = () => { const show = pw.type === 'password'; pw.type = show ? 'text' : 'password'; eye.textContent = show ? 'Verbergen' : 'Zeigen'; eye.setAttribute('aria-pressed', show); eye.setAttribute('aria-label', show ? 'Passwort verbergen' : 'Passwort anzeigen'); };
+  document.getElementById('a-back').onclick = () => { S.view = 'welcome'; render(); };
+  document.getElementById('a-switch').onclick = () => { S.authMode = reg ? 'login' : 'register'; render(); };
+  document.getElementById('a-form').onsubmit = e => {
+    e.preventDefault();
+    const email = document.getElementById('a-email').value.trim(), p = pw.value;
+    const eErr = document.getElementById('a-email-err'), pErr = document.getElementById('a-pw-err');
+    eErr.textContent = /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email) ? '' : 'Bitte eine gültige E-Mail eingeben.';
+    pErr.textContent = p.length >= 8 ? '' : 'Mindestens 8 Zeichen.';
+    if (!reg && !eErr.textContent && S.account && S.account.email !== email) eErr.textContent = 'Zu dieser E-Mail gibt es hier kein Konto.';
+    if (!reg && !S.account && !eErr.textContent) eErr.textContent = 'Zu dieser E-Mail gibt es hier kein Konto. Registriere dich zuerst.';
+    if (eErr.textContent || pErr.textContent) { (eErr.textContent ? document.getElementById('a-email') : pw).focus(); return; }
+    if (reg && (!S.account || S.account.email !== email)) {
+      S.account = { email }; S.me = null; S.membership = null; S.matches = []; S.swiped = new Set(); S.myPost = null;
+      S.step = 0; S.draft = newDraft();
+    }
+    S.loggedOut = false;
+    S.view = route(); persist(); render();
+    say(reg ? 'Konto erstellt.' : 'Eingeloggt.');
+  };
+}
+
+// ---------- Mitgliedschaft verifizieren ----------
+function renderVerify() {
+  const m = S.membership, gymChanged = m && m.gym !== S.me.gym;
+  const pending = m && m.status === 'pending' && !gymChanged;
+  const rejected = m && m.status === 'rejected' && !gymChanged;
+  const expired = m && m.status === 'verified' && !gymChanged && m.expires <= Date.now();
+  let body;
+  if (pending) {
+    body = `
+      <div class="notice ok" role="status">${ICON.check}<span><b>Status: ausstehend.</b> Dein Nachweis für ${esc(gymName(S.me.gym))} liegt zur Prüfung. Das Foto wird danach gelöscht, gespeichert bleibt nur das Ergebnis.</span></div>
+      ${m.img ? `<div class="vcard" style="margin-top:16px"><img src="${m.img}" alt="Dein eingereichter Nachweis"></div>` : ''}
+      <div style="display:grid;gap:8px;margin-top:20px">
+        <button class="btn outline" id="v-admin">Als Admin prüfen</button>
+        <p class="demo-hint">In der echten App prüfen du oder dein Kollege das in der Admin-Ansicht.</p>
+      </div>`;
+  } else {
+    body = `
+      ${rejected ? `<div class="notice bad" role="alert"><span><b>Abgelehnt</b>${m.note ? ': ' + esc(m.note) : ''}. Lade bitte ein neues Foto hoch.</span></div>` : ''}
+      ${expired ? `<div class="notice"><span>Deine Verifizierung ist abgelaufen. Bitte bestätige deine Mitgliedschaft erneut.</span></div>` : ''}
+      ${gymChanged ? `<div class="notice"><span>Du hast dein Studio gewechselt. Bitte verifiziere die neue Mitgliedschaft.</span></div>` : ''}
+      <div class="steps"><ol>
+        <li><span class="n" aria-hidden="true">1</span><span>Fotografiere deine Mitgliedskarte, die Studio-App oder deinen Vertrag.</span></li>
+        <li><span class="n" aria-hidden="true">2</span><span>Name und Studio müssen lesbar sein. Alles andere darfst du abdecken.</span></li>
+        <li><span class="n" aria-hidden="true">3</span><span>Wir prüfen und löschen das Foto danach. Gespeichert bleibt nur „verifiziert“.</span></li>
+      </ol></div>
+      ${S.verifyImg ? `<div class="vcard"><img src="${S.verifyImg}" alt="Vorschau deines Nachweises"></div>` : ''}
+      <div style="display:grid;gap:8px;margin-top:16px">
+        <label class="btn ${S.verifyImg ? 'outline' : ''} cam" for="v-photo">${ICON.camera} ${S.verifyImg ? 'Anderes Foto' : 'Foto aufnehmen oder wählen'}
+          <input type="file" id="v-photo" accept="image/*"></label>
+        <button class="btn" id="v-send" ${S.verifyImg ? '' : 'disabled'}>Zur Prüfung senden</button>
+      </div>`;
+  }
+  app.innerHTML = `
+  <main class="screen">
+    <div class="bar-title"><h2>${pending ? 'Wird geprüft' : 'Mitgliedschaft'}</h2><button class="btn ghost" id="v-logout" style="width:auto;min-height:44px;padding:0 8px">Abmelden</button></div>
+    <div class="scroll">
+      <p class="muted" style="margin:0 0 16px">${pending ? 'Sobald dein Nachweis geprüft ist, geht es los.' : `So stellen wir sicher, dass hier nur echte Mitglieder von ${esc(gymName(S.me.gym))} unterwegs sind.`}</p>
+      ${body}
+    </div>
+  </main>`;
+  document.getElementById('v-logout').onclick = () => { S.loggedOut = true; persist(); S.view = 'auth'; S.authMode = 'login'; render(); };
+  const adm = document.getElementById('v-admin');
+  if (adm) adm.onclick = () => { S.view = 'admin'; S.adminBack = 'verify'; render(); };
+  const file = document.getElementById('v-photo');
+  if (file) file.onchange = async () => {
+    const f = file.files && file.files[0]; if (!f) return;
+    try { S.verifyImg = await shrinkImage(f); render(); } catch { say('Das Foto konnte nicht geladen werden.'); }
+  };
+  const send = document.getElementById('v-send');
+  if (send) send.onclick = () => {
+    S.membership = { status: 'pending', gym: S.me.gym, img: S.verifyImg, submitted: Date.now() };
+    S.verifyImg = null; persist(); render(); say('Nachweis gesendet. Status: ausstehend.');
+  };
+}
+
+// ---------- Admin: Prüfansicht ----------
+function renderAdmin() {
+  const m = S.membership, pend = m && m.status === 'pending';
+  app.innerHTML = `
+  <main class="screen">
+    <div class="chathead"><button class="icon-btn" id="ad-back" aria-label="Zurück">${ICON.back}</button><b style="font-size:1.05rem">Mitgliedschaften prüfen</b></div>
+    <div class="scroll" style="padding-top:16px">
+      ${pend ? `
+      <div class="vcard">
+        ${m.img ? `<img src="${m.img}" alt="Nachweis von ${esc(S.me.name)}">` : '<div class="body muted">Kein Foto gespeichert</div>'}
+        <div class="body">
+          <div><b style="font-size:1.15rem">${esc(S.me.name)}, ${S.me.age}</b><div class="muted" style="font-size:.85rem">Angegebenes Studio: ${esc(gymName(m.gym))} · eingereicht ${ago(m.submitted)}</div></div>
+          <div id="rej-box" hidden>
+            <label class="f" for="rej-note" style="margin-top:0">Grund (sieht die Person)</label>
+            <input type="text" id="rej-note" maxlength="120" value="Name oder Studio nicht lesbar">
+          </div>
+          <div class="row2">
+            <button class="btn danger" id="ad-reject">Ablehnen</button>
+            <button class="btn" id="ad-ok">Verifizieren</button>
+          </div>
+        </div>
+      </div>` : `
+      <div class="empty" style="padding-top:60px">${ICON.check}<h3>Alles geprüft</h3><p class="muted" style="margin:0">Keine offenen Nachweise.</p></div>`}
+    </div>
+  </main>`;
+  document.getElementById('ad-back').onclick = () => { S.view = route() === 'home' ? (S.adminBack || 'home') : route(); render(); };
+  if (!pend) return;
+  document.getElementById('ad-ok').onclick = () => {
+    S.membership = { status: 'verified', gym: m.gym, expires: Date.now() + 182 * 864e5, submitted: m.submitted };
+    persist(); S.view = route(); S.tab = 'discover'; render(); say('Verifiziert. Foto gelöscht.');
+  };
+  const rej = document.getElementById('ad-reject');
+  rej.onclick = () => {
+    const box = document.getElementById('rej-box');
+    if (box.hidden) { box.hidden = false; rej.textContent = 'Ablehnung bestätigen'; document.getElementById('rej-note').focus(); return; }
+    S.membership = { status: 'rejected', gym: m.gym, note: document.getElementById('rej-note').value.trim(), submitted: m.submitted };
+    persist(); S.view = 'verify'; render(); say('Abgelehnt. Foto gelöscht.');
+  };
+}
+
+function renderHome() {
+  const tabs = [['discover', 'Entdecken', ICON.fire], ['community', 'Community', ICON.people], ['matches', 'Matches', ICON.chat], ['profile', 'Profil', ICON.user]];
+  let content = '';
+  if (S.tab === 'discover') content = discoverHTML();
+  else if (S.tab === 'community') content = communityHTML();
+  else if (S.tab === 'matches') content = matchesHTML();
+  else content = profileHTML();
+  app.innerHTML = `
+    <main class="screen">${content}</main>
+    <nav class="tabs" aria-label="Hauptnavigation">
+      ${tabs.map(([k, l, i]) => `<button class="tab" data-tab="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>
+        <span class="ind">${i}</span>${l}${k === 'matches' && S.matches.length ? `<span class="badge" aria-label="${S.matches.length} Matches">${S.matches.length}</span>` : ''}</button>`).join('')}
+    </nav>
+    ${S.newMatch ? matchOverlayHTML(S.newMatch) : ''}`;
+  app.querySelectorAll('.tab').forEach(b => b.onclick = () => { S.tab = b.dataset.tab; render(); });
+  if (S.tab === 'discover') wireDiscover();
+  if (S.tab === 'community') wireCommunity();
+  if (S.tab === 'matches') app.querySelectorAll('.mitem').forEach(b => b.onclick = () => openChat(b.dataset.id));
+  if (S.tab === 'profile') {
+    document.getElementById('redo').onclick = () => { S.view = 'quiz'; S.step = 0; S.draft = { ...newDraft(), ...JSON.parse(JSON.stringify(S.me)) }; render(); };
+    document.getElementById('reset').onclick = () => { S.account = null; S.membership = null; S.me = null; S.matches = []; S.swiped = new Set(); S.myPost = null; S.reacted = new Set(); persist(); S.view = 'welcome'; render(); };
+    document.getElementById('logout').onclick = () => { S.loggedOut = true; persist(); S.view = 'auth'; S.authMode = 'login'; render(); };
+    document.getElementById('to-admin').onclick = () => { S.view = 'admin'; S.adminBack = 'home'; render(); };
+  }
+  if (S.newMatch) {
+    document.getElementById('m-chat').onclick = () => { const id = S.newMatch.id; S.newMatch = null; openChat(id); };
+    document.getElementById('m-close').onclick = () => { S.newMatch = null; render(); };
+    document.getElementById('m-chat').focus();
+  }
+}
+
+function cardHTML(p, sc, cls) {
+  const act = actOf(p.act), exp = EXP[expIdx(p.exp)];
+  const label = `${p.name}, ${p.age}. ${sc.value} Prozent Match. ${exp[1]}, trainiert ${act[1]}. ${p.bio}`;
+  return `<article class="card ${cls}" data-id="${p.id}" aria-label="${esc(label)}">
+    <div class="photo" style="background:linear-gradient(140deg, ${colorOf(p.id)}, color-mix(in srgb, ${colorOf(p.id)} 30%, #0E0F12))">
+      <span class="big" aria-hidden="true">${esc(initial(p.name))}</span>
+      <span class="score">${sc.value} % Match</span>
+      <div class="who"><div class="name">${esc(p.name)}, ${p.age}</div><div class="where">📍 ${esc(gymName(p.gym))}</div></div>
+      <span class="stamp like" aria-hidden="true">LIKE</span><span class="stamp nope" aria-hidden="true">NOPE</span>
+    </div>
+    <div class="info">
+      <div class="pills"><span class="pill strong">⚡ ${act[1]}</span><span class="pill">${exp[1]}</span>${p.focus.map(f => `<span class="pill">${FOCUS[f]}</span>`).join('')}</div>
+      <p class="bio">${esc(p.bio)}</p>
+      ${sc.reasons.map(r => `<div class="reason"><b aria-hidden="true">✓</b><span>${esc(r)}</span></div>`).join('')}
+    </div>
+  </article>`;
+}
+
+function discoverHTML() {
+  const c = candidates();
+  const head = `<div class="bar-title"><h2>Entdecken</h2><span class="gymname">${esc(gymName(S.me.gym))}</span></div>`;
+  if (!c.length) return head + `<div class="empty">${ICON.fire}<h3>Gerade niemand mehr da</h3><p class="muted" style="margin:0">Du hast alle Profile in deinem Studio gesehen. Schau später wieder rein.</p><button class="btn outline" id="again" style="max-width:260px;margin-top:10px">Profile erneut zeigen</button></div>`;
+  const [top, next] = c;
+  return head + `<div class="deck">${next ? cardHTML(next[0], next[1], 'back') : ''}${cardHTML(top[0], top[1], 'top')}</div>
+    <div class="actions">
+      <button class="round nope" id="b-nope" aria-label="${esc(top[0].name)} überspringen" style="color:var(--nope)">${ICON.x}</button>
+      <button class="round like" id="b-like" aria-label="${esc(top[0].name)} liken" style="color:var(--on-volt)">${ICON.dumbbell}</button>
+    </div>`;
+}
+
+let busy = false;
+function wireDiscover() {
+  const again = document.getElementById('again');
+  if (again) { again.onclick = () => { S.swiped = new Set(); persist(); render(); }; return; }
+  const card = app.querySelector('.card.top'), back = app.querySelector('.card.back');
+  const id = card.dataset.id, p = PROFILES.find(x => x.id === id);
+  const like = card.querySelector('.stamp.like'), nope = card.querySelector('.stamp.nope');
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let x0 = null, y0 = 0, dx = 0, dragging = false, lastX = 0, lastT = 0, vx = 0;
+
+  const paint = () => {
+    const w = card.offsetWidth || 360, prog = Math.max(-1, Math.min(1, dx / (w * .4)));
+    card.style.transform = `translateX(${dx}px) rotate(${dx / w * 18}deg)`;
+    like.style.opacity = prog > .15 ? prog : 0;
+    nope.style.opacity = prog < -.15 ? -prog : 0;
+    if (back) back.style.transform = `scale(${.94 + .06 * Math.abs(prog)})`;
+  };
+  const decide = yes => {
+    if (busy) return; busy = true;
+    const w = card.offsetWidth || 360;
+    const done = () => { busy = false; swipe(p, yes); };
+    if (reduce) return done();
+    card.classList.remove('snap'); card.classList.add('fly');
+    dx = (yes ? 1.5 : -1.5) * w; paint();
+    setTimeout(done, 300);
+  };
+  document.getElementById('b-like').onclick = () => decide(true);
+  document.getElementById('b-nope').onclick = () => decide(false);
+
+  card.addEventListener('pointerdown', e => {
+    if (busy) return;
+    x0 = e.clientX; y0 = e.clientY; dragging = false; lastX = e.clientX; lastT = e.timeStamp; vx = 0;
+    card.classList.remove('snap', 'fly');
+  });
+  card.addEventListener('pointermove', e => {
+    if (x0 === null) return;
+    const mx = e.clientX - x0, my = e.clientY - y0;
+    if (!dragging) {
+      if (Math.abs(mx) < 8) return;
+      if (Math.abs(my) > Math.abs(mx)) { x0 = null; return; }
+      dragging = true; card.setPointerCapture(e.pointerId);
+    }
+    const dt = e.timeStamp - lastT; if (dt > 0) vx = (e.clientX - lastX) / dt;
+    lastX = e.clientX; lastT = e.timeStamp;
+    dx = mx; paint();
+  });
+  const end = () => {
+    if (x0 === null) return; x0 = null;
+    if (!dragging) return;
+    const w = card.offsetWidth || 360;
+    if (Math.abs(dx) > w * .3 || Math.abs(vx) > .9) decide(dx + vx * 100 > 0);
+    else { card.classList.add('snap'); dx = 0; paint(); }
+  };
+  card.addEventListener('pointerup', end);
+  card.addEventListener('pointercancel', end);
+}
+
+function swipe(p, yes) {
+  S.swiped.add(p.id);
+  if (yes && LIKES_BACK.has(p.id)) {
+    S.matches.unshift({ id: p.id, messages: [{ me: false, text: 'Hey 👋 Wir haben gematcht! Wann trainierst du als Nächstes?' }] });
+    S.newMatch = p;
+    say(`Match mit ${p.name}!`);
+  } else say(yes ? `${p.name} geliked.` : `${p.name} übersprungen.`);
+  persist(); render();
+}
+
+function communityHTML() {
+  const posts = feed(), mine = myPostToday();
+  const people = posts.filter(p => p.pid !== 'me').map(p => PROFILES.find(x => x.id === p.pid));
+  const c = S.composer;
+  let compose;
+  if (mine) {
+    compose = `<p class="lock">✓ Dein Foto von heute ist online. Das nächste kannst du morgen posten.</p>`;
+  } else if (!c.img) {
+    compose = `<div class="compose">
+      <div style="font-weight:800;font-size:1.05rem">Dein Foto von heute</div>
+      <div class="muted" style="font-size:.88rem">Ein Foto pro Tag, direkt aus dem Training. Kein Filter, kein Archiv.</div>
+      <label class="btn cam" for="c-photo">${ICON.camera} Foto aufnehmen
+        <input type="file" id="c-photo" accept="image/*" capture="environment"></label>
+    </div>`;
+  } else {
+    compose = `<div class="compose ready">
+      <img class="preview" src="${c.img}" alt="Vorschau deines Fotos">
+      <div id="wk-lbl" style="font-weight:700">Was hast du trainiert?</div>
+      <div class="chips" role="group" aria-labelledby="wk-lbl">${WORKOUTS.map(w => `<button type="button" class="chip" data-wk="${w}" aria-pressed="${c.wk === w}">${w}</button>`).join('')}</div>
+      <label class="sr" for="c-cap">Bildunterschrift</label>
+      <input type="text" id="c-cap" maxlength="140" placeholder="Was war heute los? (optional)" value="${esc(c.cap)}">
+      <button class="btn" id="c-post" ${c.wk ? '' : 'disabled'}>Posten</button>
+      <button class="btn ghost" id="c-discard">Anderes Foto</button>
+    </div>`;
+  }
+  return `<div class="bar-title"><h2>Community</h2><span class="gymname">${esc(gymName(S.me.gym))}</span></div>
+  <div class="scroll">
+    <div class="today">
+      <span class="num">${posts.length}</span>
+      <span style="line-height:1.25"><b>Leute heute</b><br><span class="muted" style="font-size:.82rem">schon im Studio gewesen</span></span>
+      <span class="faces" aria-hidden="true">${people.slice(0, 4).map(p => av(p, 34)).join('')}</span>
+    </div>
+    ${compose}
+    ${mine || !posts.length
+      ? `<div class="feed">${posts.map(postHTML).join('')}</div>`
+      : `<div class="gate"><div class="feed blurred" aria-hidden="true" inert>${posts.slice(0, 3).map(postHTML).join('')}</div>
+         <div class="gate-msg"><b>${posts.length} Posts warten auf dich</b><span>Poste dein eigenes Foto von heute, dann siehst du, was im Studio los ist.</span></div></div>`}
+    ${posts.length ? '' : '<p class="lock" style="margin-top:20px">Heute hat hier noch niemand gepostet. Mach den Anfang.</p>'}
+  </div>`;
+}
+
+function postHTML(x) {
+  const isMine = x.pid === 'me';
+  const p = isMine ? S.me : PROFILES.find(y => y.id === x.pid);
+  const photo = x.img
+    ? `<img src="${x.img}" alt="Foto von ${esc(p.name)}: ${esc(x.wk)}">`
+    : `<span class="emoji" role="img" aria-label="${esc(x.wk)}-Training">${x.emo || '📸'}</span>`;
+  const bg = x.img ? 'var(--surface-hi)' : `linear-gradient(160deg, ${colorOf(p.id)}, color-mix(in srgb, ${colorOf(p.id)} 25%, #0E0F12))`;
+  return `<article class="post ${isMine ? 'mine' : ''}" aria-label="Post von ${esc(isMine ? 'dir' : p.name)}">
+    <div class="post-head">${av(p, 40)}<div class="grow"><b>${esc(isMine ? 'Du' : p.name)}</b><small>${ago(x.ts)} · ${esc(x.wk)}</small></div></div>
+    <div class="ph" style="background:${bg}">${photo}<span class="wk">${esc(x.wk)}</span>${x.stat ? `<span class="stat">${esc(x.stat)}</span>` : ''}</div>
+    ${x.cap ? `<p class="caption">${esc(x.cap)}</p>` : ''}
+    <div class="reacts">${REACTS.map(([k, e]) => {
+      const on = S.reacted.has(x.id + ':' + k), n = (x.base[k] || 0) + (on ? 1 : 0);
+      return `<button type="button" class="react" data-post="${x.id}" data-r="${k}" aria-pressed="${on}" ${isMine ? 'disabled' : ''} aria-label="${e} ${n}"><span aria-hidden="true">${e}</span>${n}</button>`;
+    }).join('')}</div>
+  </article>`;
+}
+
+function wireCommunity() {
+  const c = S.composer;
+  const file = document.getElementById('c-photo');
+  if (file) file.onchange = async () => {
+    const f = file.files && file.files[0]; if (!f) return;
+    try { c.img = await shrinkImage(f); render(); }
+    catch { say('Das Foto konnte nicht geladen werden. Probier ein anderes.'); }
+  };
+  app.querySelectorAll('.chip').forEach(b => b.onclick = () => {
+    c.wk = b.dataset.wk;
+    app.querySelectorAll('.chip').forEach(o => o.setAttribute('aria-pressed', o === b));
+    document.getElementById('c-post').disabled = false;
+  });
+  const cap = document.getElementById('c-cap');
+  if (cap) cap.oninput = () => c.cap = cap.value;
+  const post = document.getElementById('c-post');
+  if (post) post.onclick = () => {
+    if (!c.wk || myPostToday()) return;
+    S.myPost = { ts: Date.now(), img: c.img, wk: c.wk, cap: c.cap.trim(), emo: '📸', stat: '' };
+    S.composer = { img: null, wk: null, cap: '' };
+    persist(); render(); say('Gepostet. Dein Foto ist jetzt im Feed.');
+  };
+  const discard = document.getElementById('c-discard');
+  if (discard) discard.onclick = () => { S.composer = { img: null, wk: null, cap: '' }; render(); };
+  app.querySelectorAll('.react').forEach(b => b.onclick = () => {
+    const key = b.dataset.post + ':' + b.dataset.r;
+    S.reacted.has(key) ? S.reacted.delete(key) : S.reacted.add(key);
+    persist();
+    const on = S.reacted.has(key), n = +b.textContent.replace(/\D/g, '') + (on ? 1 : -1);
+    b.setAttribute('aria-pressed', on);
+    b.lastChild.textContent = n;
+    b.setAttribute('aria-label', b.firstChild.textContent + ' ' + n);
+  });
+}
+
+function matchOverlayHTML(p) {
+  return `<div class="overlay" role="dialog" aria-modal="true" aria-labelledby="m-title">
+    <div class="dialog">
+      <h2 id="m-title">It's a Match</h2>
+      ${av(p, 88)}
+      <p style="margin:0;line-height:1.45">Du und ${esc(p.name)} wollt zusammen trainieren.</p>
+      <button class="btn" id="m-chat">Nachricht schreiben</button>
+      <button class="btn ghost" id="m-close">Weiter swipen</button>
+    </div></div>`;
+}
+
+function matchesHTML() {
+  const head = `<div class="bar-title"><h2>Matches</h2></div>`;
+  if (!S.matches.length) return head + `<div class="empty">${ICON.chat}<h3>Noch keine Matches</h3><p class="muted" style="margin:0">Like Leute unter „Entdecken“. Wenn sie dich auch liken, landet ihr hier.</p></div>`;
+  return head + `<div class="scroll"><ul class="mlist">${S.matches.map(m => {
+    const p = PROFILES.find(x => x.id === m.id), last = m.messages[m.messages.length - 1];
+    return `<li><button class="mitem" data-id="${m.id}">${av(p, 52)}<span class="grow"><b style="display:block">${esc(p.name)}</b><span class="last">${last.me ? 'Du: ' : ''}${esc(last.text)}</span></span></button></li>`;
+  }).join('')}</ul></div>`;
+}
+
+function openChat(id) { S.chatWith = id; S.view = 'chat'; render(); }
+
+const REPLIES = ['Klingt gut! Ich bin meistens gegen 18 Uhr da 💪', 'Perfekt, dann sehen wir uns an der Hantelbank.', 'Gern! Was trainierst du diese Woche?', 'Deal 🙌 Ich schreib dir, wenn ich losfahre.'];
+function renderChat() {
+  const m = S.matches.find(x => x.id === S.chatWith), p = PROFILES.find(x => x.id === S.chatWith);
+  app.innerHTML = `
+  <main class="screen">
+    <div class="chathead"><button class="icon-btn" id="c-back" aria-label="Zurück zu Matches">${ICON.back}</button>${av(p, 38)}<b style="font-size:1.05rem">${esc(p.name)}</b></div>
+    <div class="msgs" id="msgs" role="log" aria-live="polite">${m.messages.map(x => `<div class="msg ${x.me ? 'me' : 'them'}"><span class="sr">${x.me ? 'Du' : esc(p.name)}: </span>${esc(x.text)}</div>`).join('')}</div>
+    <form class="chat-in" id="c-form"><label class="sr" for="c-text">Nachricht an ${esc(p.name)}</label><input id="c-text" type="text" placeholder="Nachricht …" autocomplete="off"><button class="send" aria-label="Senden">${ICON.send}</button></form>
+  </main>`;
+  const box = document.getElementById('msgs'); box.scrollTop = box.scrollHeight;
+  document.getElementById('c-back').onclick = () => { S.view = 'home'; S.tab = 'matches'; render(); };
+  document.getElementById('c-form').onsubmit = e => {
+    e.preventDefault();
+    const inp = document.getElementById('c-text'), t = inp.value.trim();
+    if (!t) return;
+    m.messages.push({ me: true, text: t }); persist(); render();
+    document.getElementById('c-text').focus();
+    setTimeout(() => {
+      m.messages.push({ me: false, text: REPLIES[(m.messages.length) % REPLIES.length] }); persist();
+      if (S.view === 'chat' && S.chatWith === m.id) { const v = document.getElementById('c-text').value; render(); const i = document.getElementById('c-text'); i.value = v; i.focus(); }
+    }, 1400);
+  };
+}
+
+function profileHTML() {
+  const me = S.me, row = (l, v) => `<div class="prow"><span>${l}</span><span>${esc(v)}</span></div>`;
+  return `<div class="bar-title"><h2>Profil</h2></div><div class="scroll">
+    <div style="display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:6px">${av(me, 96)}<div style="font-family:var(--display);font-weight:800;font-size:2rem;text-transform:uppercase">${esc(me.name)}, ${me.age}</div>
+      <span class="verified">${ICON.check} Verifiziert bis ${new Date(S.membership.expires).toLocaleDateString('de-DE')}</span></div>
+    <div class="pbox">
+      ${row('Studio', gymName(me.gym))}
+      ${row('Aktivität', actOf(me.act)[1])}
+      ${row('Erfahrung', EXP[expIdx(me.exp)][1])}
+      ${row('Fokus', me.focus.map(f => FOCUS[f].split(' ').slice(1).join(' ')).join(', '))}
+      ${row('Sucht', me.intent.map(i => INTENT[i]).join(', '))}
+      ${row('Zeiten', me.times.map(timeLabel).join(', '))}
+      ${row('Zeigt mir', me.matchWith.length ? me.matchWith.map(g => GENDER[g]).join(', ') : 'Alle')}
+    </div>
+    <div style="display:grid;gap:8px;margin-top:20px">
+      <button class="btn outline" id="redo">Fragebogen bearbeiten</button>
+      <button class="btn outline" id="to-admin">Mitgliedschaften prüfen (Admin)</button>
+      <button class="btn ghost" id="logout">Abmelden</button>
+      <button class="btn ghost" id="reset" style="color:var(--nope)">Konto und Daten löschen</button>
+    </div></div>`;
+}
+
+render();
+</script>
+
+</body></html>
