@@ -202,6 +202,40 @@ describe("api config edge cases", () => {
     expect(buildApiUrl(baseUrl, isDev)).toBe(expected);
   });
 
+  // Round 6: malformed authority markers, non-ASCII digits and invisible code
+  // points; none of them is scheme + "://" + host [+ port] [+ path] (FR-7).
+  it.each([
+    "https:/api.example.com",
+    "https:///api.example.com",
+    "//api.example.com",
+    "api.example.com",
+    "https://api.example.com:+443",
+    "https://api.example.com:٤٤٣",
+    "https://api.example.com​",
+    "https://api.exa­mple.com",
+  ])("FR-7 rejects %p in production without leaking the value (round 6)", (baseUrl) => {
+    const message = messageOf(() => buildApiUrl(baseUrl, false));
+
+    expect(message).toContain(VARIABLE);
+    expect(message).not.toContain(baseUrl);
+  });
+
+  it.each([
+    ["https://[::FFFF:1.2.3.4]", false, "https://[::FFFF:1.2.3.4]/v1"],
+    ["https://[0001::]", false, "https://[0001::]/v1"],
+    ["https://[0:0:0:0:0:0:0:0]", false, "https://[0:0:0:0:0:0:0:0]/v1"],
+    ["http://10.0.2.2:3000", true, "http://10.0.2.2:3000/v1"],
+    [" https://api.example.com ", false, "https://api.example.com/v1"],
+  ])("FR-7 accepts the valid base URL %p (round 6)", (baseUrl, isDev, expected) => {
+    expect(buildApiUrl(baseUrl, isDev)).toBe(expected);
+  });
+
+  it("FR-7 rejects a very long invalid value without hanging (no catastrophic backtracking)", () => {
+    const baseUrl = `https://${"a".repeat(200_000)}!`;
+
+    expect(messageOf(() => buildApiUrl(baseUrl, false))).toContain(VARIABLE);
+  });
+
   it("FR-7 rejects http with __DEV__ = false even with a valid host and port", () => {
     expect(messageOf(() => buildApiUrl("http://192.168.0.1:3000", false))).toContain(VARIABLE);
   });

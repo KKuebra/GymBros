@@ -21,7 +21,20 @@ describe("AppProviders start-up check", () => {
   const original = process.env.EXPO_PUBLIC_API_BASE_URL;
 
   afterEach(() => {
-    process.env.EXPO_PUBLIC_API_BASE_URL = original;
+    // Assigning undefined would store the string "undefined" (review note).
+    if (original === undefined) delete process.env.EXPO_PUBLIC_API_BASE_URL;
+    else process.env.EXPO_PUBLIC_API_BASE_URL = original;
+    jest.restoreAllMocks();
+  });
+
+  it("NFR-3 logs nothing about the rejected value when the start-up check fails", () => {
+    const spies = (["log", "info", "warn", "error", "debug"] as const).map(
+      (level) => jest.spyOn(console, level).mockImplementation(() => undefined),
+    );
+
+    expect(() => loadProvidersWith("ftp://secret-host.example.com")).toThrow(VARIABLE);
+    const logged = JSON.stringify(spies.flatMap((spy) => spy.mock.calls));
+    expect(logged).not.toContain("secret-host");
   });
 
   it.each([undefined, "", "not a url", "ftp://api.example.com", "https://a..b"])(
