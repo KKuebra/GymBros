@@ -9,7 +9,7 @@ Monorepo (npm workspaces):
 |---|---|
 | `apps/mobile` | Expo SDK 58 / React Native app, currently one placeholder screen; see [`apps/mobile/README.md`](apps/mobile/README.md) |
 | `apps/api` | NestJS API, Prisma ORM 7, PostgreSQL 18 |
-| `packages/shared` | contract types and constants for app and API |
+| `packages/shared` | M1 contract types and constants for app and API; see [`packages/shared/README.md`](packages/shared/README.md) |
 | `infra` | production Docker Compose scaffold (Caddy, API, PostgreSQL) |
 | `docs` | architecture, decisions, backlog, features |
 
@@ -25,6 +25,7 @@ Architecture and stack: [`docs/architecture.md`](docs/architecture.md). Getting 
 
 ```sh
 npm install                                   # all workspaces, generates the Prisma client
+npm run build:shared                          # API and app import @gymbro/shared from dist/
 cp apps/api/.env.example apps/api/.env        # local configuration
 docker compose up -d postgres                 # PostgreSQL 18 on localhost:5432
 npm run db:migrate:deploy -w @gymbro/api      # apply migrations
@@ -46,7 +47,6 @@ in two terminals. Alternative: `docker compose up --build` runs database and API
 ## Run the app
 
 ```sh
-npm run build:shared                          # the app imports @gymbro/shared from dist/
 cp apps/mobile/.env.example apps/mobile/.env  # EXPO_PUBLIC_API_BASE_URL
 npm run start -w @gymbro/mobile               # Expo dev server (npx expo start)
 ```

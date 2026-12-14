@@ -13,6 +13,7 @@ Requirements: Node.js 26 (`nvm use`), Docker with Compose.
 
 ```sh
 npm install
+npm run build:shared        # API and app tests import @gymbro/shared from dist/
 cp apps/api/.env.example apps/api/.env
 docker compose up -d postgres
 npm run db:migrate:deploy -w @gymbro/api
@@ -26,7 +27,6 @@ and open <http://localhost:3000/v1/health> and <http://localhost:3000/docs>.
 Start the app (Expo Go on a phone, or a simulator / emulator):
 
 ```sh
-npm run build:shared
 cp apps/mobile/.env.example apps/mobile/.env
 cd apps/mobile && npx expo start
 ```
@@ -52,7 +52,7 @@ prefer `npm test -w @gymbro/api -- <pattern>`. Error messages and fixes:
 | add an environment variable | `apps/api/src/config/environment.ts` + `.env.example` |
 | add a feature module | `apps/api/src/modules/health/` as the smallest example; layers in `CLAUDE.md` |
 | change the database | `apps/api/src/database/schema.prisma`, then `npm run db:migrate:dev -w @gymbro/api -- --name <change>` |
-| share a type with the app | `packages/shared/src/index.ts` |
+| share a type or constant with the app | `packages/shared/README.md` (one file per feature slug; contract changes start here), [`shared/knowledge/shared-contract-package.md`](shared/knowledge/shared-contract-package.md) |
 | know why a lint rule fails | `eslint/team-rules.mjs` (limits and import boundaries) |
 | see what clan validates | `.agentic/workflow.yaml`, `.agentic/docker/compose.yml` |
 
