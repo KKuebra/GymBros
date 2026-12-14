@@ -7,6 +7,9 @@
 # node_modules are anonymous volumes: Linux binaries (Prisma engines, later
 # sharp) never overwrite the macOS node_modules of the worktree, and `--rm`
 # discards them after each run. The npm cache volume keeps `npm ci` fast.
+# The Prisma cache volume keeps the engines that `prisma generate` (api
+# postinstall, run by every `npm ci`) downloads from binaries.prisma.sh, so a
+# DNS or network blip does not fail mobile or shared runs once it is warm.
 
 x-node: &node
   image: node:26
@@ -21,6 +24,7 @@ x-node: &node
     - /workspace/apps/api/node_modules
     - /workspace/packages/shared/node_modules
     - agentic_npm_cache:/root/.npm
+    - agentic_prisma_cache:/root/.cache/prisma
 
 services:
   api:
@@ -40,6 +44,7 @@ services:
       - /workspace/apps/mobile/node_modules
       - /workspace/packages/shared/node_modules
       - agentic_npm_cache:/root/.npm
+      - agentic_prisma_cache:/root/.cache/prisma
 
   # Needed with validate.test_database: true.
   postgres:
@@ -55,3 +60,4 @@ services:
 volumes:
   agentic_validate_pgdata_18:
   agentic_npm_cache:
+  agentic_prisma_cache:

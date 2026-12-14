@@ -1,0 +1,22 @@
+{
+  "expo": {
+    "name": "GymBros",
+    "slug": "gymbro",
+    "scheme": "gymbro",
+    "version": "0.0.0",
+    "platforms": ["ios", "android"],
+    "orientation": "default",
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "image": "./assets/logo.jpeg",
+      "resizeMode": "contain",
+      "backgroundColor": "#000000"
+    },
+    "ios": {
+      "infoPlist": {
+        "CFBundleDevelopmentRegion": "de"
+      }
+    },
+    "plugins": ["expo-router"]
+  }
+}

@@ -29,6 +29,25 @@ produced instead?
   `node dist/main.js` in `apps/api` and poll `GET http://localhost:3000/v1/health`. Print
   `node -v` and redact the password in `DATABASE_URL`.
 - Name the tested commit hash in `evidence.md`; the PO noted its absence in GB-001.
+- **App commands (GB-002):** use the `mobile` service, not `api`: it has its own anonymous
+  volumes for `apps/mobile/node_modules` and `packages/shared/node_modules`, so the container
+  install does not overwrite the host's. One `sh -c` chain covers AC-style checks:
+
+  ```sh
+  export WORKTREE_PATH=$PWD TEST_DB_NAME=ticket_<id>
+  docker compose -f .agentic/docker/compose.yml -p agentic-shared run --rm mobile \
+    sh -c 'node -v && npm ci && npm run build:shared && npm run lint && npm test && npm run build'
+  ```
+
+  `npx expo install --check` and `npx expo config --json` run the same way with
+  `cd apps/mobile` in the chain. `npm ls`, `git check-ignore` and `npx expo …` are still refused
+  in the headless test and accept phases (GB-002 rounds 5–6), so a developer runs them once and
+  records the output in `evidence.md`; another clan round cannot produce it.
+- **Stale base:** if the branch lacks a fix already on `main` (GB-002 lacked the GB-001 API fix),
+  root `npm test` fails in an untouched workspace. Merge `origin/main` and re-run before
+  recording evidence.
+- `.agentic/` changes (e.g. the `agentic_prisma_cache` volume) take effect only after merge:
+  clan reads `.agentic` from the main checkout.
 
 ## Where it applies
 - Every ticket whose acceptance criteria need a test run, build or started server
@@ -37,5 +56,6 @@ produced instead?
 ## Source
 - GB-001: `test-report.md` (blocked checks), `review.md` note 5, `acceptance.md`
   (backlog proposals), `evidence.md`
+- GB-002: `review.md` (first note), `test-report.md` ("Not run"), `evidence.md`
 
-_Last confirmed: 2026-12-11 in GB-001_
+_Last confirmed: 2026-12-14 in GB-002_

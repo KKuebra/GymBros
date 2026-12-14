@@ -63,6 +63,8 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[shared/knowledge/expo-eas-and-push-limits.md](shared/knowledge/expo-eas-and-push-limits.md)** — EAS free plan (builds, submit), Expo push cost and prerequisites.
 
+**[shared/knowledge/expo-app-setup.md](shared/knowledge/expo-app-setup.md)** — app tooling findings (TypeScript 6 `types`, jest-expo, RNTL 14 async render, React Native `URL`, typed lint on snippets).
+
 **[shared/knowledge/api-jest-esm-nestjs.md](shared/knowledge/api-jest-esm-nestjs.md)** — API Jest with ESM-only NestJS 12: flag, `reflect-metadata` setup, `.js` mapper for the Prisma client, error messages and fixes.
 
 **[shared/knowledge/clan-run-evidence.md](shared/knowledge/clan-run-evidence.md)** — what headless clan phases cannot run, what `validate` covers, how to produce `evidence.md` in the validation container.

@@ -23,6 +23,16 @@ npm run test:integration -w @gymbro/api
 All green? Then start the API (`npm run build -w @gymbro/api && npm run start -w @gymbro/api`)
 and open <http://localhost:3000/v1/health> and <http://localhost:3000/docs>.
 
+Start the app (Expo Go on a phone, or a simulator / emulator):
+
+```sh
+npm run build:shared
+cp apps/mobile/.env.example apps/mobile/.env
+cd apps/mobile && npx expo start
+```
+
+Details: [`apps/mobile/README.md`](../apps/mobile/README.md).
+
 The integration tests use the database in `DATABASE_URL`. For tests that write data, point them
 at a separate database, e.g.
 `DATABASE_URL=postgresql://gymbro:gymbro@localhost:5432/gymbro_test npm run test:integration -w @gymbro/api`
