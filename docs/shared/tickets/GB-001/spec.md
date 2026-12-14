@@ -26,7 +26,7 @@ a test setup that fits how NestJS 12 is shipped. Until this is fixed every `clan
 2. `npm ci`
 3. `npm test`
 
-- Expected: both API test suites run, 5 of 5 tests pass, exit code 0.
+- Expected: both API test suites run, 8 of 8 tests pass, exit code 0.
 - Actual: `Test Suites: 2 failed, 2 total`, `Tests: 3 failed, 2 passed, 5 total`, exit code 1.
 
 `npm run lint` (ESLint and `tsc --noEmit`) passes; only Jest fails. Versions from
@@ -91,7 +91,7 @@ integration tests (`test/jest-integration.json`) the same way, as they have no s
 ## Acceptance criteria
 
 - **AC-1** — Given a clean checkout on Node 26 after `npm ci`, When `npm test` runs, Then both
-  API suites run and all 5 tests pass, exit code 0.
+  API suites run and all 8 tests pass, exit code 0.
 - **AC-2** — Given the clan validation container (`node:26`, `.agentic/docker/compose.yml`), When
   the `api` `test` command from `.agentic/workflow.yaml` runs, Then unit and integration tests pass.
 - **AC-3** — Given `environment.spec.ts`, When it runs, Then `Reflect.getMetadata` is available
@@ -120,3 +120,7 @@ No HTTP API change.
 - The 21 `npm audit` findings (18 moderate, 3 high) from `npm ci`; separate ticket if needed.
 - Approving install scripts flagged by npm 11 `allowScripts` (`@prisma/engines`, `prisma`,
   `@parcel/watcher`, `@scarf/scarf`); separate topic.
+
+## Changelog
+
+- 2026-12-11: AC-1 test count corrected 5 → 8 (Kübra)

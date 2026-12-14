@@ -20,7 +20,7 @@
 ## Rules
 
 - Stack and packages: only what the ADR in `docs/shared/decisions/` approves.
-- Module format: API modules are CommonJS (decorator metadata, Jest); `packages/shared` is ESM.
+- Module format: the API compiles to CommonJS and loads the ESM-only NestJS 12 packages through Node's `require(esm)`; its Jest scripts run with `--experimental-vm-modules` (ADR 2026-12-11). `packages/shared` is ESM.
 - Same feature slug in `apps/mobile/src/features/`, `apps/api/src/modules/` and `docs/features/`.
 - Named exports only (framework defaults excepted); `import type` for types.
 - API layers: thin controllers → services (rules, authorisation) → repositories (only place for Prisma). Modules talk via exported services.
