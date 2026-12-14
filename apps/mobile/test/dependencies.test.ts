@@ -27,6 +27,10 @@ const ALLOWLIST: Record<string, { version: string; basis: Basis }> = {
   "expo-constants": { version: "58.0.16", basis: "peer of expo-router" },
   "expo-linking": { version: "58.0.17", basis: "peer of expo-router" },
   "react-native-screens": { version: "4.31.0", basis: "peer of expo-router" },
+  "@tanstack/react-query": { version: "5.108.7", basis: "stack ADR" },
+  "expo-secure-store": { version: "58.0.4", basis: "stack ADR" },
+  "expo-image-picker": { version: "58.0.10", basis: "stack ADR" },
+  "expo-image": { version: "58.0.19", basis: "stack ADR" },
   "jest-expo": { version: "58.0.16", basis: "stack ADR" },
   "@testing-library/react-native": { version: "14.1.1", basis: "stack ADR" },
   "eslint-plugin-react-hooks": {
