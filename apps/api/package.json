@@ -16,7 +16,12 @@
     "prisma:generate": "prisma generate",
     "db:migrate:dev": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
-    "db:seed": "node dist/database/seed/seed.js"
+    "db:seed": "node dist/database/seed/seed.js",
+    "prebuild": "npm run build -w @gymbro/shared --prefix ../..",
+    "prelint": "npm run build -w @gymbro/shared --prefix ../..",
+    "pretypecheck": "npm run build -w @gymbro/shared --prefix ../..",
+    "pretest": "npm run build -w @gymbro/shared --prefix ../..",
+    "pretest:integration": "npm run build -w @gymbro/shared --prefix ../.."
   },
   "dependencies": {
     "@gymbro/shared": "*",
