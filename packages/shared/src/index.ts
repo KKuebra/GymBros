@@ -1,6 +1,13 @@
-// Public entry of @gymbro/shared: contract types (request/response DTOs,
-// Socket.IO events) and constants (error codes, categories, levels).
-// Feature tickets add their exports here; see docs/architecture.md §3.
+// Public entry of @gymbro/shared: contract types (request/response DTOs)
+// and constants (categories, levels). No runtime logic, see docs/architecture.md §3.
 
 /** Path prefix of every REST route of the API (docs/architecture.md §6). */
 export const API_VERSION_PREFIX = "/v1";
+
+export * from "./contracts/common.js";
+export * from "./contracts/account.js";
+export * from "./contracts/gym.js";
+export * from "./contracts/level-form.js";
+export * from "./contracts/profile.js";
+export * from "./contracts/swipe.js";
+export * from "./contracts/match-chat.js";
