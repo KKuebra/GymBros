@@ -1,9 +1,35 @@
 import { Module } from "@nestjs/common";
+import { MailModule } from "./common/mail/mail.module";
+import { ClockModule } from "./common/time/clock";
 import { AppConfigModule } from "./config/app-config.module";
 import { DatabaseModule } from "./database/database.module";
+import { AccountModule } from "./modules/account/account.module";
+import { AuthModule } from "./modules/auth/auth.module";
+import { GymListModule } from "./modules/gym-list/gym-list.module";
+import { GymMembershipModule } from "./modules/gym-membership/gym-membership.module";
 import { HealthModule } from "./modules/health/health.module";
+import { LevelFormModule } from "./modules/level-form/level-form.module";
+import { MatchChatModule } from "./modules/match-chat/match-chat.module";
+import { MediaDeliveryModule } from "./modules/media-delivery/media-delivery.module";
+import { ProfileModule } from "./modules/profile/profile.module";
+import { SwipeModule } from "./modules/swipe/swipe.module";
 
 @Module({
-  imports: [AppConfigModule, DatabaseModule, HealthModule],
+  imports: [
+    AppConfigModule,
+    ClockModule,
+    DatabaseModule,
+    MailModule,
+    AuthModule,
+    HealthModule,
+    AccountModule,
+    GymListModule,
+    GymMembershipModule,
+    LevelFormModule,
+    ProfileModule,
+    MediaDeliveryModule,
+    SwipeModule,
+    MatchChatModule,
+  ],
 })
 export class AppModule {}
