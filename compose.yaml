@@ -28,6 +28,9 @@ services:
       NODE_ENV: development
       PORT: 3000
       DATABASE_URL: postgresql://gymbro:gymbro@postgres:5432/gymbro
+      # Development-only placeholders (also in apps/api/.env.example).
+      JWT_SECRET: development-only-jwt-secret-change-me-0123456789
+      CODE_HMAC_SECRET: development-only-code-secret-change-me-0123456789
     ports:
       - "3000:3000"
     depends_on:

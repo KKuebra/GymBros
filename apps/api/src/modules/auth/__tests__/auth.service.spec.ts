@@ -1,0 +1,90 @@
+import { Clock } from "../../../common/time/clock";
+import { AuthService } from "../auth.service";
+import type { AuthRepository, StoredRefreshToken } from "../auth.repository";
+import type { TokenService } from "../token.service";
+
+const NOW = new Date("2026-12-14T10:00:00Z");
+const IN_ONE_DAY = new Date("2026-12-15T10:00:00Z");
+
+class FixedClock extends Clock {
+  now(): Date {
+    return NOW;
+  }
+}
+
+function storedToken(
+  overrides: Partial<StoredRefreshToken> = {},
+): StoredRefreshToken {
+  return {
+    id: "token-1",
+    userId: "user-1",
+    familyId: "family-1",
+    expiresAt: IN_ONE_DAY,
+    usedAt: null,
+    revokedAt: null,
+    ...overrides,
+  };
+}
+
+function setup(token: StoredRefreshToken | null, claimable = true) {
+  const repository = {
+    findRefreshToken: jest.fn().mockResolvedValue(token),
+    markRefreshTokenUsed: jest.fn().mockResolvedValue(claimable),
+    revokeFamily: jest.fn().mockResolvedValue(undefined),
+  };
+  const tokens = {
+    continueSession: jest.fn().mockResolvedValue({ accessToken: "next" }),
+  };
+  const service = new AuthService(
+    repository as unknown as AuthRepository,
+    tokens as unknown as TokenService,
+    new FixedClock(),
+  );
+  return { service, repository, tokens };
+}
+
+describe("AuthService.refresh", () => {
+  it("rotates a valid token within its session", async () => {
+    const { service, tokens } = setup(storedToken());
+
+    await service.refresh("opaque");
+
+    expect(tokens.continueSession).toHaveBeenCalledWith("user-1", "family-1");
+  });
+
+  it("rejects an unknown token", async () => {
+    const { service } = setup(null);
+
+    await expect(service.refresh("opaque")).rejects.toMatchObject({
+      code: "REFRESH_TOKEN_INVALID",
+    });
+  });
+
+  it("rejects an expired token", async () => {
+    const { service } = setup(
+      storedToken({ expiresAt: new Date("2026-12-14T09:00:00Z") }),
+    );
+
+    await expect(service.refresh("opaque")).rejects.toMatchObject({
+      code: "REFRESH_TOKEN_INVALID",
+    });
+  });
+
+  it("revokes the whole session when a used token is presented again", async () => {
+    const { service, repository } = setup(storedToken({ usedAt: NOW }));
+
+    await expect(service.refresh("opaque")).rejects.toMatchObject({
+      code: "REFRESH_TOKEN_INVALID",
+    });
+    expect(repository.revokeFamily).toHaveBeenCalledWith("family-1", NOW);
+  });
+
+  it("revokes the session when another request claimed the token first", async () => {
+    const { service, repository } = setup(storedToken(), false);
+
+    await expect(service.refresh("opaque")).rejects.toMatchObject({
+      code: "REFRESH_TOKEN_INVALID",
+    });
+    expect(repository.revokeFamily).toHaveBeenCalledWith("family-1", NOW);
+  });
+});

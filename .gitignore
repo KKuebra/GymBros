@@ -31,3 +31,5 @@ expo-env.d.ts
 # Local mail outbox and uploaded media (apps/api)
 .mail-outbox/
 .media/
+.mail-outbox-test/
+.media-test/
