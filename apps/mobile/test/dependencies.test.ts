@@ -8,6 +8,7 @@ type Basis =
   | "stack ADR"
   | "React Native with Expo (stack ADR)"
   | "peer of expo-router"
+  | "peer of react-native-reanimated (stack ADR)"
   | "approved team setup (ESLint + react-hooks, stack ADR)"
   | "explicit approval, 2026-12-10";
 
@@ -31,6 +32,9 @@ const ALLOWLIST: Record<string, { version: string; basis: Basis }> = {
   "expo-secure-store": { version: "58.0.4", basis: "stack ADR" },
   "expo-image-picker": { version: "58.0.10", basis: "stack ADR" },
   "expo-image": { version: "58.0.19", basis: "stack ADR" },
+  "react-native-gesture-handler": { version: "3.3.0", basis: "stack ADR" },
+  "react-native-reanimated": { version: "4.7.1", basis: "stack ADR" },
+  "react-native-worklets": { version: "0.13.0", basis: "peer of react-native-reanimated (stack ADR)" },
   "jest-expo": { version: "58.0.16", basis: "stack ADR" },
   "@testing-library/react-native": { version: "14.1.1", basis: "stack ADR" },
   "eslint-plugin-react-hooks": {

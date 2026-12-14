@@ -50,10 +50,7 @@ describe("api config", () => {
   it.each([
     ["https://[2001:db8::1]", "https://[2001:db8::1]/v1"],
     ["https://[1:2:3:4:5:6:7:8]", "https://[1:2:3:4:5:6:7:8]/v1"],
-    [
-      "https://[::ffff:192.0.2.1]:8443",
-      "https://[::ffff:192.0.2.1]:8443/v1",
-    ],
+    ["https://[::ffff:192.0.2.1]:8443", "https://[::ffff:192.0.2.1]:8443/v1"],
     ["https://[::]", "https://[::]/v1"],
     ["https://192.0.2.1.", "https://192.0.2.1./v1"],
     ["https://api2.example.com", "https://api2.example.com/v1"],

@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { errorMessage } from "@/shared/lib";
 import { BodyText, ErrorView, Screen, StateView } from "@/shared/ui";
 import { DeckCardView } from "../components/DeckCardView";
+import { SwipeableCard } from "../components/SwipeableCard";
 import { DecisionButtons } from "../components/DecisionButtons";
 import { useDeck } from "../hooks/useDeck";
 
@@ -27,7 +28,12 @@ export function DeckScreen() {
   }
   return (
     <Screen>
-      <DeckCardView card={top} />
+      <SwipeableCard
+        key={top.userId}
+        onDecide={(decision) => decide.mutate({ card: top, decision })}
+      >
+        <DeckCardView card={top} />
+      </SwipeableCard>
       {decide.isError && (
         <BodyText tone="error">{errorMessage(decide.error, t)}</BodyText>
       )}

@@ -32,17 +32,22 @@ describe("AppProviders start-up check", () => {
       (level) => jest.spyOn(console, level).mockImplementation(() => undefined),
     );
 
-    expect(() => loadProvidersWith("ftp://secret-host.example.com")).toThrow(VARIABLE);
+    expect(() => loadProvidersWith("ftp://secret-host.example.com")).toThrow(
+      VARIABLE,
+    );
     const logged = JSON.stringify(spies.flatMap((spy) => spy.mock.calls));
     expect(logged).not.toContain("secret-host");
   });
 
-  it.each([undefined, "", "not a url", "ftp://api.example.com", "https://a..b"])(
-    "FR-7 fails at module load when the variable is %p",
-    (baseUrl) => {
-      expect(() => loadProvidersWith(baseUrl)).toThrow(VARIABLE);
-    },
-  );
+  it.each([
+    undefined,
+    "",
+    "not a url",
+    "ftp://api.example.com",
+    "https://a..b",
+  ])("FR-7 fails at module load when the variable is %p", (baseUrl) => {
+    expect(() => loadProvidersWith(baseUrl)).toThrow(VARIABLE);
+  });
 
   it("FR-7 loads the module and exposes the API URL for a valid variable", () => {
     const { apiConfig } = loadProvidersWith("https://staging.example.com/");
