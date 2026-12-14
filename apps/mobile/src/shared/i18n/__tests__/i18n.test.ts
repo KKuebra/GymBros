@@ -7,8 +7,10 @@ describe("i18n", () => {
     expect(i18n.language).toBe("de");
   });
 
-  it("resolves the app name and the placeholder status in German", () => {
+  it("resolves the app name and the level form title in German", () => {
     expect(i18n.t("common.appName")).toBe("GymBros");
-    expect(i18n.t("placeholder.status")).toBe("Die App wird gerade aufgebaut.");
+    expect(i18n.t("levels.title")).toBe(
+      "Lass uns dein Fitnesslevel herausfinden",
+    );
   });
 });

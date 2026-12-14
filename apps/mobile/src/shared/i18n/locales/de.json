@@ -1,8 +1,179 @@
 {
   "common": {
-    "appName": "GymBros"
+    "appName": "GymBros",
+    "retry": "Erneut versuchen",
+    "loading": "Lädt …",
+    "save": "Speichern",
+    "cancel": "Abbrechen",
+    "continue": "Weiter",
+    "back": "Zurück"
   },
-  "placeholder": {
-    "status": "Die App wird gerade aufgebaut."
+  "tabs": {
+    "swipe": "Swipen",
+    "matches": "Matches",
+    "profile": "Profil"
+  },
+  "errors": {
+    "UNKNOWN": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
+    "NETWORK_ERROR": "Keine Verbindung zum Server. Prüfe deine Verbindung und versuche es erneut.",
+    "VALIDATION_ERROR": "Bitte prüfe deine Eingaben.",
+    "UNAUTHENTICATED": "Bitte melde dich erneut an.",
+    "INVALID_CREDENTIALS": "E-Mail oder Passwort stimmt nicht.",
+    "EMAIL_NOT_VERIFIED": "Bitte bestätige zuerst deine E-Mail-Adresse.",
+    "CODE_INVALID": "Der Code ist falsch oder abgelaufen. Fordere einen neuen Code an.",
+    "RATE_LIMITED": "Zu viele Versuche. Bitte warte einen Moment.",
+    "ONBOARDING_INCOMPLETE": "Bitte schließe zuerst dein Profil ab.",
+    "NOT_FOUND": "Das gibt es nicht mehr.",
+    "ALREADY_DECIDED": "Du hast dich schon entschieden."
+  },
+  "fieldErrors": {
+    "email": {
+      "INVALID_EMAIL": "Bitte gib eine gültige E-Mail-Adresse ein.",
+      "TOO_LONG": "Die E-Mail-Adresse ist zu lang."
+    },
+    "password": {
+      "TOO_SHORT": "Das Passwort braucht mindestens 8 Zeichen.",
+      "TOO_LONG": "Das Passwort darf höchstens 128 Zeichen haben."
+    },
+    "birthDate": {
+      "INVALID_DATE": "Bitte gib ein gültiges Geburtsdatum ein.",
+      "UNDERAGE": "GymBros ist erst ab 18 Jahren."
+    },
+    "acceptedTermsVersion": {
+      "TERMS_NOT_ACCEPTED": "Bitte akzeptiere die Nutzungsbedingungen.",
+      "TERMS_VERSION_OUTDATED": "Die Nutzungsbedingungen wurden aktualisiert. Bitte starte die App neu."
+    },
+    "displayName": {
+      "REQUIRED": "Bitte gib einen Namen ein.",
+      "TOO_LONG": "Der Name darf höchstens 30 Zeichen haben."
+    },
+    "photo": {
+      "UNSUPPORTED_FORMAT": "Dieses Bildformat wird nicht unterstützt.",
+      "TOO_LARGE": "Das Foto ist zu groß (höchstens 8 MB)."
+    }
+  },
+  "account": {
+    "signIn": {
+      "title": "Willkommen zurück",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "submit": "Anmelden",
+      "toSignUp": "Neu hier? Konto erstellen"
+    },
+    "signUp": {
+      "title": "Konto erstellen",
+      "email": "E-Mail",
+      "password": "Passwort",
+      "passwordHint": "Mindestens 8 Zeichen",
+      "birthDate": "Geburtsdatum",
+      "birthDateHint": "Format TT.MM.JJJJ. GymBros ist ab 18.",
+      "birthDateInvalid": "Bitte gib das Datum als TT.MM.JJJJ ein.",
+      "terms": "Ich akzeptiere die Nutzungsbedingungen.",
+      "termsRequired": "Bitte akzeptiere die Nutzungsbedingungen.",
+      "submit": "Konto erstellen",
+      "toSignIn": "Schon dabei? Anmelden"
+    },
+    "verify": {
+      "title": "E-Mail bestätigen",
+      "intro": "Wir haben dir einen 6-stelligen Code geschickt. Gib ihn hier ein.",
+      "code": "Code",
+      "submit": "Bestätigen",
+      "resend": "Neuen Code senden",
+      "resent": "Falls dein Konto noch nicht bestätigt ist, ist ein neuer Code unterwegs."
+    },
+    "signOut": "Abmelden"
+  },
+  "gym": {
+    "title": "Wo trainierst du?",
+    "editTitle": "Studio und Wellpass ändern",
+    "wellpass": "Ich nutze Wellpass",
+    "wellpassHint": "Mit Wellpass siehst du Mitglieder aller Studios und wirst in allen Studios gezeigt.",
+    "required": "Bitte wähle dein Studio.",
+    "empty": "Es gibt noch keine Studios."
+  },
+  "levels": {
+    "title": "Lass uns dein Fitnesslevel herausfinden",
+    "intro": "Bewerte mindestens eine Sportart, in der du trainierst.",
+    "required": "Bewerte mindestens eine Sportart.",
+    "none": "Nicht bewertet",
+    "category": {
+      "bodybuilding": "Bodybuilding",
+      "boxing": "Boxen",
+      "cardio": "Cardio",
+      "strength": "Kraft"
+    },
+    "level": {
+      "beginner": "Einsteiger",
+      "intermediate": "Fortgeschritten",
+      "pro": "Profi"
+    },
+    "description": {
+      "beginner": "Du bist neu in diesem Sport oder trainierst unregelmäßig und lernst noch die Grundtechnik.",
+      "intermediate": "Du trainierst regelmäßig, beherrschst die Grundtechnik und trainierst selbstständig.",
+      "pro": "Du trainierst seit Langem intensiv, beherrschst auch fortgeschrittene Technik und trittst vielleicht bei Wettkämpfen an."
+    },
+    "summary": "{{category}}: {{level}}"
+  },
+  "profile": {
+    "setupTitle": "Dein Profil",
+    "editTitle": "Profil ändern",
+    "ownTitle": "Mein Profil",
+    "displayName": "Anzeigename",
+    "displayNameHint": "1–30 Zeichen",
+    "pickPhoto": "Aus Galerie wählen",
+    "replacePhoto": "Foto ersetzen",
+    "photoChosen": "Foto gewählt",
+    "photoNone": "Kein Foto gewählt (optional)",
+    "permissionDenied": "Ohne Zugriff auf deine Fotos geht es nicht. Erlaube den Zugriff in den Einstellungen.",
+    "photoOf": "Profilfoto von {{name}}",
+    "gym": "Studio: {{name}}",
+    "wellpassOn": "Wellpass: ja",
+    "levels": "Dein Level",
+    "editLevels": "Level ändern",
+    "editGym": "Studio ändern",
+    "editName": "Name und Foto ändern",
+    "saved": "Gespeichert."
+  },
+  "swipe": {
+    "empty": {
+      "NO_ONE_IN_SCOPE": "Im Moment ist niemand in deinem Studio zu sehen. Schau später wieder vorbei.",
+      "ALL_DECIDED": "Du hast alle gesehen. Schau später wieder vorbei.",
+      "NO_ONE_FITS_FILTER": "Niemand passt zu deinem Filter."
+    },
+    "refresh": "Neu laden",
+    "like": "{{name}} liken",
+    "skip": "{{name}} überspringen",
+    "gym": "Studio: {{name}}",
+    "likedStamp": "LIKE",
+    "skippedStamp": "WEITER"
+  },
+  "match": {
+    "found": {
+      "title": "Es ist ein Match!",
+      "text": "Du und {{name}} wollt zusammen trainieren.",
+      "write": "Nachricht schreiben",
+      "keepSwiping": "Weiter swipen"
+    },
+    "list": {
+      "title": "Matches",
+      "empty": "Noch keine Matches. Swipe los und finde dein Training-Partner.",
+      "toSwipe": "Zum Swipen",
+      "newMatch": "Neuer Match",
+      "me": "Du: {{text}}",
+      "unread": "{{count}} neu"
+    },
+    "chat": {
+      "empty": "Sag Hallo und verabrede dich zum Training.",
+      "placeholder": "Nachricht",
+      "send": "Nachricht senden",
+      "me": "Du",
+      "counter": "{{count}} von 1000 Zeichen",
+      "unmatch": "Match beenden",
+      "unmatchConfirm": "Match beenden? Der Chat wird für euch beide gelöscht.",
+      "unmatchYes": "Ja, beenden",
+      "gone": "Dieser Match ist nicht mehr verfügbar.",
+      "loadError": "Der Chat konnte nicht geladen werden.",
+      "sendError": "Die Nachricht wurde nicht gesendet."
+    }
   }
 }
