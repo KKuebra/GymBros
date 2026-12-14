@@ -25,9 +25,33 @@ defaults:
 # Who does what. Developer phases (implement, review_fix, knowledge) use the
 # developer of the ticket's `area`, see developer_agents below.
 phases:
-  plan: { agent: software-architect }
-  review: { agent: software-architect }
-  test: { agent: tester }
+  # plan and review run on sonnet for speed (decided 2026-12-14).
+  plan: { agent: software-architect, model: sonnet }
+  review: { agent: software-architect, model: sonnet }
+  # The tester may run read-only verification commands, but never install
+  # packages (decided 2026-12-14). A phase's `extra_args` replaces the
+  # defaults, so the settings JSON repeats the default list plus the extras.
+  # `npm ci` installs only what package-lock.json pins. The accept agent
+  # (product-owner) has no Bash tool and needs nothing.
+  test:
+    agent: tester
+    extra_args:
+      - --permission-mode
+      - acceptEdits
+      - --settings
+      - >-
+        {"permissions": {"allow": [
+        "Read(~/.claude/kuebras-clan/**)",
+        "Bash(git status)", "Bash(git diff *)", "Bash(git log *)",
+        "Bash(npm test *)", "Bash(npm run *)",
+        "Bash(npx jest *)", "Bash(npx eslint *)", "Bash(npx tsc *)",
+        "Bash(npx prisma generate *)", "Bash(npx prisma migrate dev *)",
+        "Bash(npx prisma format *)", "Bash(npx prisma validate *)",
+        "Bash(npm ci)", "Bash(npm ls *)", "Bash(git check-ignore *)",
+        "Bash(npx expo install --check)", "Bash(npx expo config *)",
+        "Bash(docker compose -f .agentic/docker/compose.yml *)",
+        "Bash(node -v)"
+        ]}}
   accept: { agent: product-owner }
 
 developer_agents:
