@@ -7,7 +7,7 @@ Monorepo (npm workspaces):
 
 | Path | What |
 |---|---|
-| `apps/mobile` | Expo SDK 58 / React Native app, currently one placeholder screen; see [`apps/mobile/README.md`](apps/mobile/README.md) |
+| `apps/mobile` | Expo SDK 58 / React Native app (prototype screens); start guide: [`docs/shared/prototype/README.md`](docs/shared/prototype/README.md); see [`apps/mobile/README.md`](apps/mobile/README.md) |
 | `apps/api` | NestJS API, Prisma ORM 7, PostgreSQL 18 |
 | `packages/shared` | contract types and constants for app and API |
 | `infra` | production Docker Compose scaffold (Caddy, API, PostgreSQL) |

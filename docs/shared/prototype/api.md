@@ -3,7 +3,7 @@
 > Fast end-to-end prototype outside the clan pipeline (Kübra, 2026-12-14). Subset of the approved
 > feature designs (`docs/features/*/design.md`), same paths, names and shapes unless a "Deviation"
 > is listed. Base URL: `http://<host>:3000`. Everything is under `/v1`, JSON camelCase.
-> Run it: [run-locally.md](run-locally.md).
+> Run it: [README.md](README.md).
 
 ## Conventions
 
@@ -40,7 +40,7 @@ Constants (`@gymbro/shared`): categories `bodybuilding | boxing | cardio | stren
 | GET    | `/v1/me`                               | bearer | -                                                                                  | `200 { userId, nextOnboardingStep: "gym" \| "levels" \| "profile" \| null }` | `401`                                                                                                                                                                                                 |
 
 **Email verification locally:** no mail is sent. The code is written to a file in the mail outbox
-(`apps/api/.mail-outbox/*.eml`), see run-locally.md. Demo users are already verified.
+(`apps/api/.mail-outbox/*.eml`), see README.md. Demo users are already verified.
 
 Onboarding order enforced by the app: gym -> levels -> profile. `nextOnboardingStep` is the first
 missing one; `null` = the user may swipe.
