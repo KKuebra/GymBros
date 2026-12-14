@@ -34,6 +34,7 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 **[shared/decisions/2026-12-11-mail-port-and-local-outbox.md](shared/decisions/2026-12-11-mail-port-and-local-outbox.md)** — ADR: `Mailer` port, local `.eml` file outbox in development until M5, SMTP (Brevo) from M5, fake mailer in tests (proposed, team under D15).
 
 **[shared/decisions/2026-12-11-access-token-session-check.md](shared/decisions/2026-12-11-access-token-session-check.md)** — ADR: the global auth guard checks the session (`sid`) on every request, so sign-out, password reset/change and deletion end access at once (proposed, team under D15).
+**[shared/decisions/2026-12-11-api-module-format-and-jest.md](shared/decisions/2026-12-11-api-module-format-and-jest.md)** — ADR: API stays CommonJS; Jest loads ESM-only NestJS 12 via `--experimental-vm-modules`, `reflect-metadata` via `setupFiles` (accepted, from GB-001).
 
 **[shared/decisions/2026-12-10-no-manual-tests-in-tickets.md](shared/decisions/2026-12-10-no-manual-tests-in-tickets.md)** — ADR: no manual tests in tickets, one manual a11y audit before release (accepted).
 
@@ -69,6 +70,12 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 - Support URL, privacy policy URL, public data of a private-person account, trader status, Google closed-test rule (12 testers, 14 days), account deletion, user-generated content, fees, tester channels, German imprint.
 
 **[shared/knowledge/expo-eas-and-push-limits.md](shared/knowledge/expo-eas-and-push-limits.md)** — EAS free plan (builds, submit), Expo push cost and prerequisites.
+
+**[shared/knowledge/expo-app-setup.md](shared/knowledge/expo-app-setup.md)** — app tooling findings (TypeScript 6 `types`, jest-expo, RNTL 14 async render, React Native `URL`, typed lint on snippets).
+
+**[shared/knowledge/api-jest-esm-nestjs.md](shared/knowledge/api-jest-esm-nestjs.md)** — API Jest with ESM-only NestJS 12: flag, `reflect-metadata` setup, `.js` mapper for the Prisma client, error messages and fixes.
+
+**[shared/knowledge/clan-run-evidence.md](shared/knowledge/clan-run-evidence.md)** — what headless clan phases cannot run, what `validate` covers, how to produce `evidence.md` in the validation container.
 
 ## Getting started
 

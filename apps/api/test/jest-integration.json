@@ -1,7 +1,9 @@
 {
   "rootDir": "..",
   "testEnvironment": "node",
+  "setupFiles": ["reflect-metadata"],
   "moduleFileExtensions": ["js", "json", "ts"],
+  "moduleNameMapper": { "^(\\.{1,2}/.*)\\.js$": "$1" },
   "testRegex": "test/.*\\.integration-spec\\.ts$",
   "transform": {
     "^.+\\.ts$": ["ts-jest", { "tsconfig": "<rootDir>/tsconfig.json" }]
