@@ -1,9 +1,7 @@
 import * as ImagePicker from "expo-image-picker";
 import { useState } from "react";
+import { prepareUploadPhoto } from "../api/prepare-photo";
 import type { PickedPhoto } from "../api/profile.api";
-
-const FALLBACK_NAME = "photo.jpg";
-const FALLBACK_TYPE = "image/jpeg";
 
 /** Opens the system gallery; the picker asks for access itself where needed. */
 export function usePhotoPicker() {
@@ -22,11 +20,7 @@ export function usePhotoPicker() {
     });
     const asset = result.assets?.[0];
     if (result.canceled || asset === undefined) return;
-    setPhoto({
-      uri: asset.uri,
-      fileName: asset.fileName ?? FALLBACK_NAME,
-      mimeType: asset.mimeType ?? FALLBACK_TYPE,
-    });
+    setPhoto(await prepareUploadPhoto(asset));
   };
 
   return { photo, denied, pick };
