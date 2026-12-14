@@ -5,7 +5,9 @@ import {
   IsString,
   Matches,
   Max,
+  MaxLength,
   Min,
+  MinLength,
   validateSync,
 } from "class-validator";
 
@@ -15,6 +17,8 @@ export type NodeEnvironment = (typeof NODE_ENVIRONMENTS)[number];
 const DEFAULT_PORT = 3000;
 const MAX_PORT = 65_535;
 const POSTGRES_URL = /^postgres(ql)?:\/\/.+/;
+const MIN_SECRET_LENGTH = 32;
+const MAX_SECRET_LENGTH = 256;
 
 /**
  * Environment variables of the API. Names and examples: apps/api/.env.example.
@@ -32,6 +36,29 @@ export class EnvironmentVariables {
   @IsString()
   @Matches(POSTGRES_URL)
   readonly DATABASE_URL!: string;
+
+  /** HS256 key of the access tokens (>= 32 characters). */
+  @IsString()
+  @MinLength(MIN_SECRET_LENGTH)
+  @MaxLength(MAX_SECRET_LENGTH)
+  readonly JWT_SECRET!: string;
+
+  /** HMAC key for one-time codes (>= 32 characters). */
+  @IsString()
+  @MinLength(MIN_SECRET_LENGTH)
+  @MaxLength(MAX_SECRET_LENGTH)
+  readonly CODE_HMAC_SECRET!: string;
+
+  /** Folder where the local mail outbox writes one .eml file per mail. */
+  @IsString()
+  readonly MAIL_OUTBOX_DIR: string = ".mail-outbox";
+
+  @IsString()
+  readonly MAIL_FROM: string = "GymBros <no-reply@gymbros.local>";
+
+  /** Folder for uploaded profile photos. */
+  @IsString()
+  readonly MEDIA_ROOT: string = ".media";
 }
 
 /** Thrown at startup. Names the invalid variables, never their values. */

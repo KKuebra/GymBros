@@ -15,7 +15,8 @@
     "test:integration": "NODE_OPTIONS=\"$NODE_OPTIONS --experimental-vm-modules\" jest --config test/jest-integration.json --runInBand",
     "prisma:generate": "prisma generate",
     "db:migrate:dev": "prisma migrate dev",
-    "db:migrate:deploy": "prisma migrate deploy"
+    "db:migrate:deploy": "prisma migrate deploy",
+    "db:seed": "node dist/database/seed/seed.js"
   },
   "dependencies": {
     "@gymbro/shared": "*",
