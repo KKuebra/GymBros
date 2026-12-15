@@ -13,6 +13,7 @@ import { MatchChatModule } from "./modules/match-chat/match-chat.module";
 import { MediaDeliveryModule } from "./modules/media-delivery/media-delivery.module";
 import { ProfileModule } from "./modules/profile/profile.module";
 import { SwipeModule } from "./modules/swipe/swipe.module";
+import { TrainingPostsModule } from "./modules/training-posts/training-posts.module";
 
 @Module({
   imports: [
@@ -30,6 +31,7 @@ import { SwipeModule } from "./modules/swipe/swipe.module";
     MediaDeliveryModule,
     SwipeModule,
     MatchChatModule,
+    TrainingPostsModule,
   ],
 })
 export class AppModule {}
