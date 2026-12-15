@@ -10,7 +10,8 @@ type Basis =
   | "peer of expo-router"
   | "peer of react-native-reanimated (stack ADR)"
   | "approved team setup (ESLint + react-hooks, stack ADR)"
-  | "explicit approval, 2026-12-10";
+  | "explicit approval, 2026-12-10"
+  | "explicit approval, 2026-12-15";
 
 // Every dependency of apps/mobile with its installed version and why it is
 // allowed (spec FR-17, docs/shared/tickets/GB-002/setup.md).
@@ -44,6 +45,14 @@ const ALLOWLIST: Record<string, { version: string; basis: Basis }> = {
   "eslint-plugin-react-hooks": {
     version: "7.1.1",
     basis: "approved team setup (ESLint + react-hooks, stack ADR)",
+  },
+  "@expo/vector-icons": {
+    version: "15.1.1",
+    basis: "explicit approval, 2026-12-15",
+  },
+  "@react-native-community/datetimepicker": {
+    version: "9.2.1",
+    basis: "explicit approval, 2026-12-15",
   },
   "@types/react": {
     version: "19.3.3",

@@ -1,7 +1,23 @@
+import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { useChatSummary } from "@/features/match-chat";
 import { color, fontSize } from "@/shared/theme";
+
+type IconName = keyof typeof Ionicons.glyphMap;
+
+/** Tab bar icon renderer; the tab bar passes the active/inactive colour. */
+function tabIcon(name: IconName) {
+  return function TabIcon({
+    color: tint,
+    size,
+  }: {
+    readonly color: string;
+    readonly size: number;
+  }) {
+    return <Ionicons name={name} size={size} color={tint} />;
+  };
+}
 
 export default function TabsLayout() {
   const { t } = useTranslation();
@@ -19,20 +35,32 @@ export default function TabsLayout() {
         tabBarActiveTintColor: color.accent.default,
         tabBarInactiveTintColor: color.text.secondary,
         tabBarLabelStyle: { fontSize: fontSize.caption },
-        tabBarIconStyle: { display: "none" },
       }}
     >
-      <Tabs.Screen name="swipe" options={{ title: t("tabs.swipe") }} />
-      <Tabs.Screen name="community" options={{ title: t("tabs.community") }} />
+      <Tabs.Screen
+        name="swipe"
+        options={{ title: t("tabs.swipe"), tabBarIcon: tabIcon("flame") }}
+      />
+      <Tabs.Screen
+        name="community"
+        options={{ title: t("tabs.community"), tabBarIcon: tabIcon("people") }}
+      />
       <Tabs.Screen
         name="matches"
         options={{
           title: t("tabs.matches"),
+          tabBarIcon: tabIcon("chatbubbles"),
           tabBarBadge: unread > 0 ? unread : undefined,
         }}
       />
-      <Tabs.Screen name="likes" options={{ title: t("tabs.likes") }} />
-      <Tabs.Screen name="me" options={{ title: t("tabs.profile") }} />
+      <Tabs.Screen
+        name="likes"
+        options={{ title: t("tabs.likes"), tabBarIcon: tabIcon("heart") }}
+      />
+      <Tabs.Screen
+        name="me"
+        options={{ title: t("tabs.profile"), tabBarIcon: tabIcon("person") }}
+      />
     </Tabs>
   );
 }
