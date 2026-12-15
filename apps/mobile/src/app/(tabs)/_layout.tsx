@@ -11,6 +11,7 @@ export default function TabsLayout() {
     <Tabs
       screenOptions={{
         headerShown: false,
+        sceneStyle: { backgroundColor: color.bg.default },
         tabBarStyle: {
           backgroundColor: color.surface.raised,
           borderTopColor: color.border.decorative,

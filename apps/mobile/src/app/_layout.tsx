@@ -1,6 +1,7 @@
-import { Stack } from "expo-router";
+import { Stack, ThemeProvider } from "expo-router";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 import { AppProviders } from "@/providers/AppProviders";
+import { navigationTheme } from "@/providers/navigation-theme";
 import { useSession } from "@/features/account";
 import { color } from "@/shared/theme";
 
@@ -32,9 +33,13 @@ function RootNavigator() {
 
 export default function RootLayout() {
   return (
-    <GestureHandlerRootView style={{ flex: 1 }}>
+    <GestureHandlerRootView
+      style={{ flex: 1, backgroundColor: color.bg.default }}
+    >
       <AppProviders>
-        <RootNavigator />
+        <ThemeProvider value={navigationTheme}>
+          <RootNavigator />
+        </ThemeProvider>
       </AppProviders>
     </GestureHandlerRootView>
   );
