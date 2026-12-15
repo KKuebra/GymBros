@@ -9,8 +9,13 @@ export type {
   LevelRating as Rating,
   Photo,
   TokenPair,
+  TrainingGoal,
 } from "@gymbro/shared";
-export { LEVEL_CATEGORIES as CATEGORIES, LEVELS } from "@gymbro/shared";
+export {
+  LEVEL_CATEGORIES as CATEGORIES,
+  LEVELS,
+  TRAINING_GOALS,
+} from "@gymbro/shared";
 
 /** The parts of a problem+json body the app reads. */
 export type ProblemDetails = Pick<

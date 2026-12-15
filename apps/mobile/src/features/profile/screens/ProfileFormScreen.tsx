@@ -56,7 +56,7 @@ function ProfileForm({
   const { t } = useTranslation();
   const router = useRouter();
   const form = useProfileForm(existing, () =>
-    mode === "edit" ? router.back() : router.replace("/"),
+    mode === "edit" ? router.back() : router.replace("/onboarding/goals"),
   );
   const { save } = form;
   const nameError = fieldErrorMessage(save.error, "displayName", t);

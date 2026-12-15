@@ -8,5 +8,6 @@ export type {
   ProblemField,
   Rating,
   TokenPair,
+  TrainingGoal,
 } from "./contract";
-export { CATEGORIES, LEVELS } from "./contract";
+export { CATEGORIES, LEVELS, TRAINING_GOALS } from "./contract";
