@@ -10,4 +10,5 @@ export * from "./contracts/gym.js";
 export * from "./contracts/level-form.js";
 export * from "./contracts/profile.js";
 export * from "./contracts/swipe.js";
+export * from "./contracts/training-goals.js";
 export * from "./contracts/match-chat.js";

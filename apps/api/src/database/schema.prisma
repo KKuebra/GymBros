@@ -39,6 +39,8 @@ model User {
   decisionsGot  SwipeDecision[] @relation("Target")
   matchMembers  MatchMember[]
   messages      Message[]
+  trainingGoals TrainingGoal[]
+  deckFilter    DeckFilter?
 
   @@map("users")
 }
@@ -212,4 +214,31 @@ model Message {
   @@unique([senderId, clientMessageId])
   @@index([matchId, createdAt(sort: Desc), id(sort: Desc)])
   @@map("messages")
+}
+
+// ---- training goals / deck filter ------------------------------------------
+
+model TrainingGoal {
+  userId    String   @map("user_id") @db.Uuid
+  goal      String
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, goal])
+  @@map("training_goals")
+}
+
+model DeckFilter {
+  userId    String   @id @map("user_id") @db.Uuid
+  category  String?
+  levelFrom String?  @map("level_from")
+  levelTo   String?  @map("level_to")
+  goals     String[] @default([])
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("deck_filters")
 }
