@@ -3,6 +3,7 @@ import type { TokenPair } from "@gymbro/shared";
 import { CurrentUser } from "../../common/auth/current-user.decorator";
 import type { AuthenticatedUser } from "../../common/auth/authenticated-user";
 import { Public } from "../../common/auth/public.decorator";
+import { AuthRateLimit } from "../../common/rate-limit/auth-rate-limit.decorator";
 import { AuthService } from "./auth.service";
 import { RefreshDto } from "./dto/refresh.dto";
 import { SignInDto } from "./dto/sign-in.dto";
@@ -12,6 +13,7 @@ export class AuthController {
   constructor(private readonly auth: AuthService) {}
 
   @Public()
+  @AuthRateLimit()
   @Post()
   @HttpCode(200)
   signIn(@Body() dto: SignInDto): Promise<TokenPair> {
@@ -19,6 +21,7 @@ export class AuthController {
   }
 
   @Public()
+  @AuthRateLimit()
   @Post("refresh")
   @HttpCode(200)
   refresh(@Body() dto: RefreshDto): Promise<TokenPair> {

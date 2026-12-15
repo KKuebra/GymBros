@@ -21,6 +21,8 @@ const POSTGRES_URL = /^postgres(ql)?:\/\/.+/;
 const MIN_SECRET_LENGTH = 32;
 const MAX_SECRET_LENGTH = 256;
 const DEFAULT_SMTP_PORT = 587;
+const DEFAULT_AUTH_RATE_LIMIT = 10;
+const DEFAULT_AUTH_RATE_WINDOW_SECONDS = 60;
 
 export const MAIL_TRANSPORTS = ["file", "smtp"] as const;
 export type MailTransport = (typeof MAIL_TRANSPORTS)[number];
@@ -83,6 +85,15 @@ export class EnvironmentVariables {
   @IsString()
   @MinLength(1)
   readonly SMTP_KEY!: string;
+
+  /** Requests per window and IP on the public sign-up and sign-in endpoints. */
+  @IsInt()
+  @Min(1)
+  readonly AUTH_RATE_LIMIT: number = DEFAULT_AUTH_RATE_LIMIT;
+
+  @IsInt()
+  @Min(1)
+  readonly AUTH_RATE_WINDOW_SECONDS: number = DEFAULT_AUTH_RATE_WINDOW_SECONDS;
 
   /** Folder where the local mail outbox writes one .eml file per mail. */
   @IsString()

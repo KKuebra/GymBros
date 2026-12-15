@@ -1,5 +1,6 @@
 import { Module } from "@nestjs/common";
 import { MailModule } from "./common/mail/mail.module";
+import { RateLimitModule } from "./common/rate-limit/rate-limit.module";
 import { ClockModule } from "./common/time/clock";
 import { AppConfigModule } from "./config/app-config.module";
 import { DatabaseModule } from "./database/database.module";
@@ -22,6 +23,7 @@ import { TrainingPostsModule } from "./modules/training-posts/training-posts.mod
     ClockModule,
     DatabaseModule,
     MailModule,
+    RateLimitModule,
     AuthModule,
     HealthModule,
     AccountModule,

@@ -22,6 +22,7 @@ const CODE_BY_STATUS: Readonly<Record<number, string>> = {
   403: "FORBIDDEN",
   404: "NOT_FOUND",
   413: "PAYLOAD_TOO_LARGE",
+  429: "RATE_LIMITED",
 };
 
 interface Resolved {
