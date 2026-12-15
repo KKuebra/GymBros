@@ -9,6 +9,11 @@ export interface LikeRow {
   readonly createdAt: Date;
 }
 
+export interface ReceivedLikeRow {
+  readonly swiperId: string;
+  readonly createdAt: Date;
+}
+
 /** Owns the `swipe_decisions` table. A decision changes only by a withdrawn like. */
 @Injectable()
 export class SwipeRepository {
@@ -61,6 +66,15 @@ export class SwipeRepository {
       where: { swiperId, decision: "like" },
       orderBy: [{ createdAt: "desc" }, { targetId: "desc" }],
       select: { targetId: true, createdAt: true },
+    });
+  }
+
+  /** Likes other people gave the target, newest first (decided or not). */
+  listLikesReceived(targetId: string): Promise<ReceivedLikeRow[]> {
+    return this.prisma.swipeDecision.findMany({
+      where: { targetId, decision: "like" },
+      orderBy: [{ createdAt: "desc" }, { swiperId: "desc" }],
+      select: { swiperId: true, createdAt: true },
     });
   }
 
