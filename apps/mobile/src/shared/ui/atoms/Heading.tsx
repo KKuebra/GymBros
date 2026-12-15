@@ -18,7 +18,7 @@ export function Heading({ children, level = 1 }: HeadingProps) {
 const styles = StyleSheet.create({
   title: {
     color: color.text.primary,
-    fontSize: fontSize.title2,
+    fontSize: fontSize.screenTitle,
     fontWeight: fontWeight.heavy,
     fontStyle: "italic",
   },

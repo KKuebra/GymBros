@@ -1,34 +1,45 @@
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
-import { LevelSummary } from "@/features/level-form";
-import { ProfilePhoto, ProfileTexts } from "@/features/profile";
-import { GoalSummary } from "@/features/training-goals";
+import { Pressable, StyleSheet, View } from "react-native";
+import { CoverPhoto } from "@/features/profile";
 import { color, radius, space } from "@/shared/theme";
-import { BodyText, Heading } from "@/shared/ui";
+import { PhotoScrim, RoundButton } from "@/shared/ui";
 import type { DeckCard } from "../api/swipe.api";
+import { CardInfo } from "./CardInfo";
 
-const PHOTO_SIZE = 280;
+type DeckCardViewProps = {
+  readonly card: DeckCard;
+  /** Opens the profile detail (tap on the card or the ⓘ button). */
+  readonly onOpen: () => void;
+};
 
-/** Name and details sit on a solid panel, never directly on the photo (styleguide §4). */
-export function DeckCardView({ card }: { readonly card: DeckCard }) {
+/** Variant A deck card: full-bleed photo, info on the dark scrim, ⓘ bottom right. */
+export function DeckCardView({ card, onOpen }: DeckCardViewProps) {
   const { t } = useTranslation();
   return (
     <View style={styles.card}>
-      <ProfilePhoto
-        name={card.displayName}
-        photo={card.photo}
-        size={PHOTO_SIZE}
-        variant="full"
-        shape="square"
-      />
-      <View style={styles.panel}>
-        <Heading>{card.displayName}</Heading>
-        <BodyText tone="secondary">
-          {t("swipe.gym", { name: card.gymName })}
-        </BodyText>
-        <LevelSummary ratings={card.ratings} />
-        <ProfileTexts details={card} />
-        <GoalSummary goals={card.goals} />
+      <Pressable
+        accessibilityRole="button"
+        accessibilityLabel={t("swipe.openProfileOf", {
+          name: card.displayName,
+        })}
+        onPress={onOpen}
+        style={StyleSheet.absoluteFill}
+      >
+        <CoverPhoto name={card.displayName} photo={card.photo} />
+        <PhotoScrim variant="card">
+          <View style={styles.info}>
+            <CardInfo card={card} mode="card" />
+          </View>
+        </PhotoScrim>
+      </Pressable>
+      <View style={styles.infoButton}>
+        <RoundButton
+          icon="information-circle-outline"
+          label={t("swipe.openProfile")}
+          variant="onPhoto"
+          size="s"
+          onPress={onOpen}
+        />
       </View>
     </View>
   );
@@ -36,17 +47,15 @@ export function DeckCardView({ card }: { readonly card: DeckCard }) {
 
 const styles = StyleSheet.create({
   card: {
-    alignItems: "center",
-    gap: space[3],
-    padding: space[4],
-    borderRadius: radius.l,
+    flex: 1,
+    overflow: "hidden",
+    borderRadius: radius.card,
     backgroundColor: color.surface.default,
   },
-  panel: {
-    alignSelf: "stretch",
-    gap: space[1],
-    padding: space[3],
-    borderRadius: radius.m,
-    backgroundColor: color.surface.raised,
+  info: {
+    paddingLeft: space[4],
+    paddingRight: space[8],
+    paddingBottom: space[4],
   },
+  infoButton: { position: "absolute", right: 14, bottom: space[4] },
 });

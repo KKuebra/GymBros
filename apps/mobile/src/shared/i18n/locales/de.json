@@ -11,7 +11,7 @@
   "tabs": {
     "swipe": "Swipen",
     "community": "Community",
-    "matches": "Matches",
+    "matches": "Chats",
     "profile": "Profil",
     "likes": "Geliked"
   },
@@ -134,7 +134,13 @@
       "3": "Du kannst dein Training gezielt an deine Ziele anpassen.",
       "open": "Mit diesen Antworten lässt sich dein Level noch nicht zuverlässig einschätzen."
     },
-    "summary": "{{sport}}: {{level}}"
+    "summary": "{{sport}}: {{level}}",
+    "short": {
+      "1": "Anfänger",
+      "2": "Erfahren",
+      "3": "Fortgeschritten",
+      "open": "Offen"
+    }
   },
   "profile": {
     "setupTitle": "Dein Profil",
@@ -210,13 +216,13 @@
     "like": "{{name}} liken",
     "skip": "{{name}} überspringen",
     "gym": "Studio: {{name}}",
-    "likedStamp": "LIKE",
-    "skippedStamp": "WEITER",
+    "likedStamp": "LET'S TRAIN",
+    "skippedStamp": "NOPE",
     "filter": {
       "title": "Swipe-Filter",
       "intro": "Zeige nur Leute, die zu deinem Training passen. Ohne Auswahl siehst du alle.",
       "change": "Filter ändern",
-      "none": "Kein Filter",
+      "none": "Keine Filter aktiv",
       "sport": "Sportart",
       "anySport": "Alle Sportarten",
       "level": "Level",
@@ -236,22 +242,39 @@
       "chipLevelRange": "{{from}} – {{to}}",
       "removeChip": "Filter {{label}} entfernen",
       "clearAll": "Alle löschen",
-      "open": "Filter"
+      "open": "Filter",
+      "openWithCount": "Filter, {{count}} aktiv"
     },
     "tutorial": {
-      "title": "So funktioniert's",
-      "like": "Nach rechts wischen oder ✓ tippen: „Will mit dir trainieren“.",
-      "skip": "Nach links wischen oder ✕ tippen: „Nein danke“.",
-      "details": "Alle Infos zur Person stehen auf der Karte. Scrolle nach unten für mehr.",
+      "nopeTitle": "NOPE",
+      "nopeText": "Nach links wischen: nächste Person",
+      "likeTitle": "LET'S TRAIN",
+      "likeText": "Nach rechts wischen: Du willst mit ihr oder ihm trainieren",
+      "tapHint": "Tippen: ganzes Profil ansehen",
       "dismiss": "Verstanden"
+    },
+    "seeks": "Sucht: {{focus}}",
+    "strongLabel": "Stark in:",
+    "openProfile": "Profil öffnen",
+    "openProfileOf": "Profil von {{name}} öffnen",
+    "detail": {
+      "close": "Profil schließen",
+      "seeking": "Sucht Partner für",
+      "strength": "Darin bin ich stark",
+      "goals": "ZIELE",
+      "levels": "LEVEL",
+      "empty": "Noch nichts eingetragen."
     }
   },
   "match": {
     "found": {
-      "title": "Es ist ein Match!",
+      "title": "LET'S\nTRAIN!",
       "text": "Du und {{name}} wollt zusammen trainieren.",
       "write": "Nachricht schreiben",
-      "keepSwiping": "Weiter swipen"
+      "keepSwiping": "Weiter swipen",
+      "textStart": "Du und ",
+      "textEnd": " wollt zusammen trainieren.",
+      "photoMe": "Dein Profilfoto"
     },
     "list": {
       "title": "Matches",
@@ -306,10 +329,20 @@
       "segment": "Mich geliked",
       "empty": "Gerade hat dich niemand geliked, auf den du noch nicht reagiert hast.",
       "likeBack": "Zurück liken",
-      "skip": "Weiter"
+      "skip": "Weiter",
+      "likeBackOf": "{{name}} zurück liken",
+      "skipOf": "{{name}} ausblenden",
+      "count_one": "1 Person",
+      "count_other": "{{count}} Leute",
+      "wants_one": " will mit dir trainieren. Like zurück = Match.",
+      "wants_other": " wollen mit dir trainieren. Like zurück = Match."
     },
     "sent": {
-      "segment": "Von mir geliked"
-    }
+      "segment": "Von mir geliked",
+      "count_one": "1 Person",
+      "count_other": "{{count}} Leute",
+      "liked": " von dir geliked."
+    },
+    "withdrawOf": "Like für {{name}} zurücknehmen"
   }
 }

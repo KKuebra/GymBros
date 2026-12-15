@@ -361,6 +361,16 @@ yellow action per screen where it is a call to action, the logo always has both 
 | `color.cat.func` | `#FB923C` | sport dot, Functional (CrossFit, HYROX) |
 | `color.cat.cali` | `#4ADE80` | sport dot, Calisthenics |
 | `color.cat.fit` | `#E5E7EB` | sport dot, Allgemeines Fitnesstraining |
+| `color.scrim.strong` | `rgba(0,0,0,0.96)` | bottom stop of the photo scrim gradient (12.4) |
+| `color.scrim.text` | `rgba(0,0,0,0.9)` | scrim gradient stop at the top of the text zone; everything below is at least this dark |
+| `color.scrim.fade` | `rgba(0,0,0,0.55)` | middle stop of the fade above the text zone (no text there) |
+| `color.scrim.clear` | `rgba(0,0,0,0)` | top stop of the fade |
+| `color.onPhoto.dotOff` | `rgba(255,255,255,0.4)` | inactive photo dots on the deck card |
+| `color.overlay.tutorial` | `rgba(0,0,0,0.86)` | swipe tutorial overlay |
+| `color.overlay.hint` | `rgba(0,0,0,0.8)` | hint pill in the tutorial |
+| `color.overlay.dim` | `rgba(0,0,0,0.65)` | dims the blurred photo behind the match dialog |
+| `color.tutorial.nope` | `rgba(255,255,255,0.12)` | left tutorial half (flat fill, 12.4) |
+| `color.tutorial.like` | `rgba(255,230,0,0.2)` | right tutorial half (flat fill, 12.4) |
 | `radius.card` | 16 | deck card and profile hero corners |
 | `radius.tile` | 14 | liked grid tiles |
 | `size.btn.round.l / m / s` | 68 / 48 / 44 | ✕ ✓ buttons, profile action row / info button on the card and close button / tile buttons |
@@ -528,3 +538,6 @@ Do not use `opacity` on a parent view for the scrim (it would also fade the text
 - 2026-12-15 v1.7: design variant A "Fullbleed" chosen by Kübra (section 12: tokens, type sizes, Ionicons set, deck card, profile detail, sticky filter bar, swipe tutorial, match dialog, liked lists, tab bar, React Native implementation). Section 4 rule 6 changed: text on photos may sit on a dark gradient with alpha >= 0.90 behind the text. Short level names on cards and chips, full names in profile and filter sheet. Sport colours only as dots. Icon-only swipe buttons and stamps "LET'S TRAIN" / "NOPE". "Geliked" shown openly. Logo rule unchanged. Open: `expo-linear-gradient` and `@expo/vector-icons` are not in the tech-stack ADR (fallback and note in 12.4). v1.5 and v1.6 were not recorded here.
 - 2026-12-15 v1.8: Deck card from variant B (Kübra 2026-12-15): photo on top (all remaining height, about 60 %), fixed stat panel below with max. 2 sport rows (emoji tile, short name, level bars, short level word), max. 3 goal tiles with Ionicons, "Stark in" on one line; "Sucht"-pill on the photo; name and gym on a scrim; stamps over the whole card; round ✕ / ✓ (68) with a small round ⓘ (48) between them. Everything else stays variant A. Text-on-gradient rule now only for name and gym on the card, profile hero and liked tiles; sport badges with glass fill only in the hero. `@expo/vector-icons` (Ionicons) and `@react-native-community/datetimepicker` approved by Kübra 2026-12-15 (ADR addendum on branch `docs/m2-specs`); `expo-linear-gradient` and `expo-blur` stay unapproved (stacked-View fallback unchanged).
 - 2026-12-15 v1.9: Back to pure variant A for the deck card (Kübra 2026-12-15, "mach einfach alles A ohne zu mixen"); v1.8 B card withdrawn. Section 12.3 deck card is again the full-bleed card of variant A: photo dots, yellow "Sucht"-pill, name, gym, sport badges with level bars, goal icons, "Stark in" (max. 2 lines) on the gradient, info button on the card (bottom right), stamps "LET'S TRAIN" / "NOPE", round icon-only ✕ / ✓ (68) without a button between them. Text-on-gradient rule scope again card, profile hero and liked tiles; glass badges as in A. StatPanel, SportRow and GoalTile removed from the inventory. Unchanged: `@expo/vector-icons` (Ionicons) and `@react-native-community/datetimepicker` approved; `expo-linear-gradient` (answer pending) and `expo-blur` unapproved, the stacked-View fallback is the default and a later switch to `expo-linear-gradient` changes only `PhotoScrim`.
+- 2026-12-15 v1.10 (implementation): the overlay values already described in 12.3 and 12.4 (scrim
+  gradient stops, photo dots, tutorial overlay and halves, hint pill, match dim) get token names in
+  the 12.1 table, so the app theme stays the only place for colour values. No visual change.

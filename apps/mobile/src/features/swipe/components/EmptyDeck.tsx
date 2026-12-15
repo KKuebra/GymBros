@@ -1,6 +1,9 @@
 import { useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
-import { Screen, StateView } from "@/shared/ui";
+import { StyleSheet } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { color } from "@/shared/theme";
+import { StateView } from "@/shared/ui";
 import type { DeckFilter } from "../api/deck-filter.api";
 import type { EmptyReason } from "../api/swipe.api";
 import { FilterBar } from "./FilterBar";
@@ -17,7 +20,7 @@ export function EmptyDeck({ reason, filter, onReload }: EmptyDeckProps) {
   const router = useRouter();
   const tooNarrow = reason === "NO_ONE_FITS_FILTER";
   return (
-    <Screen scroll={false}>
+    <SafeAreaView edges={["top"]} style={styles.screen}>
       <FilterBar filter={filter} />
       <StateView
         kind="empty"
@@ -25,6 +28,10 @@ export function EmptyDeck({ reason, filter, onReload }: EmptyDeckProps) {
         actionLabel={t(tooNarrow ? "swipe.filter.change" : "swipe.refresh")}
         onAction={tooNarrow ? () => router.push("/deck-filter") : onReload}
       />
-    </Screen>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: { flex: 1, backgroundColor: color.bg.default },
+});

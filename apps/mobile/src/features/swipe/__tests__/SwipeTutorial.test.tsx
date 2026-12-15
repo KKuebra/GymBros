@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { SafeAreaProvider } from "react-native-safe-area-context";
 import "@/shared/i18n";
 import { markTutorialSeen } from "../model/tutorial-store";
 import { SwipeTutorial } from "../components/SwipeTutorial";
@@ -9,15 +10,28 @@ jest.mock("../model/tutorial-store", () => ({
   markTutorialSeen: jest.fn(() => Promise.resolve()),
 }));
 
-const renderTutorial = () => render(<SwipeTutorial />);
+const METRICS = {
+  frame: { x: 0, y: 0, width: 390, height: 844 },
+  insets: { top: 0, left: 0, right: 0, bottom: 0 },
+};
+
+const renderTutorial = () =>
+  render(
+    <SafeAreaProvider initialMetrics={METRICS}>
+      <SwipeTutorial />
+    </SafeAreaProvider>,
+  );
 
 describe("SwipeTutorial", () => {
   it("explains the gestures on first use and stores the dismissal", async () => {
     mockSeen.mockReturnValue(false);
     await renderTutorial();
 
-    expect(await screen.findByText(/Will mit dir trainieren/)).toBeTruthy();
-    expect(screen.getByText(/Nein danke/)).toBeTruthy();
+    expect(
+      await screen.findByText(/Nach rechts wischen: Du willst/),
+    ).toBeTruthy();
+    expect(screen.getByText(/Nach links wischen: nächste Person/)).toBeTruthy();
+    expect(screen.getByText("Tippen: ganzes Profil ansehen")).toBeTruthy();
 
     await fireEvent.press(screen.getByText("Verstanden"));
 

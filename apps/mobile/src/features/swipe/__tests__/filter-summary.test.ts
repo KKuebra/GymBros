@@ -14,7 +14,7 @@ const labels = (filter: DeckFilter): string[] =>
   describeFilter(filter, i18n.t).map((chip) => chip.label);
 
 describe("describeFilter", () => {
-  it("names sport, level range (by level names) and goals as chips", () => {
+  it("names sport, level range (by short level names) and goals as chips", () => {
     const filter: DeckFilter = {
       ...NO_FILTER,
       sportId: "bodybuilding",
@@ -24,8 +24,8 @@ describe("describeFilter", () => {
     };
 
     expect(labels(filter)).toEqual([
-      "Bodybuilding / Muskelaufbau",
-      "Mit Trainingserfahrung – Fortgeschritten",
+      "Bodybuilding",
+      "Erfahren – Fortgeschritten",
       "Muskelaufbau",
       "Kraft",
     ]);
@@ -41,7 +41,7 @@ describe("describeFilter", () => {
     expect(labels(filter)).toEqual(["Kampfsport · Boxen"]);
   });
 
-  it("names a one-level range once by its level name", () => {
+  it("names a one-level range once by its short level name", () => {
     const filter: DeckFilter = {
       ...NO_FILTER,
       sportId: "martial",
@@ -50,6 +50,20 @@ describe("describeFilter", () => {
     };
 
     expect(labels(filter)).toEqual(["Kampfsport", "Fortgeschritten"]);
+  });
+
+  it("leads the sport chip with its emoji and goal chips with their goal", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportId: "martial",
+      disciplineId: "bjj",
+      goals: ["strength"],
+    };
+
+    expect(describeFilter(filter, i18n.t).map((chip) => chip.lead)).toEqual([
+      { kind: "emoji", emoji: "🥋" },
+      { kind: "goal", goal: "strength" },
+    ]);
   });
 
   it("lists only goals when no sport is chosen", () => {
