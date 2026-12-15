@@ -1,7 +1,8 @@
 import type { TFunction } from "i18next";
 import { levelKey, sportDisplay } from "@/features/level-form";
-import type { TrainingGoal } from "@/shared/api";
+import type { SportId, TrainingGoal } from "@/shared/api";
 import type { DeckFilter } from "../api/deck-filter.api";
+import { disciplineIdsOf } from "./filter-form";
 
 /** What a chip shows in front of its label: the sport emoji or the goal icon. */
 export type ChipLead =
@@ -16,26 +17,59 @@ export type FilterChip = {
   readonly lead: ChipLead;
 };
 
-const SPORT_KEY = "sport";
+const SPORT_KEY_PREFIX = "sport:";
+const MORE_SPORTS_KEY = "sports:more";
 const LEVEL_KEY = "level";
 const GOAL_KEY_PREFIX = "goal:";
 const NO_LEAD: ChipLead = { kind: "none" };
+/** More sports than this collapse into one "+N" chip so the bar stays short. */
+const MAX_SPORT_CHIPS = 3;
+/** More chosen disciplines than this are summarised as "Boxen, Muay Thai +1". */
+const MAX_NAMED_DISCIPLINES = 2;
 
-/** "HYROX", or "Kampfsport · Boxen" with a discipline (short names, styleguide §12). */
-function describeSport(filter: DeckFilter): FilterChip[] {
-  if (filter.sportId === null) return [];
-  const sport = sportDisplay(filter.sportId, null);
-  const discipline = sportDisplay(filter.sportId, filter.disciplineId);
+function chosenDisciplines(filter: DeckFilter, sportId: SportId): string[] {
+  const ofSport = disciplineIdsOf(sportId);
+  return filter.disciplineIds.filter((id) => ofSport.includes(id));
+}
+
+/** "Boxen, Muay Thai" or "Boxen, Muay Thai +2" (short names, styleguide §12). */
+function nameDisciplines(sportId: SportId, ids: readonly string[]): string {
+  const named = ids
+    .slice(0, MAX_NAMED_DISCIPLINES)
+    .map((id) => sportDisplay(sportId, id).shortName)
+    .join(", ");
+  const rest = ids.length - MAX_NAMED_DISCIPLINES;
+  return rest > 0 ? `${named} +${rest}` : named;
+}
+
+/** "HYROX", or "Kampfsport: Boxen, Muay Thai" when disciplines are chosen. */
+function describeSport(filter: DeckFilter, sportId: SportId): FilterChip {
+  const sport = sportDisplay(sportId, null);
+  const disciplines = chosenDisciplines(filter, sportId);
+  const [only] = disciplines;
+  const emoji =
+    disciplines.length === 1 && only !== undefined
+      ? sportDisplay(sportId, only).emoji
+      : sport.emoji;
   const label =
-    filter.disciplineId === null
+    disciplines.length === 0
       ? sport.shortName
-      : `${sport.shortName} · ${discipline.shortName}`;
+      : `${sport.shortName}: ${nameDisciplines(sportId, disciplines)}`;
+  return {
+    key: `${SPORT_KEY_PREFIX}${sportId}`,
+    label,
+    lead: { kind: "emoji", emoji },
+  };
+}
+
+function describeSports(filter: DeckFilter): FilterChip[] {
+  const shown = filter.sportIds.slice(0, MAX_SPORT_CHIPS);
+  const chips = shown.map((sportId) => describeSport(filter, sportId));
+  const hidden = filter.sportIds.length - shown.length;
+  if (hidden <= 0) return chips;
   return [
-    {
-      key: SPORT_KEY,
-      label,
-      lead: { kind: "emoji", emoji: discipline.emoji },
-    },
+    ...chips,
+    { key: MORE_SPORTS_KEY, label: `+${hidden}`, lead: NO_LEAD },
   ];
 }
 
@@ -54,26 +88,47 @@ function describeLevelRange(filter: DeckFilter, t: TFunction): FilterChip[] {
   return [{ key: LEVEL_KEY, label, lead: NO_LEAD }];
 }
 
-/** The filter as chips: sport (with discipline), level range, then one chip per goal. */
+/** The filter as chips: one per sport (with disciplines), level range, then one chip per goal. */
 export function describeFilter(filter: DeckFilter, t: TFunction): FilterChip[] {
   const goals = filter.goals.map((goal): FilterChip => ({
     key: `${GOAL_KEY_PREFIX}${goal}`,
     label: t(`goals.label.${goal}`),
     lead: { kind: "goal", goal },
   }));
-  return [...describeSport(filter), ...describeLevelRange(filter, t), ...goals];
+  return [
+    ...describeSports(filter),
+    ...describeLevelRange(filter, t),
+    ...goals,
+  ];
 }
 
-/** The filter without one chip; dropping the sport drops its discipline and level range too. */
+/** Drops sports and their disciplines; without a sport left the level range goes too. */
+function withoutSports(
+  filter: DeckFilter,
+  dropped: readonly SportId[],
+): DeckFilter {
+  const droppedDisciplines = dropped.flatMap(disciplineIdsOf);
+  const sportIds = filter.sportIds.filter((id) => !dropped.includes(id));
+  const range = sportIds.length === 0 ? { levelFrom: null, levelTo: null } : {};
+  return {
+    ...filter,
+    sportIds,
+    disciplineIds: filter.disciplineIds.filter(
+      (id) => !droppedDisciplines.includes(id),
+    ),
+    ...range,
+  };
+}
+
+/** The filter without one chip; dropping a sport drops its disciplines (and the range with the last sport). */
 export function removeChip(filter: DeckFilter, key: string): DeckFilter {
-  if (key === SPORT_KEY)
-    return {
-      ...filter,
-      sportId: null,
-      disciplineId: null,
-      levelFrom: null,
-      levelTo: null,
-    };
+  if (key === MORE_SPORTS_KEY)
+    return withoutSports(filter, filter.sportIds.slice(MAX_SPORT_CHIPS));
+  if (key.startsWith(SPORT_KEY_PREFIX))
+    return withoutSports(
+      filter,
+      filter.sportIds.filter((id) => `${SPORT_KEY_PREFIX}${id}` === key),
+    );
   if (key === LEVEL_KEY) return { ...filter, levelFrom: null, levelTo: null };
   return {
     ...filter,

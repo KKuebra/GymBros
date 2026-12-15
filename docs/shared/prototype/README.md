@@ -84,14 +84,19 @@ profile -> "Level ändern". Texts and rules: [`docs/shared/reference/level-asses
 sports without answers (strength -> Powerlifting, boxing -> Kampfsport · Boxen, cardio -> Laufen / Ausdauer ·
 Mehrere Ausdauersportarten).
 
-**Swipe filter:** **Swipen** tab -> "Filter ändern": Sportart (the questionnaire sports), then either
-"Jedes Level" or "Level eingrenzen" (von/bis), plus Trainingsziele (at least one shared goal). For Kampfsport and
-Laufen / Ausdauer a **Disziplin** can be chosen (or "Alle Disziplinen"): then only people who assessed exactly
-that discipline show up, and the level range applies to it. People with "Level noch offen" show up for a sport
-without level range, but not once a range is set (team decision). The active filter is shown as **chips** above
-the cards (e.g. "🥊 Kampfsport · Boxen", "Erfahren – Fortgeschritten", goals with their icon; chips use the short
-level names, the filter sheet the full ones): tap a chip to drop it, or "Filter" (with the number of active
-filters) to open the filter sheet. The bar never scrolls away; without a filter it reads "Keine Filter aktiv". Try Kampfsport · Boxen, or Bodybuilding with level von "Mit Trainingserfahrung" bis "Fortgeschritten".
+**Swipe filter:** **Swipen** tab -> "Filter ändern": Sportarten as multi-select chips ("Alle Sportarten" is
+selected while none is picked; tapping it clears the choice). People match if they assessed **at least one** chosen
+sport. For every chosen sport with disciplines (Kampfsport, Laufen / Ausdauer) its **Disziplin** chips appear,
+grouped under the sport name and multi-select: no discipline chosen = the whole sport, some chosen = only
+people who assessed exactly those. Deselecting a sport drops its disciplines. Without a sport the level range is
+not offered (it needs one); with sports it is "Jedes Level" or "Level eingrenzen" (von/bis) and applies to the
+chosen sports and disciplines. Plus Trainingsziele (at least one shared goal). People with "Level noch offen"
+show up without a level range, but not once a range is set (team decision). The active filter is shown as
+**chips** above the cards (one per sport, e.g. "🥊 Kampfsport: Boxen, Muay Thai", "🏁 HYROX"; more than two
+disciplines read "Boxen, Muay Thai +2", more than three sports end in a "+2" chip; then the level range by short
+level names and goals with their icon): tap a chip to drop it, or "Filter" (with the number of active filters) to
+open the filter sheet. The bar never scrolls away; without a filter it reads "Keine Filter aktiv". Try Kampfsport
+(Boxen + Muay Thai) together with HYROX, or Bodybuilding with level von "Mit Trainingserfahrung" bis "Fortgeschritten".
 
 **Profile texts:** onboarding profile step and **Profil** -> "Name, Foto und Texte ändern" (all optional):
 "Darin bin ich stark" (max 80 characters) and "Suche Partner für" (sports/disciplines to pick plus a free text,

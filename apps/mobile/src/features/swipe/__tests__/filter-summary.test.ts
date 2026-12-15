@@ -3,8 +3,8 @@ import type { DeckFilter } from "../api/deck-filter.api";
 import { describeFilter, removeChip } from "../model/filter-summary";
 
 const NO_FILTER: DeckFilter = {
-  sportId: null,
-  disciplineId: null,
+  sportIds: [],
+  disciplineIds: [],
   levelFrom: null,
   levelTo: null,
   goals: [],
@@ -17,7 +17,7 @@ describe("describeFilter", () => {
   it("names sport, level range (by short level names) and goals as chips", () => {
     const filter: DeckFilter = {
       ...NO_FILTER,
-      sportId: "bodybuilding",
+      sportIds: ["bodybuilding"],
       levelFrom: 2,
       levelTo: 3,
       goals: ["muscle_gain", "strength"],
@@ -31,20 +31,57 @@ describe("describeFilter", () => {
     ]);
   });
 
-  it("joins sport and discipline in one chip", () => {
+  it("shows one chip per sport", () => {
+    expect(labels({ ...NO_FILTER, sportIds: ["hyrox", "martial"] })).toEqual([
+      "HYROX",
+      "Kampfsport",
+    ]);
+  });
+
+  it("lists the chosen disciplines behind their sport", () => {
     const filter: DeckFilter = {
       ...NO_FILTER,
-      sportId: "martial",
-      disciplineId: "boxing",
+      sportIds: ["martial", "hyrox"],
+      disciplineIds: ["boxing", "muaythai"],
     };
 
-    expect(labels(filter)).toEqual(["Kampfsport · Boxen"]);
+    expect(labels(filter)).toEqual(["Kampfsport: Boxen, Muay Thai", "HYROX"]);
+  });
+
+  it("summarises more than two disciplines with +N", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportIds: ["martial"],
+      disciplineIds: ["boxing", "muaythai", "bjj", "judo"],
+    };
+
+    expect(labels(filter)).toEqual(["Kampfsport: Boxen, Muay Thai +2"]);
+  });
+
+  it("collapses sports beyond the third into one +N chip", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportIds: [
+        "fitness",
+        "bodybuilding",
+        "powerlifting",
+        "crossfit",
+        "hyrox",
+      ],
+    };
+
+    expect(labels(filter)).toEqual([
+      "Fitness",
+      "Bodybuilding",
+      "Powerlifting",
+      "+2",
+    ]);
   });
 
   it("names a one-level range once by its short level name", () => {
     const filter: DeckFilter = {
       ...NO_FILTER,
-      sportId: "martial",
+      sportIds: ["martial"],
       levelFrom: 3,
       levelTo: 3,
     };
@@ -52,16 +89,17 @@ describe("describeFilter", () => {
     expect(labels(filter)).toEqual(["Kampfsport", "Fortgeschritten"]);
   });
 
-  it("leads the sport chip with its emoji and goal chips with their goal", () => {
+  it("leads a sport chip with its emoji, or the discipline emoji for a single discipline", () => {
     const filter: DeckFilter = {
       ...NO_FILTER,
-      sportId: "martial",
-      disciplineId: "bjj",
+      sportIds: ["martial", "hyrox"],
+      disciplineIds: ["bjj"],
       goals: ["strength"],
     };
 
     expect(describeFilter(filter, i18n.t).map((chip) => chip.lead)).toEqual([
       { kind: "emoji", emoji: "🥋" },
+      { kind: "emoji", emoji: "🏁" },
       { kind: "goal", goal: "strength" },
     ]);
   });
@@ -75,18 +113,41 @@ describe("describeFilter", () => {
 
 describe("removeChip", () => {
   const filter: DeckFilter = {
-    sportId: "martial",
-    disciplineId: "boxing",
+    sportIds: ["hyrox", "martial"],
+    disciplineIds: ["boxing"],
     levelFrom: 1,
     levelTo: 2,
     goals: ["strength", "endurance"],
   };
 
-  it("drops discipline and level range together with the sport", () => {
-    expect(removeChip(filter, "sport")).toEqual({
-      ...NO_FILTER,
-      goals: ["strength", "endurance"],
+  it("drops a sport with its disciplines and keeps the other sport and the range", () => {
+    expect(removeChip(filter, "sport:martial")).toEqual({
+      ...filter,
+      sportIds: ["hyrox"],
+      disciplineIds: [],
     });
+  });
+
+  it("drops the level range together with the last sport", () => {
+    const single = removeChip(
+      removeChip(filter, "sport:martial"),
+      "sport:hyrox",
+    );
+
+    expect(single).toEqual({ ...NO_FILTER, goals: ["strength", "endurance"] });
+  });
+
+  it("drops the sports hidden behind the +N chip", () => {
+    const many: DeckFilter = {
+      ...NO_FILTER,
+      sportIds: ["fitness", "bodybuilding", "powerlifting", "crossfit"],
+    };
+
+    expect(removeChip(many, "sports:more").sportIds).toEqual([
+      "fitness",
+      "bodybuilding",
+      "powerlifting",
+    ]);
   });
 
   it("drops only the level range", () => {

@@ -2,7 +2,6 @@ import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
-import { errorMessage } from "@/shared/lib";
 import { color, space } from "@/shared/theme";
 import {
   BodyText,
@@ -18,6 +17,7 @@ import type { DeckFilter } from "../api/deck-filter.api";
 import { GoalFilterFields } from "../components/GoalFilterFields";
 import { SportFilterFields } from "../components/SportFilterFields";
 import { useDeckFilter, useSaveDeckFilter } from "../hooks/useDeckFilter";
+import { filterErrorMessage } from "../model/filter-error";
 import {
   filterFromForm,
   formFromFilter,
@@ -51,7 +51,7 @@ function FilterEditor({ stored }: { readonly stored: DeckFilter | null }) {
   const failure = save.error ?? clear.error;
   const error = rangeValid
     ? failure
-      ? errorMessage(failure, t)
+      ? filterErrorMessage(failure, t)
       : undefined
     : t("swipe.filter.rangeInvalid");
   return (

@@ -1,13 +1,18 @@
 import { useTranslation } from "react-i18next";
+import { StyleSheet, Text, View } from "react-native";
 import { sportDisplay } from "@/features/level-form";
 import { SPORTS, TRAINING_LEVELS } from "@/shared/api";
-import type { SportId, TrainingLevel } from "@/shared/api";
-import { BodyText, ChoiceGroup } from "@/shared/ui";
+import type { Sport, TrainingLevel } from "@/shared/api";
+import { color, fontSize, fontWeight, space } from "@/shared/theme";
+import { BodyText, ChoiceGroup, OptionChip } from "@/shared/ui";
 import type { ChoiceOption } from "@/shared/ui";
+import {
+  clearSports,
+  toggleDiscipline,
+  toggleSport,
+} from "../model/filter-form";
 import type { FilterForm, LevelMode } from "../model/filter-form";
 
-const ANY = "any";
-type SportChoice = SportId | typeof ANY;
 /** ChoiceGroup works on strings; levels travel as "1" | "2" | "3" inside the screen. */
 type LevelChoice = `${TrainingLevel}`;
 
@@ -73,64 +78,109 @@ function LevelFields({ form, onChange }: SportFilterFieldsProps) {
   );
 }
 
-function DisciplineFields({ form, onChange }: SportFilterFieldsProps) {
-  const { t } = useTranslation();
-  const sport = SPORTS.find((candidate) => candidate.id === form.sportId);
-  if (sport?.disciplines === undefined) return null;
-  const options: ChoiceOption<string>[] = [
-    { value: ANY, label: t("swipe.filter.anyDiscipline") },
-    ...sport.disciplines.map(({ id }) => {
-      const discipline = sportDisplay(sport.id, id);
-      return {
-        value: id,
-        label: `${discipline.emoji} ${discipline.shortName}`,
-      };
-    }),
-  ];
+function SportDisciplines({
+  sport,
+  form,
+  onChange,
+}: SportFilterFieldsProps & { readonly sport: Sport }) {
+  const look = sportDisplay(sport.id, null);
   return (
-    <ChoiceGroup<string>
-      layout="chips"
-      title={t("swipe.filter.discipline")}
-      options={options}
-      selected={form.disciplineId ?? ANY}
-      onSelect={(choice) =>
-        onChange({ ...form, disciplineId: choice === ANY ? undefined : choice })
-      }
-    />
+    <View style={styles.group}>
+      <Text style={styles.groupTitle}>{look.shortName}</Text>
+      <View style={styles.chips}>
+        {(sport.disciplines ?? []).map(({ id }) => {
+          const discipline = sportDisplay(sport.id, id);
+          return (
+            <OptionChip
+              key={id}
+              label={`${discipline.emoji} ${discipline.shortName}`}
+              role="checkbox"
+              selected={form.disciplineIds.includes(id)}
+              onPress={() => onChange(toggleDiscipline(form, id))}
+            />
+          );
+        })}
+      </View>
+    </View>
   );
 }
 
-/** Sport (or "all"), its discipline and an optional level range. */
+/** One discipline group per chosen sport that has disciplines; none chosen = the whole sport. */
+function DisciplineFields({ form, onChange }: SportFilterFieldsProps) {
+  const { t } = useTranslation();
+  const withDisciplines = SPORTS.filter(
+    (sport) =>
+      form.sportIds.includes(sport.id) && sport.disciplines !== undefined,
+  );
+  if (withDisciplines.length === 0) return null;
+  return (
+    <View style={styles.group}>
+      <Text style={styles.title}>{t("swipe.filter.discipline")}</Text>
+      <BodyText tone="secondary">{t("swipe.filter.disciplineHint")}</BodyText>
+      {withDisciplines.map((sport) => (
+        <SportDisciplines
+          key={sport.id}
+          sport={sport}
+          form={form}
+          onChange={onChange}
+        />
+      ))}
+    </View>
+  );
+}
+
+/** Sports as multi-select chips ("Alle" = none chosen), their disciplines and an optional level range. */
 export function SportFilterFields({ form, onChange }: SportFilterFieldsProps) {
   const { t } = useTranslation();
-  const sports: ChoiceOption<SportChoice>[] = [
-    { value: ANY, label: t("swipe.filter.anySport") },
-    ...SPORTS.map((sport) => {
-      const look = sportDisplay(sport.id, null);
-      return { value: sport.id, label: `${look.emoji} ${look.shortName}` };
-    }),
-  ];
   return (
     <>
-      <ChoiceGroup<SportChoice>
-        layout="chips"
-        title={t("swipe.filter.sport")}
-        options={sports}
-        selected={form.sportId ?? ANY}
-        onSelect={(choice) =>
-          onChange({
-            ...form,
-            sportId: choice === ANY ? undefined : choice,
-            disciplineId: undefined,
-          })
-        }
-      />
-      {form.sportId !== undefined && (
-        <>
-          <DisciplineFields form={form} onChange={onChange} />
-          <LevelFields form={form} onChange={onChange} />
-        </>
+      <View style={styles.group}>
+        <Text style={styles.title}>{t("swipe.filter.sport")}</Text>
+        <BodyText tone="secondary">{t("swipe.filter.sportHint")}</BodyText>
+        <View style={styles.chips}>
+          <OptionChip
+            label={t("swipe.filter.anySport")}
+            role="checkbox"
+            selected={form.sportIds.length === 0}
+            onPress={() => onChange(clearSports(form))}
+          />
+          {SPORTS.map((sport) => {
+            const look = sportDisplay(sport.id, null);
+            return (
+              <OptionChip
+                key={sport.id}
+                label={`${look.emoji} ${look.shortName}`}
+                role="checkbox"
+                selected={form.sportIds.includes(sport.id)}
+                onPress={() => onChange(toggleSport(form, sport.id))}
+              />
+            );
+          })}
+        </View>
+      </View>
+      <DisciplineFields form={form} onChange={onChange} />
+      {form.sportIds.length > 0 ? (
+        <LevelFields form={form} onChange={onChange} />
+      ) : (
+        <BodyText tone="secondary">
+          {t("swipe.filter.levelNeedsSport")}
+        </BodyText>
       )}
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  group: { gap: space[2] },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: space[2] },
+  title: {
+    color: color.text.primary,
+    fontSize: fontSize.title3,
+    fontWeight: fontWeight.semibold,
+  },
+  groupTitle: {
+    color: color.text.secondary,
+    fontSize: fontSize.caption,
+    fontWeight: fontWeight.semibold,
+  },
+});
