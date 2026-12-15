@@ -68,7 +68,13 @@ development only.
 ## 5. Click through
 
 Register (birth date `TT.MM.JJJJ`, 18+) -> verification code -> gym (pick **Demo Gym Mitte**, or tick Wellpass instead) ->
-level form -> profile (name, photo optional) -> swipe -> match -> matches tab -> chat.
+level form -> profile (name, photo optional) -> training goals (optional) -> swipe -> match -> matches tab -> chat.
+
+Try the new parts: **Swipen** tab -> "Filter ändern" (Trainingsart, Level von/bis, Trainingsziele; e.g.
+Bodybuilding only), **Geliked** tab ("Von mir geliked": every like, withdraw with "Zurücknehmen"),
+**Profil** tab -> "Trainingsziele ändern". Demo users carry goals and different sports (Jonas, Tim,
+Emma do Bodybuilding). After pulling this branch run `npm run db:migrate:deploy -w @gymbro/api`; re-run
+`npm run db:seed -w @gymbro/api` to give the demo users their goals.
 
 **Verification code:** no mail is sent. Print the code of the newest mail in the outbox:
 
@@ -102,7 +108,7 @@ curl -s localhost:3000/v1/matches -H "Authorization: Bearer $TOKEN"
 ## Behaviour to know
 
 - **Chat is polled** every 3 s (no sockets in the prototype). Not built: password reset,
-  account deletion, deck filter, photo posts, push.
+  account deletion, photo posts, push.
 - Tokens live in `expo-secure-store`; a 401 triggers one token refresh and a retry.
 - Uploaded photos: `apps/api/.media/`; mails: `apps/api/.mail-outbox/` (both git-ignored).
 

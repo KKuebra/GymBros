@@ -23,7 +23,9 @@
   except `userId` inside deck cards (needed to swipe).
 
 Constants (`@gymbro/shared`): categories `bodybuilding | boxing | cardio | strength`, levels
-`beginner | intermediate | pro`, `CURRENT_TERMS_VERSION = "2026-12-draft"`.
+`beginner | intermediate | pro`, training goals `muscle_gain | strength | weight_loss | endurance | mobility | competition_prep | general_fitness`
+(German labels in the app: Muskelaufbau, Kraft, Abnehmen, Ausdauer, Beweglichkeit, Wettkampfvorbereitung, Allgemeine Fitness),
+`CURRENT_TERMS_VERSION = "2026-12-draft"`.
 
 ## 1. Account and session
 
@@ -86,6 +88,16 @@ Photo: JPEG, PNG or WebP up to 8 MB; re-encoded to JPEG (EXIF removed), full max
 **Deviation:** the photo is **optional** when creating the profile (design: required). Without a
 photo `photo` is `null`; render initials.
 
+## 4a. Training goals
+
+Profile field, multi-select, optional (0-7 goals, no onboarding step depends on it). The app asks after
+the profile step of onboarding (skippable) and in the own profile. Goals are shown on deck cards.
+
+| Method | Path                   | Auth   | Request                       | Success                                                         | Errors                                                                       |
+| ------ | ---------------------- | ------ | ----------------------------- | --------------------------------------------------------------- | ---------------------------------------------------------------------------- |
+| GET    | `/v1/me/training-goals` | bearer | -                             | `200 { goals: TrainingGoal[] }` in list order (empty if none)    | `401`                                                                        |
+| PUT    | `/v1/me/training-goals` | bearer | `{ goals: TrainingGoal[] }`   | `200` same shape (replaces the whole set; `[]` clears)           | `400` `goals` `INVALID_VALUE`/`DUPLICATE_GOAL`; unknown fields `UNKNOWN_FIELD` |
+
 ## 5. Swipe
 
 Viewer must have gym + level ratings + profile, else `403 ONBOARDING_INCOMPLETE`.
@@ -100,18 +112,58 @@ profiles only. Stable order per viewer:
 
 `gymName` on cards (deck, match partner) is the gym name, or `"Wellpass"` for a Wellpass user.
 
-`DeckCard = { userId, displayName, gymName, ratings: [{ category, level }], photo: Photo | null }`
+`DeckCard = { userId, displayName, gymName, ratings: [{ category, level }], goals: TrainingGoal[], photo: Photo | null }`
 `MatchCreated = { matchId, partner: { displayName, photo: Photo | null } }`
 
 | Method | Path                | Auth   | Request                                              | Success                                                                                                                         | Errors                                                                                                                            |
 | ------ | ------------------- | ------ | ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | `/v1/deck?limit=10` | bearer | `limit` 1-20 (default 10)                            | `200 { items: DeckCard[], emptyReason: null \| "NO_ONE_IN_SCOPE" \| "ALL_DECIDED" }` (`emptyReason` only when `items` is empty) | `400`, `403 ONBOARDING_INCOMPLETE`                                                                                                |
+| GET    | `/v1/deck?limit=10` | bearer | `limit` 1-20 (default 10)                            | `200 { items: DeckCard[], emptyReason: null \| "NO_ONE_IN_SCOPE" \| "ALL_DECIDED" \| "NO_ONE_FITS_FILTER" }` (`emptyReason` only when `items` is empty) | `400`, `403 ONBOARDING_INCOMPLETE`                                                                                                |
 | POST   | `/v1/swipes`        | bearer | `{ targetUserId: uuid, decision: "like" \| "skip" }` | `201 { decision, match: MatchCreated \| null }`; `200` same shape on an identical replay                                        | `400`, `403 ONBOARDING_INCOMPLETE`, `404 NOT_FOUND` (unknown, self or not visible), `409 ALREADY_DECIDED` (other decision stored) |
 
 A mutual like creates the match and returns `match` in the response of the second liker. The first
 liker sees it in `GET /v1/matches`.
 
-**Not implemented:** deck filter (`/v1/me/deck-filter`), rate limits.
+### Deck filter
+
+Saved per user, applied by `GET /v1/deck` (the saved filter is always used; no query parameters).
+`DeckFilter = { category: LevelCategory | null, levelFrom: Level | null, levelTo: Level | null, goals: TrainingGoal[] }`
+
+- `category` (Trainingsart): the candidate must have rated that sport. **Any** sport can be chosen
+  (not only the viewer's rated ones).
+- `levelFrom`..`levelTo` (inclusive, beginner < intermediate < pro) apply to the candidate's level in
+  **that** sport. Both are set exactly when `category` is set.
+- `goals`: the candidate must share at least one selected goal.
+- Empty parts restrict nothing. A filter with no `category` and no `goals` is not stored (`PUT` answers
+  `{ filter: null }`). Deck order stays neutral.
+- Decided people stay out of the deck, filter or not. If people are left but the filter removes all of
+  them, `emptyReason` is `NO_ONE_FITS_FILTER` (the app shows a hint to widen the filter).
+
+| Method | Path                  | Auth   | Request                                                    | Success                                              | Errors                                                                                                                                                                                       |
+| ------ | --------------------- | ------ | ---------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/v1/me/deck-filter`  | bearer | -                                                          | `200 { filter: DeckFilter \| null }`                  | `401`                                                                                                                                                                                        |
+| PUT    | `/v1/me/deck-filter`  | bearer | `DeckFilter` (absent = `null` / `[]`)                      | `200 { filter: DeckFilter \| null }`                  | `400` `category`/`levelFrom`/`levelTo`/`goals` `INVALID_VALUE`; `goals` `DUPLICATE_GOAL`; `levelFrom`/`levelTo` `REQUIRED` (sport without range) or `NOT_ALLOWED_WITHOUT_CATEGORY`; `levelTo` `RANGE_INVALID` |
+| DELETE | `/v1/me/deck-filter`  | bearer | -                                                          | `204` (also when none was set)                       | `401`                                                                                                                                                                                        |
+
+### Likes ("Von mir geliked")
+
+`LikedPerson = { userId, displayName, gymName, photo: Photo | null, matched: boolean, matchId: string | null, likedAt }`
+(`gymName` is `"Wellpass"` for a Wellpass user.)
+
+| Method | Path                           | Auth   | Request | Success                                                    | Errors                                                                             |
+| ------ | ------------------------------ | ------ | ------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| GET    | `/v1/me/likes`                 | bearer | -       | `200 { items: LikedPerson[] }` newest like first, no paging | `401`                                                                              |
+| DELETE | `/v1/me/likes/{targetUserId}`  | bearer | -       | `204` like withdrawn                                       | `400` malformed id, `404 NOT_FOUND` (no like by you on that person, e.g. a skip)   |
+
+Rules:
+
+- The list shows only people you may still see (D39 scope), so their photo stays loadable.
+- **Withdrawing a like without a match:** the decision is deleted. The person may appear in your deck
+  again (team default) and you may like them again.
+- **Withdrawing a like that became a match:** the match ends (same effect as
+  `DELETE /v1/matches/{matchId}`: chat deleted for both) and your like becomes a skip. The other
+  person's like stays, so the pair never shows up in either deck again and cannot match again (D31).
+- The same holds when the match had already been ended with "Match beenden" and the other person
+  liked you: such a like is listed with `matched: false`; withdrawing it turns it into a skip.
 
 ## 6. Matches and chat
 
@@ -134,10 +186,12 @@ liker sees it in `GET /v1/matches`.
 
 ## Not in the prototype (skipped on purpose)
 
-Password reset / change, account deletion, deck filter, rate limits (throttler), common-password
-list, realtime sockets/push, unmatch blocklist (D31), match statistics (D33), "partner deleted"
-state.
+Password reset / change, account deletion, rate limits (throttler), common-password list,
+realtime sockets/push, a separate unmatch blocklist (D31 is kept by turning the like into a skip, see
+"Likes"), match statistics (D33), "partner deleted" state, paging of `GET /v1/me/likes`.
 
 ## Changelog
 
 - 2026-12-14: first version.
+- 2026-12-15: training goals (`/v1/me/training-goals`, `goals` on deck cards), deck filter
+  (`/v1/me/deck-filter`, `NO_ONE_FITS_FILTER`), likes list and withdrawing (`/v1/me/likes`).
