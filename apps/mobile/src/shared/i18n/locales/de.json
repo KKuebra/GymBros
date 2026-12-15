@@ -216,7 +216,7 @@
       "title": "Swipe-Filter",
       "intro": "Zeige nur Leute, die zu deinem Training passen. Ohne Auswahl siehst du alle.",
       "change": "Filter ändern",
-      "none": "Kein Filter: Du siehst alle.",
+      "none": "Kein Filter",
       "sport": "Sportart",
       "anySport": "Alle Sportarten",
       "level": "Level",
@@ -235,7 +235,15 @@
       "anyDiscipline": "Alle Disziplinen",
       "chipLevelRange": "{{from}} – {{to}}",
       "removeChip": "Filter {{label}} entfernen",
-      "clearAll": "Alle löschen"
+      "clearAll": "Alle löschen",
+      "open": "Filter"
+    },
+    "tutorial": {
+      "title": "So funktioniert's",
+      "like": "Nach rechts wischen oder ✓ tippen: „Will mit dir trainieren“.",
+      "skip": "Nach links wischen oder ✕ tippen: „Nein danke“.",
+      "details": "Alle Infos zur Person stehen auf der Karte. Scrolle nach unten für mehr.",
+      "dismiss": "Verstanden"
     }
   },
   "match": {
@@ -284,7 +292,7 @@
     "skip": "Überspringen"
   },
   "likes": {
-    "title": "Von mir geliked",
+    "title": "Geliked",
     "empty": "Du hast noch niemanden geliked.",
     "toSwipe": "Zum Swipen",
     "matched": "Match",
@@ -293,6 +301,15 @@
     "withdrawTitle": "Like zurücknehmen?",
     "confirmOpen": "{{name}} kann danach wieder in deinem Swipe-Stapel auftauchen.",
     "confirmMatched": "Der Match mit {{name}} wird beendet und der Chat gelöscht. Ihr seht euch danach nicht mehr im Swipe-Stapel.",
-    "withdrawYes": "Zurücknehmen"
+    "withdrawYes": "Zurücknehmen",
+    "received": {
+      "segment": "Mich geliked",
+      "empty": "Gerade hat dich niemand geliked, auf den du noch nicht reagiert hast.",
+      "likeBack": "Zurück liken",
+      "skip": "Weiter"
+    },
+    "sent": {
+      "segment": "Von mir geliked"
+    }
   }
 }

@@ -203,6 +203,23 @@ Rules:
 - The same holds when the match had already been ended with "Match beenden" and the other person
   liked you: such a like is listed with `matched: false`; withdrawing it turns it into a skip.
 
+### Received likes ("Mich geliked")
+
+`ReceivedLike = { userId, displayName, gymName, photo: Photo | null, likedAt }`
+
+| Method | Path                    | Auth   | Request | Success                                                              | Errors |
+| ------ | ----------------------- | ------ | ------- | -------------------------------------------------------------------- | ------ |
+| GET    | `/v1/me/likes-received` | bearer | -       | `200 { items: ReceivedLike[] }` newest like first, no paging         | `401`  |
+
+Rules:
+
+- Lists people who liked you and on whom you have **no decision** yet, within your visibility scope (D39)
+  and only complete accounts. An incomplete viewer gets an empty list.
+- Answer through `POST /v1/swipes`: `like` creates the match (response carries `match`), `skip` removes the
+  entry. Both also drop the person from this list. A like the person withdrew is gone as well.
+- Team default: these people also stay in your normal deck.
+- Ended pairs (D31) never show up: a pair only ends after you decided on the person.
+
 ## 6. Matches and chat
 
 `MatchListItem = { matchId, createdAt, lastActivityAt, status: "active", partner: { displayName, photo: Photo | null }, lastMessage: { author: "me" | "partner", bodyPreview, createdAt } | null, unreadCount }`
