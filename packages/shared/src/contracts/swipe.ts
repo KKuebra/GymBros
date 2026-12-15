@@ -77,3 +77,21 @@ export interface LikedPerson {
 export interface LikesResponse {
   readonly items: readonly LikedPerson[];
 }
+
+/**
+ * Someone who liked the viewer while the viewer has not decided on them yet
+ * ("Mich geliked"). Liking back creates the match, skipping removes the entry;
+ * both go through `POST /v1/swipes`.
+ */
+export interface ReceivedLike {
+  readonly userId: string;
+  readonly displayName: string;
+  /** Gym name, or "Wellpass" for a Wellpass user. */
+  readonly gymName: string;
+  readonly photo: Photo | null;
+  readonly likedAt: string;
+}
+
+export interface ReceivedLikesResponse {
+  readonly items: readonly ReceivedLike[];
+}

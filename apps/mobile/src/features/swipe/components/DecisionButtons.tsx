@@ -1,7 +1,10 @@
+import { Ionicons } from "@expo/vector-icons";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
-import { space } from "@/shared/theme";
-import { Button } from "@/shared/ui";
+import { Pressable, StyleSheet, View } from "react-native";
+import { color, space } from "@/shared/theme";
+
+const BUTTON_SIZE = 72;
+const ICON_SIZE = 36;
 
 type DecisionButtonsProps = {
   readonly name: string;
@@ -10,6 +13,45 @@ type DecisionButtonsProps = {
   readonly onSkip: () => void;
 };
 
+type RoundButtonProps = {
+  readonly icon: "close" | "checkmark";
+  readonly label: string;
+  readonly filled: boolean;
+  readonly disabled: boolean;
+  readonly onPress: () => void;
+};
+
+function RoundButton({
+  icon,
+  label,
+  filled,
+  disabled,
+  onPress,
+}: RoundButtonProps) {
+  return (
+    <Pressable
+      accessibilityRole="button"
+      accessibilityLabel={label}
+      accessibilityState={{ disabled }}
+      disabled={disabled}
+      onPress={onPress}
+      style={({ pressed }) => [
+        styles.round,
+        filled ? styles.filled : styles.outlined,
+        pressed && styles.pressed,
+        disabled && styles.disabled,
+      ]}
+    >
+      <Ionicons
+        name={icon}
+        size={ICON_SIZE}
+        color={filled ? color.text.onAccent : color.text.primary}
+      />
+    </Pressable>
+  );
+}
+
+/** Round icon buttons: no (x) and yes (check). The text lives only in the accessibility label. */
 export function DecisionButtons({
   name,
   disabled,
@@ -19,16 +61,17 @@ export function DecisionButtons({
   const { t } = useTranslation();
   return (
     <View style={styles.row}>
-      <Button
-        style={styles.button}
+      <RoundButton
+        icon="close"
         label={t("swipe.skip", { name })}
-        variant="secondary"
+        filled={false}
         disabled={disabled}
         onPress={onSkip}
       />
-      <Button
-        style={styles.button}
+      <RoundButton
+        icon="checkmark"
         label={t("swipe.like", { name })}
+        filled
         disabled={disabled}
         onPress={onLike}
       />
@@ -37,6 +80,16 @@ export function DecisionButtons({
 }
 
 const styles = StyleSheet.create({
-  row: { flexDirection: "row", gap: space[3] },
-  button: { flex: 1 },
+  row: { flexDirection: "row", justifyContent: "center", gap: space[5] },
+  round: {
+    width: BUTTON_SIZE,
+    height: BUTTON_SIZE,
+    borderRadius: BUTTON_SIZE / 2,
+    alignItems: "center",
+    justifyContent: "center",
+  },
+  filled: { backgroundColor: color.accent.default },
+  outlined: { borderWidth: 2, borderColor: color.border.strong },
+  pressed: { transform: [{ scale: 0.96 }] },
+  disabled: { opacity: 0.5 },
 });

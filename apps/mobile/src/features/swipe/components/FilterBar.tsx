@@ -65,7 +65,7 @@ export function FilterBar({ filter }: FilterBarProps) {
       )}
       <View style={styles.actions}>
         <Button
-          label={t("swipe.filter.change")}
+          label={t("swipe.filter.open")}
           variant="secondary"
           onPress={() => router.push("/deck-filter")}
         />

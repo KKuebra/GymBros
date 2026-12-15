@@ -13,6 +13,8 @@ import { DeckService } from "./deck.service";
 import { LikedPeopleService } from "./liked-people.service";
 import { LikesController } from "./likes.controller";
 import { LikesService } from "./likes.service";
+import { ReceivedLikesController } from "./received-likes.controller";
+import { ReceivedLikesService } from "./received-likes.service";
 import { SwipeController } from "./swipe.controller";
 import { SwipeRepository } from "./swipe.repository";
 import { SwipeService } from "./swipe.service";
@@ -25,7 +27,12 @@ import { SwipeService } from "./swipe.service";
     TrainingGoalsModule,
     VisibilityModule,
   ],
-  controllers: [SwipeController, DeckFilterController, LikesController],
+  controllers: [
+    SwipeController,
+    DeckFilterController,
+    LikesController,
+    ReceivedLikesController,
+  ],
   providers: [
     SwipeRepository,
     DeckCardService,
@@ -35,6 +42,7 @@ import { SwipeService } from "./swipe.service";
     DeckService,
     LikedPeopleService,
     LikesService,
+    ReceivedLikesService,
     SwipeService,
   ],
   exports: [SwipeService],

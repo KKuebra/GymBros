@@ -90,15 +90,21 @@ Laufen / Ausdauer a **Disziplin** can be chosen (or "Alle Disziplinen"): then on
 that discipline show up, and the level range applies to it. People with "Level noch offen" show up for a sport
 without level range, but not once a range is set (team decision). The active filter is shown as **chips** above
 the cards (e.g. "Kampfsport · Boxen", "Mit Trainingserfahrung – Fortgeschritten", goals; level ranges show the
-level names, not numbers): tap a chip to drop it, "Filter ändern" or "Alle
-löschen". Try Kampfsport · Boxen, or Bodybuilding with level von "Mit Trainingserfahrung" bis "Fortgeschritten".
+level names, not numbers): tap a chip to drop it, "Filter" or "Alle
+löschen". The chip bar stays at the top while you scroll the card; without a filter it reads "Kein Filter". Try Kampfsport · Boxen, or Bodybuilding with level von "Mit Trainingserfahrung" bis "Fortgeschritten".
 
 **Profile texts:** onboarding profile step and **Profil** -> "Name, Foto und Texte ändern" (all optional):
 "Darin bin ich stark" (max 80 characters) and "Suche Partner für" (sports/disciplines to pick plus a free text,
 max 80 characters). They appear on the swipe card, in the own profile and for a match partner at the top of the
 chat.
 
-**Likes:** **Geliked** tab ("Von mir geliked"): every like, withdraw with "Zurücknehmen" (ends a match).
+**Likes:** **Geliked** tab with two segments. **Mich geliked**: people who liked you and on whom you have not
+decided yet ("Zurück liken" = match and match dialog, "Weiter" = skip); they also stay in your swipe deck.
+**Von mir geliked**: every like, withdraw with "Zurücknehmen" (ends a match).
+
+**Swipe tutorial:** the first time the swipe tab opens, an overlay explains the gestures (right / ✓ = "Will mit dir
+trainieren", left / ✕ = "Nein danke"). "Verstanden" stores that in `expo-secure-store` on the device, so it
+shows once per installation (reinstall the app to see it again). The decision buttons are round icons (✕ / ✓).
 **Goals:** **Profil** tab -> "Trainingsziele ändern"; goals appear on the deck cards.
 
 **Verification code:** no mail is sent. Print the code of the newest mail in the outbox:
@@ -120,7 +126,9 @@ people who are complete (gym + level questionnaire + profile). So after you fini
 npm run demo:like-back -w @gymbro/api           # dev-only script, safe to run again
 ```
 
-Now swipe right in the app on Mia, Jonas, Lena, Tim or Sophie: it is a match. Leon, Emma and
+Open **Geliked** -> **Mich geliked**: the demo users who like you are listed there; "Zurück liken" matches at once.
+To test several times with a fresh account, or to limit the script to your account (faster, nobody else gets likes),
+pass your e-mail: `npm run demo:like-back -w @gymbro/api -- you@example.com`. Or swipe right in the app on Mia, Jonas, Lena, Tim or Sophie: it is a match. Leon, Emma and
 Noah do not like back. To answer in the chat, sign in as a demo user (e.g. `lena@...`) on a
 second simulator, or with curl:
 
@@ -153,7 +161,7 @@ Wellpass users Lena and Emma; Noah (Pulse Studio, no Wellpass gym) only sees his
 | Command (repo root, after `npm run build -w @gymbro/api`) | What it does | Safe to repeat |
 |---|---|---|
 | `npm run db:seed -w @gymbro/api` | 3 gyms, 80 demo users (level questionnaire, goals, profile texts, photo), demo posts for today | yes |
-| `npm run demo:like-back -w @gymbro/api` | the 13 "like everyone" demo users (Mia, Jonas, Lena, Tim, Sophie and 8 generated ones) like every complete person they can see (also you, after onboarding) | yes |
+| `npm run demo:like-back -w @gymbro/api` | the 13 "like everyone" demo users (Mia, Jonas, Lena, Tim, Sophie and 8 generated ones) like every complete person they can see (also you, after onboarding); optional argument `-- <e-mail>` likes only that account | yes |
 | `npm run demo:refresh-posts -w @gymbro/api` | 42 demo users (6 core users and every second generated one) post for today (the community feed resets daily) | yes |
 
 The 8 users below are the fixed core. The seed adds **72 generated users** (German first names such as

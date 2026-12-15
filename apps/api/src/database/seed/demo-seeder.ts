@@ -64,6 +64,13 @@ export class DemoAccounts {
     return (await this.auth.findAccount(demo.email))?.userId;
   }
 
+  /** User id for an e-mail address; fails with a clear message when there is no account. */
+  async requireUserIdByEmail(email: string): Promise<string> {
+    const account = await this.auth.findAccount(email);
+    if (!account) throw new Error("No account found for the given e-mail.");
+    return account.userId;
+  }
+
   async ensure(demo: DemoUser): Promise<string> {
     const userId = await this.ensureVerifiedUser(demo.email);
     await this.onboarding.complete(userId, demo);
@@ -107,29 +114,43 @@ export class DemoSeeder {
       users.push({ userId: await this.accounts.ensure(demo), demo });
     }
     for (const user of users.filter((seeded) => seeded.demo.likesEveryone)) {
-      await this.likeEveryoneVisible(user.userId);
+      await this.likeVisible(user.userId, undefined);
     }
     this.logger.log(`Seeded ${users.length} demo users.`);
   }
 
   /**
    * Makes every "likes everyone" demo user like all users they can see now, e.g. a
-   * person who finished onboarding after the seed ran. Dev tooling only.
+   * person who finished onboarding after the seed ran. With `targetEmail` only
+   * that account is liked (it must exist and have finished onboarding to be
+   * visible). Dev tooling only.
    */
-  async likeBack(): Promise<number> {
+  async likeBack(targetEmail?: string): Promise<number> {
+    const targetId =
+      targetEmail === undefined
+        ? undefined
+        : await this.accounts.requireUserIdByEmail(targetEmail);
     let likers = 0;
     for (const demo of DEMO_USERS.filter((user) => user.likesEveryone)) {
       const userId = await this.accounts.findUserId(demo);
       if (userId === undefined) continue;
-      await this.likeEveryoneVisible(userId);
+      await this.likeVisible(userId, targetId);
       likers += 1;
     }
     this.logger.log(`${likers} demo users now like everyone they can see.`);
     return likers;
   }
 
-  private async likeEveryoneVisible(userId: string): Promise<void> {
-    for (const targetId of await this.visibility.listVisibleUserIds(userId)) {
+  private async likeVisible(
+    userId: string,
+    onlyTargetId: string | undefined,
+  ): Promise<void> {
+    const visible = await this.visibility.listVisibleUserIds(userId);
+    const targets =
+      onlyTargetId === undefined
+        ? visible
+        : visible.filter((id) => id === onlyTargetId);
+    for (const targetId of targets) {
       await this.swipes
         .decide(userId, targetId, "like")
         .catch(ignoreAlreadyDecided);

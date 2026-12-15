@@ -1,40 +1,43 @@
-import { useRouter } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ErrorView, StateView } from "@/shared/ui";
-import { LikesList } from "../components/LikesList";
-import { useConfirmWithdraw } from "../hooks/useConfirmWithdraw";
-import { useLikes, useWithdrawLike } from "../hooks/useLikes";
+import { StyleSheet, View } from "react-native";
+import { SafeAreaView } from "react-native-safe-area-context";
+import { color, space } from "@/shared/theme";
+import { Heading } from "@/shared/ui";
+import { LikesSegments } from "../components/LikesSegments";
+import { ReceivedLikesView } from "./ReceivedLikesView";
+import { SentLikesView } from "./SentLikesView";
 
-/** "Von mir geliked": everyone the viewer liked; a like can be withdrawn. */
+type LikesSegment = "received" | "sent";
+
+/** The "Geliked" tab: who liked me ("Mich geliked") and whom I liked ("Von mir geliked"). */
 export function LikesScreen() {
   const { t } = useTranslation();
-  const router = useRouter();
-  const likes = useLikes();
-  const withdraw = useWithdrawLike();
-  const confirmWithdraw = useConfirmWithdraw(withdraw.mutate);
-
-  if (likes.isPending)
-    return <StateView kind="loading" message={t("common.loading")} />;
-  if (likes.isError)
-    return (
-      <ErrorView error={likes.error} onRetry={() => void likes.refetch()} />
-    );
-  if (likes.data.items.length === 0) {
-    return (
-      <StateView
-        kind="empty"
-        message={t("likes.empty")}
-        actionLabel={t("likes.toSwipe")}
-        onAction={() => router.navigate("/swipe")}
-      />
-    );
-  }
+  const [segment, setSegment] = useState<LikesSegment>("received");
   return (
-    <LikesList
-      items={likes.data.items}
-      busy={withdraw.isPending}
-      error={withdraw.error}
-      onWithdraw={confirmWithdraw}
-    />
+    <SafeAreaView style={styles.screen}>
+      <Heading>{t("likes.title")}</Heading>
+      <LikesSegments
+        segments={[
+          { id: "received", label: t("likes.received.segment") },
+          { id: "sent", label: t("likes.sent.segment") },
+        ]}
+        selected={segment}
+        onSelect={setSegment}
+      />
+      <View style={styles.content}>
+        {segment === "received" ? <ReceivedLikesView /> : <SentLikesView />}
+      </View>
+    </SafeAreaView>
   );
 }
+
+const styles = StyleSheet.create({
+  screen: {
+    flex: 1,
+    gap: space[3],
+    padding: space[4],
+    backgroundColor: color.bg.default,
+  },
+  content: { flex: 1 },
+});
