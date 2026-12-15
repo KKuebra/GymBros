@@ -1,56 +1,44 @@
 import { Injectable } from "@nestjs/common";
-import type { DeckCard, DeckResponse } from "@gymbro/shared";
-import { VisibilityService } from "../visibility/visibility.service";
-import { PublicCardService } from "../profile/public-card.service";
+import type { DeckResponse } from "@gymbro/shared";
 import { orderForDeck } from "./domain/deck-order";
-import { OnboardingIncompleteError } from "./onboarding-incomplete.error";
-import { SwipeRepository } from "./swipe.repository";
+import { DeckCardService } from "./deck-card.service";
+import { DeckFilterService } from "./deck-filter.service";
+import { DeckScopeService } from "./deck-scope.service";
 
 @Injectable()
 export class DeckService {
   constructor(
-    private readonly visibility: VisibilityService,
-    private readonly cards: PublicCardService,
-    private readonly repository: SwipeRepository,
+    private readonly scope: DeckScopeService,
+    private readonly filters: DeckFilterService,
+    private readonly deckCards: DeckCardService,
   ) {}
 
-  /** The next undecided people in a stable order, or the reason there are none. */
+  /** The next undecided people that pass the saved filter, in a stable order, or the reason there are none. */
   async getDeck(viewerId: string, limit: number): Promise<DeckResponse> {
-    if (!(await this.visibility.isComplete(viewerId)))
-      throw new OnboardingIncompleteError();
-    const visible = await this.visibility.listVisibleUserIds(viewerId);
-    const decided = new Set(
-      await this.repository.listDecidedTargetIds(viewerId),
+    const { visibleCount, undecidedIds } = await this.scope.getScope(viewerId);
+    const candidates = await this.filters.filterCandidates(
+      viewerId,
+      undecidedIds,
     );
-    const undecided = visible.filter((id) => !decided.has(id));
-    if (undecided.length === 0) {
+    if (candidates.length === 0) {
       return {
         items: [],
-        emptyReason: visible.length === 0 ? "NO_ONE_IN_SCOPE" : "ALL_DECIDED",
+        emptyReason: emptyReasonFor(visibleCount, undecidedIds.length),
       };
     }
-    const nextIds = orderForDeck(viewerId, undecided).slice(0, limit);
-    const cards = await this.cards.getPublicCards(nextIds);
-    const items = nextIds.flatMap((id) => {
-      const card = cards.get(id);
-      return card ? [toDeckCard(card)] : [];
-    });
-    return { items, emptyReason: null };
+    const nextIds = orderForDeck(viewerId, candidates).slice(0, limit);
+    return {
+      items: await this.deckCards.getDeckCards(nextIds),
+      emptyReason: null,
+    };
   }
 }
 
-function toDeckCard(card: {
-  userId: string;
-  displayName: string;
-  gymName: string;
-  ratings: DeckCard["ratings"];
-  photo: DeckCard["photo"];
-}): DeckCard {
-  return {
-    userId: card.userId,
-    displayName: card.displayName,
-    gymName: card.gymName,
-    ratings: card.ratings,
-    photo: card.photo,
-  };
+/** If someone is undecided but nobody is left, the filter removed everyone. */
+function emptyReasonFor(
+  visibleCount: number,
+  undecidedCount: number,
+): NonNullable<DeckResponse["emptyReason"]> {
+  if (visibleCount === 0) return "NO_ONE_IN_SCOPE";
+  return undecidedCount === 0 ? "ALL_DECIDED" : "NO_ONE_FITS_FILTER";
 }
