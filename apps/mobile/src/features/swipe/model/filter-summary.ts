@@ -12,13 +12,18 @@ const SPORT_KEY = "sport";
 const LEVEL_KEY = "level";
 const GOAL_KEY_PREFIX = "goal:";
 
+/** Level range by its level names ("Mit Trainingserfahrung – Fortgeschritten"), not numbers. */
 function describeLevelRange(filter: DeckFilter, t: TFunction): FilterChip[] {
   const { levelFrom, levelTo } = filter;
   if (levelFrom === null || levelTo === null) return [];
+  const from = t(`levels.level.${levelFrom}`);
   const label =
     levelFrom === levelTo
-      ? t("swipe.filter.chipLevelSingle", { level: levelFrom })
-      : t("swipe.filter.chipLevelRange", { from: levelFrom, to: levelTo });
+      ? from
+      : t("swipe.filter.chipLevelRange", {
+          from,
+          to: t(`levels.level.${levelTo}`),
+        });
   return [{ key: LEVEL_KEY, label }];
 }
 

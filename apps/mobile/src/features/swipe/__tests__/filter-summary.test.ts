@@ -14,7 +14,7 @@ const labels = (filter: DeckFilter): string[] =>
   describeFilter(filter, i18n.t).map((chip) => chip.label);
 
 describe("describeFilter", () => {
-  it("names sport, level range and goals as chips", () => {
+  it("names sport, level range (by level names) and goals as chips", () => {
     const filter: DeckFilter = {
       ...NO_FILTER,
       sportId: "bodybuilding",
@@ -25,7 +25,7 @@ describe("describeFilter", () => {
 
     expect(labels(filter)).toEqual([
       "Bodybuilding / Muskelaufbau",
-      "Level 2–3",
+      "Mit Trainingserfahrung – Fortgeschritten",
       "Muskelaufbau",
       "Kraft",
     ]);
@@ -41,7 +41,7 @@ describe("describeFilter", () => {
     expect(labels(filter)).toEqual(["Kampfsport · Boxen"]);
   });
 
-  it("names a one-level range once", () => {
+  it("names a one-level range once by its level name", () => {
     const filter: DeckFilter = {
       ...NO_FILTER,
       sportId: "martial",
@@ -49,7 +49,7 @@ describe("describeFilter", () => {
       levelTo: 3,
     };
 
-    expect(labels(filter)).toEqual(["Kampfsport", "Level 3"]);
+    expect(labels(filter)).toEqual(["Kampfsport", "Fortgeschritten"]);
   });
 
   it("lists only goals when no sport is chosen", () => {

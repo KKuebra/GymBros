@@ -84,8 +84,9 @@ Mehrere Ausdauersportarten).
 Laufen / Ausdauer a **Disziplin** can be chosen (or "Alle Disziplinen"): then only people who assessed exactly
 that discipline show up, and the level range applies to it. People with "Level noch offen" show up for a sport
 without level range, but not once a range is set (team decision). The active filter is shown as **chips** above
-the cards (e.g. "Kampfsport · Boxen", "Level 2–3", goals): tap a chip to drop it, "Filter ändern" or "Alle
-löschen". Try Kampfsport · Boxen, or Bodybuilding with Level 2–3.
+the cards (e.g. "Kampfsport · Boxen", "Mit Trainingserfahrung – Fortgeschritten", goals; level ranges show the
+level names, not numbers): tap a chip to drop it, "Filter ändern" or "Alle
+löschen". Try Kampfsport · Boxen, or Bodybuilding with level von "Mit Trainingserfahrung" bis "Fortgeschritten".
 
 **Profile texts:** onboarding profile step and **Profil** -> "Name, Foto und Texte ändern" (all optional):
 "Darin bin ich stark" (max 80 characters) and "Suche Partner für" (sports/disciplines to pick plus a free text,

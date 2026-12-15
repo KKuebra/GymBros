@@ -233,8 +233,7 @@
       "clear": "Filter entfernen",
       "discipline": "Disziplin",
       "anyDiscipline": "Alle Disziplinen",
-      "chipLevelRange": "Level {{from}}–{{to}}",
-      "chipLevelSingle": "Level {{level}}",
+      "chipLevelRange": "{{from}} – {{to}}",
       "removeChip": "Filter {{label}} entfernen",
       "clearAll": "Alle löschen"
     }
