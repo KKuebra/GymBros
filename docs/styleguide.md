@@ -1,8 +1,9 @@
 # Styleguide — GymBros
 
-Status: **v1.9 (2026-12-15)**. Base approved by Kübra on 2026-12-09 (decisions in section 9).
+Status: **v1.11 (2026-12-15)**. Base approved by Kübra on 2026-12-09 (decisions in section 9).
 v1.9 sets section 12 to pure design variant A "Fullbleed", chosen by Kübra on 2026-12-15 (no mix with
-variant B), and amends section 4 rule 6.
+variant B), and amends section 4 rule 6. v1.11 aligns section 12 with the prototype (scrolling deck card,
+`expo-linear-gradient` approved, own chat bubbles yellow).
 Owner: ux-designer. Scope: React Native / Expo app for iOS and Android, German UI.
 Tokens live in `apps/mobile/src/shared/theme` and in the `:root` variables of every feature
 preview; this file is the contract. A new value means a new token here first.
@@ -277,7 +278,7 @@ none of these is built because it appears in the draft.
 | Empty state | molecule | Icon, short heading, one sentence, optional outlined action, centred | Text in `text.primary` / `text.secondary`; at most one action |
 | Match dialog | organism | Modal over a dark scrim: heading, avatar, one sentence, primary "Nachricht schreiben", text button "Weiter swipen" | Heading may be yellow text on the surface (section 4, 2b); focus moves into the dialog and back on close |
 | Matches list | molecule | Row with round avatar, name, last message on one line with ellipsis, divider | Divider `border.decorative`; whole row is one button, ≥ 48 high |
-| Chat | organism | Header with back button, avatar and name; bubbles left (other) and right (own) with one flat corner; input with a round send button at the bottom | Other: `surface.raised` (section 2). Own (decided by Kübra, 2026-12-09): `surface.default` with a `border.control` outline instead of the draft's yellow fill, because the send button is the one yellow action; own and other bubbles are told apart by side and corner shape, not colour; screen reader reads "Du:" / "&lt;name&gt;:" before each message |
+| Chat | organism | Header with back button, avatar and name; bubbles left (other) and right (own) with one flat corner; input with a round send button at the bottom | Other: `surface.raised` (section 2), text `text.primary`. Own (decided by Kübra, 2026-12-15, replaces the 2026-12-09 outline rule): yellow filled, `color.accent` fill with `text.onAccent` for author, body and time (16.57:1); the yellow fill is allowed here as a filled surface with black text (section 4, 2a) and does not count as a call to action; own and other bubbles are told apart by side, corner shape and the author line ("Du" / name), not colour alone; screen reader reads "Du:" / "&lt;name&gt;:" before each message |
 | Single and multi choice rows | molecule | Full-width rows with title, optional subtitle and a radio or checkbox mark on the right | Selected = yellow fill of the mark plus check icon plus `accessibilityState` (section 5); row ≥ 48 |
 | Chips | atom | Rounded toggle chips in a wrapping row | ≥ 48 high (the draft uses 38); `radius.pill`; selected as in section 5 |
 | Step header in forms | molecule | Back button, "Schritt x von y", thin progress bar, primary button pinned at the bottom | Progress also as text, not only as the bar; button disabled state as in section 5 |
@@ -429,10 +430,10 @@ feature). Goal and UI icons are Ionicons; do not mix emoji into UI icons.
 
 ### 12.3 Components
 
-**Deck card** (`organism/SwipeCard`, variant A "Fullbleed"). The photo fills the whole card; all info sits on a dark gradient at the bottom.
-Fills the deck area: margin 8 left and right (as the filter bar and tab bar, same grid), between sticky
+**Deck card** (`organism/SwipeCard`, variant A "Fullbleed"). The first screen of the card is the full-bleed photo with all info on a dark gradient at the bottom.
+The card scrolls vertically in place (see Scrolling and gestures below). Fills the deck area: margin 8 left and right (as the filter bar and tab bar, same grid), between sticky
 filter bar and action row. Corner `radius.card` 16, `overflow: 'hidden'`, fill `surface.default`. The card below the top one:
-`scale 0.94`, `translateY 14`, `opacity 0.55`. Stack, bottom to top: photo, photo dots, scrim, info block, info button, stamps.
+`scale 0.94`, `translateY 14`, `opacity 0.55`. Stack of the first screen, bottom to top: photo, photo dots, scrim, info block, info button; stamps sit over the whole card.
 
 - **Photo:** `contentFit="cover"`, `contentPosition="top"`, fills the card. Photo dots (decorative, hidden from screen readers): top 8, left and right 10, gap 4, three segments of height 4, `radius` 2, first `#FFFFFF`, others `rgba(255,255,255,0.40)`.
 - **Scrim:** `PhotoScrim variant="card"` (12.4), the zone sits behind the whole info block. Gradient in the HTML: 72 % of the card height, 0.96 at the bottom, 0.90 at 45 %, 0.55 at 75 %, 0 at the top.
@@ -443,7 +444,7 @@ filter bar and action row. Corner `radius.card` 16, `overflow: 'hidden'`, fill `
   4. **Sport badges** (`molecule/SportBadge`): row with wrap, gap 6. Badge: height 34, padding 0 12 0 8, `radius.pill`, fill `onPhoto.glass`, 1 px `onPhoto.glassBorder`, gap 7: emoji 18, short sport name 14 / 700, three level bars (4 wide, 6 / 10 / 14 high, filled `color.accent`, unfilled `color.level.off`, "Offen" = dashed outlines), short level word 14 / 500 `onPhoto.textSoft`. The sport colour dot (`color.cat.*`, 8 px) sits in front of the emoji. At most 2 badges, the rest only in the profile detail (a third element "+n" is not shown).
   5. **Goals:** row with wrap, gap 4 14, 14 / 600, each Ionicons 18 `color.accent` + goal word, gap 5.
   6. **"Stark in"**: 15 / 1.4, max 2 lines (`numberOfLines={2}`), label "Stark in:" 700 in `color.accent`, rest `onPhoto.text`.
-- **Info button** (`atom/RoundButton` 44): bottom 16, right 14, fill `onPhoto.button`, 1.5 px `#FFFFFF` border, icon `information-circle-outline` 24, accessible name "Profil öffnen". Tap on the card also opens the profile.
+- **Info button** (`atom/RoundButton` 44): bottom 16, right 14, fill `onPhoto.button`, 1.5 px `#FFFFFF` border, icon `information-circle-outline` 24, accessible name "Details ansehen". It scrolls the card down to the details (about half the photo height, name and badges stay in view). Tapping anywhere else on the card opens nothing.
 - **Short and full level names:**
 
 | Level | Short (cards, chips, tiles) | Full (profile detail, filter sheet) |
@@ -454,10 +455,11 @@ filter bar and action row. Corner `radius.card` 16, `overflow: 'hidden'`, fill `
 | 3 | Fortgeschritten | Fortgeschritten |
 
 - **Stamps** (over the card): top 34, text 30 / 900 italic, black on a fill, never yellow text on the photo. Like: "LET'S TRAIN", left 18, fill `color.accent`, rotate -14°. Nope: "NOPE", right 18, fill `#FFFFFF`, rotate +14°. Shape: inner View with 3 px black border, radius 10, padding 6 14, inside an outer View with the same fill as 3 px ring (padding 3, radius 13). Opacity = min(1, |dx| / 90) for the matching direction.
-- **Gesture:** card follows the finger: `translateX = dx`, `translateY = dy × 0.3`, `rotate = dx / 14` deg. Release with |dx| > 100 (or fast fling) flies the card out (`translateX ±520`, `translateY 40`, rotate ±28°, 320 ms ease-in, opacity to 0) and decides; otherwise it springs back (250 ms ease-out). Buttons trigger the same fly-out. Reduce motion: fade out instead of flying.
-- **Swipe buttons** (`atom/RoundButton`, no labels, accessible name still set in code): row centred, gap 28, height 88, order ✕, ✓. Nope: 68 circle, fill `surface.default`, 2.5 px `#FFFFFF` border, icon `close` 32 white. Like: 68 circle, fill `color.accent`, icon `checkmark` 32 `text.onAccent`. Pressed: scale 0.92. While the card is dragged toward a side, the matching button scales to 1.12.
+- **Scrolling and details:** the card is a vertical scroll view inside the swipeable card. Page 1 is the photo with the overlay (height = visible card height), below it the full profile details (`ProfileBody`: sections as in the profile detail body, on `bg.default`). No scroll indicator. The full-screen `ProfileDetail` is **not** opened from the deck; it is used only from the Geliked / Mich geliked grids.
+- **Gesture:** left/right swipe works at any scroll position. A direction lock decides per touch: no decision below 10 dp of movement, horizontal if |dx| > 1.2 × |dy|, otherwise vertical; the first decision holds for the whole touch, so diagonal scrolling never moves the card and a swipe never scrolls. While swiping, scrolling is off. Card follows the finger: `translateX = dx`, `translateY = dy × 0.3`, `rotate = dx / 14` deg. Release with |dx| > 100 (or fast fling) flies the card out (`translateX ±520`, `translateY 40`, rotate ±28°, 320 ms ease-in, opacity to 0) and decides; otherwise it springs back (250 ms ease-out). Buttons trigger the same fly-out. Reduce motion: fade out instead of flying.
+- **Swipe buttons** (`atom/RoundButton`, no labels, accessible name still set in code), **below the card** (not part of the scrolling card): row centred, gap 28, height 88, order ✕, ✓. Nope: 68 circle, fill `surface.default`, 2.5 px `#FFFFFF` border, icon `close` 32 white. Like: 68 circle, fill `color.accent`, icon `checkmark` 32 `text.onAccent`. Pressed: scale 0.92. While the card is dragged toward a side, the matching button scales to 1.12.
 
-**Profile detail** (`organism/ProfileDetail`, full screen over the tab bar, slides up 250 ms).
+**Profile detail** (`organism/ProfileDetail`, full screen over the tab bar, slides up 250 ms). Opened only from the Geliked / Mich geliked grids, never from the deck card.
 Hero: height 470, same photo; info block (on the photo, this is where the text-on-gradient rule applies): "Sucht"-pill (14 / 800, as on the deck card), name, gym line, **sport badges** (row with wrap, gap 6; badge: height 34, padding 0 12 0 8, `radius.pill`, fill `onPhoto.glass`, 1 px `onPhoto.glassBorder`, gap 7: category dot 8, emoji 18, short sport name 14 / 700, three level bars 4-wide 6/10/14 high with `color.level.off`, short level word 14 / 500), goals row (Ionicons 18 `color.accent` + word 14 / 600) and "Stark in" (15, max 2 lines), on the scrim (55 % of the hero), right padding 16. Close button top 12, right 12, 44 circle, fill `onPhoto.buttonDark`,
 icon `chevron-down`. Below: scroll body with sections, padding 16, label style see 12.1:
 "Sucht Partner für" (tags 34 high, fill `surface.raised`, emoji + **full** sport name, then the quote 17 / 1.45),
@@ -467,7 +469,7 @@ Fixed action row at the bottom: ✕ and ✓ round buttons (68, as above), gap 28
 **Sticky filter bar** (`organism/FilterBar`). Top row height 48, padding 0 16: logo left (height 26, both swoosh arcs), Filter button right. Filter button: height 40, padding 0 14, `radius.pill`, 1.5 px `border.strong`, icon `options-outline` 20, label "Filter" 14 / 600, count badge (min 18 × 18, `radius.pill`, fill `color.accent`, text `text.onAccent` 12) when filters are active. Below: chip row, padding 2 12 10, **wraps to a second line, does not scroll**. Chip: height 34, padding 0 10 0 12, `radius.pill`, fill `color.accent`, text `text.onAccent` 14 / 600, `close` 16 black as remove. Level chip shows the short names ("Erfahren – Fortgeschritten") plus level bars. No filters: text "Keine Filter aktiv" 14 `text.secondary`. The bar is not part of the scrolling deck. The filter sheet keeps section 11 (full level names, live count "5 Leute anzeigen"); its option chips: height 40, padding 0 14, `radius.pill`, 1.5 px `border.control`, selected = `color.accent` fill with check icon.
 
 **Swipe tutorial** (`organism/SwipeTutorial`, first open only, "Verstanden" stores it). Overlay on the deck, fill `rgba(0,0,0,0.86)`, two halves side by side.
-Left half: circle 64 white with `close` 32 black, "NOPE" 22 / 900 italic white, text "Nach links wischen: nächste Person" 15. Right half: circle 64 `color.accent` with `checkmark` black, "LET'S TRAIN" 22 / 900 italic `color.accent`, text "Nach rechts wischen: Du willst mit ihr oder ihm trainieren" 15. Half tint: left white 0.22 to 0.2 black, right yellow 0.30 to 0.2 black (flat fills in RN, see 12.4). Hand emoji 52 sways ±14° (2.4 s loop; static when reduce motion). Bottom (16 padding): hint pill "Tippen: ganzes Profil ansehen" (fill `rgba(0,0,0,0.8)`, 15, icon `information-circle-outline` 20) and the only yellow button "Verstanden" (full width, height 48, `radius.pill`).
+Left half: circle 64 white with `close` 32 black, "NOPE" 22 / 900 italic white, text "Nach links wischen: nächste Person" 15. Right half: circle 64 `color.accent` with `checkmark` black, "LET'S TRAIN" 22 / 900 italic `color.accent`, text "Nach rechts wischen: Du willst mit ihr oder ihm trainieren" 15. Half tint: left white 0.22 to 0.2 black, right yellow 0.30 to 0.2 black (flat fills in RN, see 12.4). Hand emoji 52 sways ±14° (2.4 s loop; static when reduce motion). Bottom (16 padding): hint pill "Nach unten scrollen: ganzes Profil ansehen" (fill `rgba(0,0,0,0.8)`, 15, icon `chevron-down-circle-outline` 20) and the only yellow button "Verstanden" (full width, height 48, `radius.pill`).
 
 **Match dialog** (`organism/MatchDialog`, full screen, modal). Background: the other person's photo blurred and dimmed (12.4). Centre column, gap 18, padding 24: two overlapping circle photos (124 × 124, 4 px `color.accent` ring, second overlaps by -24), "LET'S TRAIN!" (match title, two lines), "Du und **Name** wollt zusammen trainieren." 17 / 1.45, common tags (tag: height 34, `surface.raised`, 14 / 600), primary button "Nachricht schreiben" (yellow, 48, full width, Ionicons `chatbubble-ellipses-outline`), secondary "Weiter swipen" (outline `border.strong`, 48, full width). Shown as a dialog above everything, one yellow action only.
 
@@ -480,27 +482,25 @@ Left half: circle 64 white with `close` 32 black, "NOPE" 22 / 900 italic white, 
 ### 12.4 React Native implementation
 
 **Approved packages only** (ADR `docs/shared/decisions/2026-12-09-tech-stack.md`):
-`expo-image` (photos, `blurRadius`), `react-native-gesture-handler` + `react-native-reanimated` (swipe, tab and sheet motion), `expo-router`, `react-native-safe-area-context`, React Native core (`View`, `Text`, `Pressable`, `StyleSheet`).
+`expo-image` (photos, `blurRadius`), `expo-linear-gradient` (scrim), `react-native-gesture-handler` + `react-native-reanimated` (swipe, tab and sheet motion), `expo-router`, `react-native-safe-area-context`, React Native core (`View`, `Text`, `Pressable`, `StyleSheet`).
 
-**Icons: `@expo/vector-icons` (Ionicons) is approved by Kübra (2026-12-15).** The ADR addendum is on branch `docs/m2-specs` and not yet merged here; the package is already in `apps/mobile/package.json`. `@react-native-community/datetimepicker` is approved at the same time (not used by this section).
+**Icons: `@expo/vector-icons` (Ionicons) is approved by Kübra (2026-12-15).** ADR addendum of 2026-12-15 in `docs/shared/decisions/2026-12-09-tech-stack.md`. `@react-native-community/datetimepicker` is approved at the same time (not used by this section).
 
-**Gradient: no approved package draws one.** `expo-linear-gradient` is **not approved**, and so is `react-native-svg` (the other usual route). Rules:
-1. Preferred (needs approval): `expo-linear-gradient` for the photo scrim (info block on the deck card, profile hero, liked tiles), profile action bar and tutorial halves.
-2. Until approved (`expo-linear-gradient` and `expo-blur` stay **unapproved**), use the fallback with stacked semi-transparent Views. The fallback is the default. Implement it once in `shared/ui/atoms/PhotoScrim` with a single prop (`variant="card" | "tile" | "hero" | "bar"`); swapping to `expo-linear-gradient` later (approval pending) changes only the `PhotoScrim` component, no screen or other component.
+**Gradient: `expo-linear-gradient` is approved by Kübra (ADR addendum 2026-12-15)** and used for the photo scrim (info block on the deck card, profile hero, liked tiles), the profile action bar and the tutorial halves. Implement it once in `shared/ui/atoms/PhotoScrim` with a single prop (`variant="card" | "tile" | "hero" | "bar"`). The ≥ 0.90 alpha rule of section 4, rule 6 applies to the zone behind the text. `react-native-svg` and `expo-blur` stay unapproved.
 
-**Fallback `PhotoScrim`** (anchored to the bottom of its parent, `pointerEvents="none"`, absolute):
+**`PhotoScrim` geometry** (anchored to the bottom of its parent, `pointerEvents="none"`, absolute; the gradient stops follow these values):
 - *Zone:* one View, `backgroundColor: color.scrim.zone` (0.93), height = measured info block height (`onLayout`) + 16 top padding + bottom padding. All text lives inside it, so the ≥ 0.90 rule holds regardless of text length or font scale. On the deck card the block is the whole info block (pill to "Stark in", about 190 to 230 px zone plus the 96 px fade).
 - *Fade:* 8 stacked Views directly above the zone, each 12 px high, black, alpha from bottom to top: 0.82, 0.70, 0.58, 0.47, 0.36, 0.26, 0.16, 0.07 (together about 96 px; target curve 0.90 → 0.55 at 40 % → 0).
 - Deck card (`variant="card"`): zone over the whole measured info block. Tile and hero: the zone covers the measured text block (tile: name, sport row and button row), the same fade sits above it.
 - Profile action bar: solid `#000000` bar, plus the same 8-band fade above it.
-- Tutorial halves: flat fills (left `rgba(255,255,255,0.12)`, right `rgba(255,230,0,0.20)`) instead of the horizontal gradient.
+- Tutorial halves: flat fills (left `rgba(255,255,255,0.12)`, right `rgba(255,230,0,0.20)`), no gradient.
 Do not use `opacity` on a parent view for the scrim (it would also fade the text).
 
 **Blur:** `expo-blur` is not approved and `backdrop-filter` does not exist in RN. Sport badges on the deck card and in the profile hero use the flat `onPhoto.glass` fill (no blur; the HTML blurs 6 px) over the scrim; this is the final look, not a fallback. Match background: a second `expo-image` with `blurRadius={20}` and a black View at alpha 0.65 on top (dims like `brightness(.35)`).
 
 **Gesture and layout:**
-- Card drag: `GestureDetector` + `Gesture.Pan()` with Reanimated shared values (`dx`, `dy`); transform `translateX`, `translateY × 0.3`, `rotate dx/14 deg`; stamp opacity and button scale derived from `dx`. Buttons call the same fly-out animation. Both exist (gesture and buttons) because the gesture is never the only way.
-- Deck card layout: card `View` with the photo absolutely filling it, `PhotoScrim` and the info block anchored at the bottom. Drag, stamps and fly-out wrap the whole card.
+- Card drag: the swipe and its direction lock are implemented with `PanResponder` on the card (capture phase once the lock is horizontal; the scroll view is disabled during a horizontal drag, which iOS needs); transform `translateX`, `translateY × 0.3`, `rotate dx/14 deg`; stamp opacity and button scale derived from `dx`. Buttons call the same fly-out animation. Both exist (gesture and buttons) because the gesture is never the only way. Details: `docs/shared/knowledge/variant-a-in-react-native.md`.
+- Deck card layout: a vertical `ScrollView` inside the swipeable card; page 1 is a `View` of the measured deck height with the photo absolutely filling it, `PhotoScrim` and the info block anchored at the bottom, then `ProfileBody`. Drag, stamps and fly-out wrap the whole card.
 - Photos with `expo-image`: `contentFit="cover"`, `transition={150}`, `cachePolicy="memory-disk"`, placeholder = `surface.raised`. Deck keeps only the top two cards mounted and prefetches the next photo.
 - Shadows: none (section 7); depth comes from the scrim and the under-card scale.
 - Safe areas: top bar below the status bar, tab bar and action row above the home indicator (`react-native-safe-area-context`).
@@ -541,3 +541,4 @@ Do not use `opacity` on a parent view for the scrim (it would also fade the text
 - 2026-12-15 v1.10 (implementation): the overlay values already described in 12.3 and 12.4 (scrim
   gradient stops, photo dots, tutorial overlay and halves, hint pill, match dim) get token names in
   the 12.1 table, so the app theme stays the only place for colour values. No visual change.
+- 2026-12-15 v1.11: styleguide aligned with the prototype and Kübra's decisions of 2026-12-15. Own chat bubbles stay yellow filled with black text (replaces the outline rule). `expo-linear-gradient` approved (ADR addendum), `PhotoScrim` uses it; stacked-View fallback no longer the default. Deck card (12.3) scrolls vertically in place (photo with overlay, then `ProfileBody`), swipe works at any scroll position with a direction lock, tap on the card opens nothing, ⓘ "Details ansehen" scrolls to the details, ✕/✓ below the card, tutorial hint "Nach unten scrollen: ganzes Profil ansehen"; full-screen `ProfileDetail` only from the Geliked / Mich geliked grids.
