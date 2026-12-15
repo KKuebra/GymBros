@@ -10,6 +10,7 @@
   },
   "tabs": {
     "swipe": "Swipen",
+    "community": "Community",
     "matches": "Matches",
     "profile": "Profil"
   },
@@ -24,6 +25,7 @@
     "RATE_LIMITED": "Zu viele Versuche. Bitte warte einen Moment.",
     "ONBOARDING_INCOMPLETE": "Bitte schließe zuerst dein Profil ab.",
     "NOT_FOUND": "Das gibt es nicht mehr.",
+    "POST_REQUIRED_TO_SEE_FEED": "Poste zuerst dein eigenes Foto von heute.",
     "ALREADY_DECIDED": "Du hast dich schon entschieden."
   },
   "fieldErrors": {
@@ -47,7 +49,11 @@
       "REQUIRED": "Bitte gib einen Namen ein.",
       "TOO_LONG": "Der Name darf höchstens 30 Zeichen haben."
     },
+    "caption": {
+      "TOO_LONG": "Die Bildunterschrift darf höchstens 140 Zeichen haben."
+    },
     "photo": {
+      "REQUIRED": "Bitte nimm zuerst ein Foto auf.",
       "UNSUPPORTED_FORMAT": "Dieses Bildformat wird nicht unterstützt.",
       "TOO_LARGE": "Das Foto ist zu groß (höchstens 8 MB)."
     }
@@ -133,6 +139,34 @@
     "editGym": "Studio ändern",
     "editName": "Name und Foto ändern",
     "saved": "Gespeichert."
+  },
+  "community": {
+    "title": "Community",
+    "intro": "Dein Foto direkt aus dem Training. Die Fotos der anderen siehst du erst, wenn du heute selbst gepostet hast. Jeden Tag von vorn.",
+    "takePhoto": "Foto aufnehmen",
+    "retake": "Neues Foto aufnehmen",
+    "caption": "Bildunterschrift",
+    "captionHint": "Optional, höchstens {{max}} Zeichen",
+    "post": "Posten",
+    "refresh": "Aktualisieren",
+    "you": "Du",
+    "photoOf": "Trainingsfoto von {{name}}",
+    "delete": "Löschen",
+    "deleteTitle": "Foto löschen?",
+    "deleteText": "Das Foto verschwindet für alle. Wenn es dein einziges von heute ist, sind die Fotos der anderen wieder gesperrt.",
+    "locked": {
+      "title": "Poste dein Foto von heute",
+      "text": "Dann siehst du, was bei den anderen los war."
+    },
+    "camera": {
+      "denied": "Ohne Zugriff auf die Kamera geht es nicht. Erlaube den Zugriff in den Einstellungen.",
+      "unavailable": "Die Kamera ist nicht verfügbar (der iOS-Simulator hat keine). Probiere es auf dem Handy."
+    },
+    "own": {
+      "open": "Meine Bilder",
+      "title": "Meine Bilder",
+      "empty": "Du hast noch kein Foto gepostet."
+    }
   },
   "swipe": {
     "empty": {

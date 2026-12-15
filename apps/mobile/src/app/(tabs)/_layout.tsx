@@ -22,6 +22,7 @@ export default function TabsLayout() {
       }}
     >
       <Tabs.Screen name="swipe" options={{ title: t("tabs.swipe") }} />
+      <Tabs.Screen name="community" options={{ title: t("tabs.community") }} />
       <Tabs.Screen
         name="matches"
         options={{

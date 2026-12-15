@@ -21,6 +21,7 @@ function RootNavigator() {
         <Stack.Screen name="onboarding" />
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="edit" />
+        <Stack.Screen name="own-posts" />
         <Stack.Screen name="chat/[matchId]" />
         <Stack.Screen name="match-found" />
       </Stack.Protected>
