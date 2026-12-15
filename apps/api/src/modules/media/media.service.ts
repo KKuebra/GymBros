@@ -3,7 +3,7 @@ import { Injectable } from "@nestjs/common";
 import { NotFoundError } from "../../common/problem/domain-error";
 import type { MediaVariant } from "./domain/photo";
 import { MediaRepository } from "./media.repository";
-import type { MediaRow } from "./media.repository";
+import type { MediaPurpose, MediaRow } from "./media.repository";
 import { MediaStorage } from "./media-storage";
 import { PhotoProcessor } from "./photo-processor";
 
@@ -16,8 +16,20 @@ export class MediaService {
     private readonly processor: PhotoProcessor,
   ) {}
 
+  storeProfilePhoto(ownerId: string, upload: Buffer): Promise<string> {
+    return this.storePhoto(ownerId, upload, "profile_photo");
+  }
+
+  storePostPhoto(ownerId: string, upload: Buffer): Promise<string> {
+    return this.storePhoto(ownerId, upload, "training_post");
+  }
+
   /** Validates and re-encodes `upload`, stores both variants, returns the media id. */
-  async storeProfilePhoto(ownerId: string, upload: Buffer): Promise<string> {
+  private async storePhoto(
+    ownerId: string,
+    upload: Buffer,
+    purpose: MediaPurpose,
+  ): Promise<string> {
     const processed = await this.processor.process(upload);
     const id = randomUUID();
     await this.storage.write(ownerId, id, {
@@ -26,6 +38,7 @@ export class MediaService {
     });
     await this.repository.create({
       id,
+      purpose,
       ownerUserId: ownerId,
       width: processed.width,
       height: processed.height,
@@ -33,7 +46,10 @@ export class MediaService {
     return id;
   }
 
-  async read(media: MediaRow, variant: MediaVariant): Promise<Buffer> {
+  async read(
+    media: Pick<MediaRow, "id" | "ownerUserId">,
+    variant: MediaVariant,
+  ): Promise<Buffer> {
     return this.storage.read(media.ownerUserId, media.id, variant).catch(() => {
       throw new NotFoundError();
     });
