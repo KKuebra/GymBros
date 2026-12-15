@@ -17,6 +17,7 @@
     "db:migrate:dev": "prisma migrate dev",
     "db:migrate:deploy": "prisma migrate deploy",
     "db:seed": "node dist/database/seed/seed.js",
+    "db:seed:gyms": "node dist/database/seed/seed-gyms.js",
     "demo:like-back": "node dist/database/seed/like-back.js",
     "demo:refresh-posts": "node dist/database/seed/refresh-posts.js",
     "prebuild": "npm run build -w @gymbro/shared --prefix ../..",

@@ -173,9 +173,13 @@ Wellpass users Lena and Emma; Noah (Pulse Studio, no Wellpass gym) only sees his
 
 | Command (repo root, after `npm run build -w @gymbro/api`) | What it does | Safe to repeat |
 |---|---|---|
-| `npm run db:seed -w @gymbro/api` | 3 gyms, 80 demo users (level questionnaire, goals, profile texts, photo), demo posts for today | yes |
-| `npm run demo:like-back -w @gymbro/api` | the 13 "like everyone" demo users (Mia, Jonas, Lena, Tim, Sophie and 8 generated ones) like every complete person they can see (also you, after onboarding); optional argument `-- <e-mail>` likes only that account | yes |
-| `npm run demo:refresh-posts -w @gymbro/api` | 42 demo users (6 core users and every second generated one) post for today (the community feed resets daily) | yes |
+| `npm run db:seed -w @gymbro/api` | dev only (refuses `NODE_ENV=production`): 3 gyms, 80 demo users (level questionnaire, goals, profile texts, photo), demo posts for today | yes |
+| `npm run demo:like-back -w @gymbro/api` | dev only (refuses production): the 13 "like everyone" demo users (Mia, Jonas, Lena, Tim, Sophie and 8 generated ones) like every complete person they can see (also you, after onboarding); optional argument `-- <e-mail>` likes only that account | yes |
+| `npm run demo:refresh-posts -w @gymbro/api` | dev only (refuses production): 42 demo users (6 core users and every second generated one) post for today (the community feed resets daily) | yes |
+
+Production tooling (not needed locally): `npm run db:seed:gyms -w @gymbro/api` seeds only the real gyms from
+`apps/api/src/database/seed/gyms.production.ts`; `npm run ops:delete-user -w @gymbro/api -- <email> --dry-run|--confirm`
+deletes one account with its data and photos. Details: [deploy-test-group.md](deploy-test-group.md).
 
 The 8 users below are the fixed core. The seed adds **72 generated users** (German first names such as
 Anna, Ben, Clara ...; `<name>@demo.gymbros.local`, same password): 37 in Demo Gym Mitte, 21 Wellpass without

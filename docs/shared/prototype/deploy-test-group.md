@@ -114,7 +114,7 @@ Start 2.1 and 2.2 first: identity checks have the longest lead time.
 | Server IP, domain, bundle IDs, gym list (name, city, Wellpass yes/no) | in chat or the doc, not secret |
 | SSH access | your own key on the server (2.4); agents run on your Mac. Any human helper sends you their **public** key; you add it. Never share a private key. |
 | Database password, `JWT_SECRET`, `CODE_HMAC_SECRET` | generated **on the server** by the bootstrap script (T7); they never leave it |
-| Brevo SMTP key | you run `ssh root@<ip>` and `/opt/gymbro/set-secret.sh SMTP_URL` (T7; reads the value hidden, writes `infra/.env`, mode 600). If someone must receive it: a one-time, expiring share of your password manager, never chat |
+| Brevo SMTP key | you run `ssh root@<ip>` and `/opt/gymbro/set-secret.sh SMTP_KEY` (T7; reads the value hidden, writes `infra/.env`, mode 600). If someone must receive it: a one-time, expiring share of your password manager, never chat |
 | Apple signing | stays in EAS (2.7) |
 | Google upload | first `.aab` uploaded by you in Play Console (download from the EAS build page); no service-account key needed for the test group |
 
@@ -124,11 +124,11 @@ Size: XS < 1 h, S ≈ half a day, M ≈ one day. "Kübra" in Depends = input fro
 
 | ID | Area | Task | Depends | Size |
 |---|---|---|---|---|
-| T1 | backend | **SMTP mailer.** `SmtpMailer` with nodemailer (`SMTP_URL`, e.g. `smtp://<login>:<key>@smtp-relay.brevo.com:587`, login URL-encoded); `MAIL_TRANSPORT=file\|smtp` in `environment.ts` and `.env.example`; `MailModule` picks the adapter; startup fails with `file` under `NODE_ENV=production` (mail ADR). Unit test for adapter choice and the production guard. Never log recipient or text. | – | S |
-| T2 | backend | **Production seed.** `db:seed:gyms` upserts only gyms from a data file (`database/seed/gyms.production.ts`, real gyms from Kübra). `db:seed`, `demo:like-back`, `demo:refresh-posts` exit non-zero under `NODE_ENV=production`. Test for the guard. | data file: Kübra (2.8) | S |
+| T1 | backend | **SMTP mailer.** `SmtpMailer` with nodemailer (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_KEY`; no URL, so the Brevo login needs no encoding); `MAIL_TRANSPORT=file\|smtp` in `environment.ts` and `.env.example`; `MailModule` picks the adapter; startup fails with `file` under `NODE_ENV=production` (mail ADR). Unit test for adapter choice and the production guard. Never log recipient or text. | – | S |
+| T2 | backend | **Production seed.** `db:seed:gyms` upserts only gyms from a data file (`apps/api/src/database/seed/gyms.production.ts`, real gyms from Kübra; matched by name + city, no ids). `db:seed`, `demo:like-back`, `demo:refresh-posts` exit non-zero under `NODE_ENV=production`; so does `db:seed:gyms` while the placeholder entry is still in the file. Test for the guard. Done 2026-12-15. | data file: Kübra (2.8) | S |
 | T3 | backend | **Rate limits.** `@nestjs/throttler` (approved, in-memory) per IP on the public account and session endpoints; `429` as RFC 9457 problem with `Retry-After`; `app.set("trust proxy", 1)` for Caddy. Integration test: 429 after the limit. | – | S |
 | T4 | infra | **Dockerfile fix.** Copy `packages/shared/package.json` and `dist/` into the runtime stage; `mkdir -p /data/media && chown node:node`; build with `--platform linux/amd64`; smoke run with the local compose (health, migrate, photo upload). | – | S |
-| T5 | infra | **Prod compose and env.** API env `JWT_SECRET`, `CODE_HMAC_SECRET`, `MAIL_TRANSPORT=smtp`, `SMTP_URL`, `MAIL_FROM=GymBros <no-reply@<domain>>`, `MEDIA_ROOT=/data/media`; named volume `media` at `/data/media`; `migrate` runs `db:migrate:deploy` then `db:seed:gyms`; `pull_policy: never` with a local image tag; log rotation (`max-size: 10m`, `max-file: 3`); update `.env.example` and `infra/README.md` (no registry). | T1, T2, T4 | S |
+| T5 | infra | **Prod compose and env.** API env `JWT_SECRET`, `CODE_HMAC_SECRET`, `MAIL_TRANSPORT=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_KEY`, `MAIL_FROM=GymBros <no-reply@<domain>>`, `MEDIA_ROOT=/data/media`; named volume `media` at `/data/media`; `migrate` runs `db:migrate:deploy` then `db:seed:gyms`; `pull_policy: never` with a local image tag; log rotation (`max-size: 10m`, `max-file: 3`); update `.env.example` and `infra/README.md` (no registry). | T1, T2, T4 | S |
 | T6 | infra | **Caddy + privacy page.** Keep `api.<domain>` → `/v1/*`; apex `<domain>` serves static `infra/site/` (privacy notice in German, deletion contact). Draft the text for Kübra (2.6). | – | S |
 | T7 | infra | **Server bootstrap and deploy scripts.** `infra/scripts/bootstrap.sh` (run once over SSH: SSH password login off, `unattended-upgrades`, Docker check, `/opt/gymbro`, generate DB password and app secrets into `.env` if missing, install `set-secret.sh`); `deploy.sh` on the Mac (build amd64 image tagged with the git SHA, `docker save \| ssh docker load`, copy compose/Caddyfile/site, `docker compose up -d`, wait for `https://api.<domain>/v1/health`). | T5, T6, server (2.4) | M |
 | T8 | infra | **Backup.** Nightly cron `pg_dump -Fc` into `/opt/gymbro/backups`, keep 7, timed before the Hetzner backup window; one restore check into a throw-away `postgres:18` container with row counts. | T7 | S |
@@ -137,6 +137,30 @@ Size: XS < 1 h, S ≈ half a day, M ≈ one day. "Kübra" in Depends = input fro
 | T11 | frontend | Link to the privacy page and a feedback mail address on the profile screen (nice-to-have). | T6 | XS |
 
 Not part of this plan: least-privilege DB role, disk/uptime alerts, registry/CI (G20).
+
+### API environment variables added by T1 and T3
+
+| Variable | Required | Default | Meaning |
+|---|---|---|---|
+| `MAIL_TRANSPORT` | no | `file` | `smtp` in production; `file` (local .eml outbox) makes the API refuse to start under `NODE_ENV=production` |
+| `SMTP_HOST` | with `smtp` | - | Brevo: `smtp-relay.brevo.com` |
+| `SMTP_PORT` | no | `587` | 587 = STARTTLS (enforced), 465 = implicit TLS |
+| `SMTP_USER` | with `smtp` | - | Brevo SMTP login |
+| `SMTP_KEY` | with `smtp` | - | Brevo SMTP key (secret) |
+| `MAIL_FROM` | no | `GymBros <no-reply@gymbros.local>` | sender; set it to the own domain |
+| `AUTH_RATE_LIMIT` | no | `10` | requests per IP and endpoint and window on register, verify, resend code, login, refresh |
+| `AUTH_RATE_WINDOW_SECONDS` | no | `60` | length of that window |
+
+The API trusts exactly one proxy hop (`trust proxy` = 1): Caddy must be the only thing in front of it and
+the API port must not be published to the internet, otherwise `X-Forwarded-For` can be forged.
+
+### Operator scripts (T2, T10)
+
+| Command | Use |
+|---|---|
+| `npm run db:seed:gyms -w @gymbro/api` | real gyms only (`migrate` step of every deploy) |
+| `npm run ops:delete-user -w @gymbro/api -- <email> --dry-run` | shows what would go (counts and user id, never the e-mail) |
+| `npm run ops:delete-user -w @gymbro/api -- <email> --confirm` | deletes the account, its rows, its matches (with the chat of the other person) and the photo folder `MEDIA_ROOT/<userId>/` |
 
 ## 4. Run order
 
