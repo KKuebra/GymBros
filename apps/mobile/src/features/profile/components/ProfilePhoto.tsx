@@ -1,4 +1,5 @@
 import { Image } from "expo-image";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { mediaSource } from "@/shared/api";
@@ -30,8 +31,10 @@ export function ProfilePhoto({
     borderRadius: shape === "round" ? size / 2 : radius.m,
   };
   const label = t("profile.photoOf", { name });
+  // A photo that cannot be loaded (network, auth) falls back to the initials.
+  const [loadFailed, setLoadFailed] = useState(false);
 
-  if (photo === null) {
+  if (photo === null || loadFailed) {
     return (
       <View
         accessible
@@ -50,6 +53,7 @@ export function ProfilePhoto({
       source={mediaSource(path)}
       accessibilityLabel={label}
       contentFit="cover"
+      onError={() => setLoadFailed(true)}
       style={[styles.image, box]}
     />
   );

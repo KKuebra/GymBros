@@ -6,15 +6,16 @@ import { color, fontSize } from "@/shared/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-/** Tab bar icon renderer; the tab bar passes the active/inactive colour. */
+/** Tab bar icon renderer; the tint comes from the tokens, not from the tab bar. */
 function tabIcon(name: IconName) {
   return function TabIcon({
-    color: tint,
+    focused,
     size,
   }: {
-    readonly color: string;
+    readonly focused: boolean;
     readonly size: number;
   }) {
+    const tint = focused ? color.accent.default : color.text.secondary;
     return <Ionicons name={name} size={size} color={tint} />;
   };
 }

@@ -30,8 +30,10 @@ function ProfileFields({ form, existing, nameError }: ProfileFieldsProps) {
     <>
       <PhotoPicker
         photo={picker.photo}
+        stored={existing?.photo ?? null}
+        name={form.displayName}
         denied={picker.denied}
-        replacing={existing?.photo != null}
+        failed={picker.failed}
         onPick={() => void picker.pick()}
       />
       <TextField

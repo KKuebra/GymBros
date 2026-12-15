@@ -7,6 +7,7 @@ import type { PickedPhoto } from "../api/profile.api";
 export function usePhotoPicker() {
   const [photo, setPhoto] = useState<PickedPhoto | undefined>();
   const [denied, setDenied] = useState(false);
+  const [failed, setFailed] = useState(false);
 
   const pick = async () => {
     const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
@@ -20,8 +21,14 @@ export function usePhotoPicker() {
     });
     const asset = result.assets?.[0];
     if (result.canceled || asset === undefined) return;
-    setPhoto(await prepareUploadPhoto(asset));
+    setFailed(false);
+    try {
+      setPhoto(await prepareUploadPhoto(asset));
+    } catch {
+      // Unreadable or unsupported file: tell the user instead of failing silently.
+      setFailed(true);
+    }
   };
 
-  return { photo, denied, pick };
+  return { photo, denied, failed, pick };
 }
