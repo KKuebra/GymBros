@@ -136,9 +136,9 @@ Size: XS < 1 h, S ≈ half a day, M ≈ one day. "Kübra" in Depends = input fro
 | T10 | backend | **Delete-user script** (nice-to-have, but needed once the first tester asks): `ops:delete-user -- <email>` removes the account, its rows and media files; refuses without `--confirm`. Covers GDPR deletion requests and "forgot password" (delete, register again). | T2 | S |
 | T11 | frontend | Link to the privacy page and a feedback mail address on the profile screen (nice-to-have). | T6 | XS |
 
-Not part of this plan: least-privilege DB role, disk/uptime alerts, registry/CI (G20).
+Not part of this plan: disk/uptime alerts, registry/CI (G20). The least-privilege DB role was small and is done in T5 (`infra/postgres-init`).
 
-### API environment variables added by T1 and T3
+### API environment variables added by T1 and T3 (as passed by `infra/docker-compose.prod.yml`, T5)
 
 | Variable | Required | Default | Meaning |
 |---|---|---|---|
@@ -150,6 +150,19 @@ Not part of this plan: least-privilege DB role, disk/uptime alerts, registry/CI 
 | `MAIL_FROM` | no | `GymBros <no-reply@gymbros.local>` | sender; set it to the own domain |
 | `AUTH_RATE_LIMIT` | no | `10` | requests per IP and endpoint and window on register, verify, resend code, login, refresh |
 | `AUTH_RATE_WINDOW_SECONDS` | no | `60` | length of that window |
+
+Server `infra/.env` (T5; `infra/.env.example`): the compose file passes the variables above to `api` and `migrate`
+(`MAIL_TRANSPORT` fixed to `smtp`, `MEDIA_ROOT` fixed to `/data/media`) and adds:
+
+| Variable | Secret | Set by | Meaning |
+|---|---|---|---|
+| `DOMAIN` | no | hand | bare domain; `MAIL_FROM` defaults to `GymBros <no-reply@DOMAIN>` |
+| `API_IMAGE` | no | `deploy.sh` | local image tag (git SHA), never pulled |
+| `POSTGRES_USER`, `POSTGRES_DB` | no | bootstrap | database owner (migrations, seed) and name |
+| `POSTGRES_PASSWORD` | yes | bootstrap | owner password |
+| `APP_DB_USER` (default `gymbro_app`), `APP_DB_PASSWORD` | password: yes | bootstrap | restricted role of the API; compose builds `DATABASE_URL` for `api` and `migrate` from these, so values must be URL-safe (hex) |
+| `JWT_SECRET`, `CODE_HMAC_SECRET` | yes | bootstrap | >= 32 characters, generated on the server |
+| `SMTP_HOST`, `SMTP_USER`, `SMTP_KEY` | `SMTP_KEY`: yes | hand (`set-secret.sh`) | Brevo; `SMTP_PORT`, `MAIL_FROM`, `AUTH_RATE_*` optional |
 
 The API trusts exactly one proxy hop (`trust proxy` = 1): Caddy must be the only thing in front of it and
 the API port must not be published to the internet, otherwise `X-Forwarded-For` can be forged.

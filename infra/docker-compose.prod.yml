@@ -1,15 +1,42 @@
 # Production on one Hetzner Cloud server (docs/architecture.md §5).
-# SCAFFOLD ONLY: not deployed, not yet tested on the server.
-# Planned release: docker compose -f docker-compose.prod.yml pull
-#                  docker compose -f docker-compose.prod.yml up -d
+# Not deployed yet. No registry: the image is built on the Mac, shipped with
+# `docker save | ssh docker load` and tagged with the git SHA (API_IMAGE).
+# Release: docker compose -f docker-compose.prod.yml up -d
 # Values come from infra/.env (copy of .env.example, never committed).
-# Open before the first deploy: backup script (pg_dump), gym seed, a
-# least-privilege database role for the API, firewall, OS updates.
+#
+# Networks: `edge` (Caddy <-> API, outbound access for SMTP) and `backend`
+# (internal: no route to the internet; API, migrate, PostgreSQL).
+# Only Caddy publishes ports. The API must stay unpublished: it trusts exactly
+# one proxy hop for X-Forwarded-For.
+
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "10m"
+    max-file: "3"
+
+# Same variables for the API and the migrate step: both validate the full
+# environment at startup (the gym seed boots the Nest config module).
+x-api-environment: &api-environment
+  NODE_ENV: production
+  PORT: 3000
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in infra/.env}
+  CODE_HMAC_SECRET: ${CODE_HMAC_SECRET:?set CODE_HMAC_SECRET in infra/.env}
+  MAIL_TRANSPORT: smtp
+  SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST in infra/.env}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:?set SMTP_USER in infra/.env}
+  SMTP_KEY: ${SMTP_KEY:?set SMTP_KEY in infra/.env}
+  MAIL_FROM: ${MAIL_FROM:-GymBros <no-reply@${DOMAIN}>}
+  MEDIA_ROOT: /data/media
+  AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-10}
+  AUTH_RATE_WINDOW_SECONDS: ${AUTH_RATE_WINDOW_SECONDS:-60}
 
 services:
   caddy:
     image: caddy:2
     restart: unless-stopped
+    logging: *logging
     environment:
       DOMAIN: ${DOMAIN:?set DOMAIN in infra/.env}
     ports:
@@ -21,19 +48,32 @@ services:
       - ./site:/srv/site:ro
       - caddy_data:/data
       - caddy_config:/config
+    networks: [edge]
+    healthcheck:
+      # Caddy's admin API listens on 127.0.0.1 inside the container only.
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
     depends_on:
       api:
         condition: service_healthy
 
   api:
     image: ${API_IMAGE:?set API_IMAGE in infra/.env}
+    pull_policy: never
     restart: unless-stopped
+    logging: *logging
     environment:
-      NODE_ENV: production
-      PORT: 3000
-      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in infra/.env}
+      <<: *api-environment
+      # The restricted role from postgres-init: no DDL, no superuser.
+      DATABASE_URL: postgresql://${APP_DB_USER:-gymbro_app}:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in infra/.env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in infra/.env}
     expose:
       - "3000"
+    volumes:
+      - media:/data/media
+    networks: [edge, backend]
     healthcheck:
       test:
         [
@@ -50,13 +90,19 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  # One-shot: applies pending migrations before the API starts.
+  # One-shot: applies pending migrations, then upserts the real gyms. Runs as
+  # the database owner. The seed refuses to run while the placeholder gym is
+  # still in apps/api/src/database/seed/gyms.production.ts.
   migrate:
     image: ${API_IMAGE:?set API_IMAGE in infra/.env}
+    pull_policy: never
     restart: "no"
+    logging: *logging
     environment:
-      DATABASE_URL: ${DATABASE_URL:?set DATABASE_URL in infra/.env}
-    command: ["npm", "run", "db:migrate:deploy"]
+      <<: *api-environment
+      DATABASE_URL: postgresql://${POSTGRES_USER:?set POSTGRES_USER in infra/.env}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in infra/.env}
+    command: ["sh", "-c", "npm run db:migrate:deploy && npm run db:seed:gyms"]
+    networks: [backend]
     depends_on:
       postgres:
         condition: service_healthy
@@ -64,20 +110,33 @@ services:
   postgres:
     image: postgres:18
     restart: unless-stopped
+    logging: *logging
     environment:
       POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in infra/.env}
       POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}
       POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in infra/.env}
+      # Used by postgres-init/10-app-role.sh on the first start only.
+      APP_DB_USER: ${APP_DB_USER:-gymbro_app}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in infra/.env}
     volumes:
       # PostgreSQL 18 images keep data below /var/lib/postgresql/18/docker.
       - pgdata:/var/lib/postgresql
+      - ./postgres-init:/docker-entrypoint-initdb.d:ro
+    networks: [backend]
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
       interval: 10s
       timeout: 5s
       retries: 10
 
+networks:
+  edge:
+  backend:
+    # No route to the outside; PostgreSQL is only reachable from API and migrate.
+    internal: true
+
 volumes:
   caddy_data:
   caddy_config:
   pgdata:
+  media:
