@@ -1,7 +1,5 @@
 import type { ReactNode } from "react";
-import { StyleSheet, Text } from "react-native";
-import { GestureDetector } from "react-native-gesture-handler";
-import Animated from "react-native-reanimated";
+import { Animated, StyleSheet, Text } from "react-native";
 import { useTranslation } from "react-i18next";
 import { color, fontSize, fontWeight, radius, space } from "@/shared/theme";
 import type { Decision } from "../api/swipe.api";
@@ -15,20 +13,19 @@ type SwipeableCardProps = {
 /** Drag right to like, left to skip. The decision buttons stay as the alternative. */
 export function SwipeableCard({ children, onDecide }: SwipeableCardProps) {
   const { t } = useTranslation();
-  const { pan, cardStyle, likeStyle, skipStyle } = useSwipeGesture(onDecide);
+  const { panHandlers, cardStyle, likeStyle, skipStyle } =
+    useSwipeGesture(onDecide);
 
   return (
-    <GestureDetector gesture={pan}>
-      <Animated.View style={cardStyle}>
-        {children}
-        <Animated.View style={[styles.stamp, styles.likeStamp, likeStyle]}>
-          <Text style={styles.stampText}>{t("swipe.likedStamp")}</Text>
-        </Animated.View>
-        <Animated.View style={[styles.stamp, styles.skipStamp, skipStyle]}>
-          <Text style={styles.stampText}>{t("swipe.skippedStamp")}</Text>
-        </Animated.View>
+    <Animated.View style={cardStyle} {...panHandlers}>
+      {children}
+      <Animated.View style={[styles.stamp, styles.likeStamp, likeStyle]}>
+        <Text style={styles.stampText}>{t("swipe.likedStamp")}</Text>
       </Animated.View>
-    </GestureDetector>
+      <Animated.View style={[styles.stamp, styles.skipStamp, skipStyle]}>
+        <Text style={styles.stampText}>{t("swipe.skippedStamp")}</Text>
+      </Animated.View>
+    </Animated.View>
   );
 }
 
