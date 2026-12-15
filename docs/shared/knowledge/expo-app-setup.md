@@ -75,6 +75,36 @@ For the `expo config` evidence run, `.env` was copied from `.env.example` first 
 afterwards; whether it also passes without `.env` was not tested.
 `npx expo install --check` needs no `.env` and reports "Dependencies are up to date" for SDK 58.
 
+## EAS build setup (T9, 2026-12-15)
+
+Checked against [eas.json](https://docs.expo.dev/eas/json/) and the installed SDK 58 config types.
+
+- **Config split:** `apps/mobile/app.json` stays static (tests read it as JSON).
+  `apps/mobile/app.config.ts` receives it as `config` and adds `ios.bundleIdentifier` and
+  `android.package` from one constant `APP_IDENTIFIER`. It is listed in `tsconfig.json`
+  `include`, otherwise typed ESLint fails with "not found by the project service".
+- **Placeholders (replace before the first build):** `APP_IDENTIFIER` in `app.config.ts`
+  (`de.replacewithname.gymbros`; permanent after the first upload) and
+  `build.production.env.EXPO_PUBLIC_API_BASE_URL` in `eas.json`
+  (`https://api.REPLACE-WITH-DOMAIN.de`). Both pass validation, so nothing fails if forgotten.
+- **API URL per profile:** `preview` extends `production`, so it inherits the https URL
+  (release JS has `__DEV__ = false`, which rejects http). `development` sets none: a dev-client
+  build loads its JS from Metro, which reads the local `.env` (LAN http URL, `__DEV__ = true`).
+  `.env` is gitignored and is not part of an EAS build.
+- **Versions:** `cli.appVersionSource: remote` with `autoIncrement: true` bumps iOS build number
+  and Android `versionCode` on EAS servers; `version` (0.1.0) is user-facing and bumped by hand.
+- **Export compliance:** `ios.config.usesNonExemptEncryption: false` becomes
+  `ITSAppUsesNonExemptEncryption=false` in Info.plist (seen with `expo config --type introspect`).
+  `--type public` hides the `config` key by design.
+- **Icons:** `assets/icon.png` (1024 px, opaque, no alpha) and `assets/adaptive-icon.png`
+  (transparent, on black `backgroundColor`) are cropped from `assets/logo.jpeg`, not new artwork.
+  The splash still uses `logo.jpeg` (pinned by `test/app-config.test.ts`).
+- **Not done:** `expo-dev-client` is not installed, so the `development` profile cannot yet build
+  a dev client (needs approval). `eas init` (writes `owner`, `extra.eas.projectId`) and
+  `submit.production` details are left to Kübra. `expo-image-picker` adds the Android
+  `RECORD_AUDIO` permission by default (visible in `expo config`); the app records no audio,
+  so `microphonePermission: false` in the plugin options would drop it (not changed here).
+
 ## Routing gaps to know
 
 - There is no `src/app/+not-found.tsx`. An unknown deep link (scheme `gymbro`) shows Expo Router's
