@@ -2,6 +2,7 @@ import "reflect-metadata";
 import { NestFactory } from "@nestjs/core";
 import { PrismaService } from "../prisma.service";
 import { SEED_GYMS } from "./demo-data";
+import { DemoPostSeeder } from "./demo-post-seeder";
 import { DemoSeeder } from "./demo-seeder";
 import { SeedModule } from "./seed.module";
 
@@ -26,6 +27,7 @@ async function main(): Promise<void> {
   try {
     await upsertGyms(app.get(PrismaService));
     await app.get(DemoSeeder).seed();
+    await app.get(DemoPostSeeder).seedToday();
   } finally {
     await app.close();
   }
