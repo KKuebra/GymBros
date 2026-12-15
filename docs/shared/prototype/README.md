@@ -75,18 +75,22 @@ three dropdown questions, tap "Level ermitteln". If the answers do not settle th
 question appears. Every sport (and discipline) is assessed separately; "Weitere Sportart einstufen" repeats
 the flow, one assessed sport is enough to continue (an open level counts). Edit later via
 profile -> "Level ändern". Texts and rules: [`docs/shared/reference/level-assessment.md`](../reference/level-assessment.md)
-(clickable sketch: `level-assessment.html`). After pulling this change run
-`npm run db:migrate:deploy -w @gymbro/api` (old self-ratings are carried over as sports with an open answer list).
+(clickable sketch: `level-assessment.html`). Old self-ratings are carried over by the migration as
+sports without answers (strength -> Powerlifting, boxing -> Kampfsport · Boxen, cardio -> Laufen / Ausdauer ·
+Mehrere Ausdauersportarten).
 
-Try the new parts: **Swipen** tab -> "Filter ändern" (Sportart, Level von/bis, Trainingsziele; e.g.
-Bodybuilding only), **Geliked** tab ("Von mir geliked": every like, withdraw with "Zurücknehmen"),
-**Profil** tab -> "Trainingsziele ändern". Demo users carry goals and different sports (Jonas, Tim,
-Emma do Bodybuilding).
+**Swipe filter:** **Swipen** tab -> "Filter ändern": Sportart (the questionnaire sports), then either
+"Jedes Level" or "Level eingrenzen" (von/bis), plus Trainingsziele (at least one shared goal). Disciplines
+are not filtered. People with "Level noch offen" show up for a sport without level range, but not once a
+range is set (team decision). Try Bodybuilding: Jonas (3), Tim (2), Emma (1).
+
+**Likes:** **Geliked** tab ("Von mir geliked"): every like, withdraw with "Zurücknehmen" (ends a match).
+**Goals:** **Profil** tab -> "Trainingsziele ändern"; goals appear on the deck cards.
 
 **Verification code:** no mail is sent. Print the code of the newest mail in the outbox:
 
 ```bash
-grep -ohE '[0-9]{6}' "$(ls -t apps/api/.mail-outbox/*.eml | head -1)"
+grep -oE 'lautet: [0-9]{6}' "$(ls -t apps/api/.mail-outbox/*.eml | head -1)"
 ```
 
 Valid 15 minutes, 5 wrong tries lock it (request a new code in the app).
@@ -129,6 +133,43 @@ npm run demo:refresh-posts -w @gymbro/api       # idempotent: users who already 
 
 Visibility follows the deck rule: in **Demo Gym Mitte** you see Mia, Jonas, Sophie plus the
 Wellpass users Lena and Emma; Noah (Pulse Studio, no Wellpass gym) only sees his own gym.
+
+## Demo data and scripts
+
+| Command (repo root, after `npm run build -w @gymbro/api`) | What it does | Safe to repeat |
+|---|---|---|
+| `npm run db:seed -w @gymbro/api` | 3 gyms, 8 demo users (level questionnaire, goals, photo), demo posts for today | yes |
+| `npm run demo:like-back -w @gymbro/api` | Mia, Jonas, Lena, Tim, Sophie like every complete person they can see (also you, after onboarding) | yes |
+| `npm run demo:refresh-posts -w @gymbro/api` | demo users post for today (the community feed resets daily) | yes |
+
+| Demo user | Studio | Level (questionnaire) | Goals |
+|---|---|---|---|
+| Mia | Demo Gym Mitte | Powerlifting 2, Laufen 1 | Allgemeine Fitness, Abnehmen |
+| Jonas | Demo Gym Mitte | Bodybuilding 3 | Muskelaufbau, Wettkampfvorbereitung |
+| Lena | Wellpass | Boxen 2, Laufen 3 | Ausdauer, Abnehmen |
+| Tim | Demo Gym Mitte | Powerlifting 3, Bodybuilding 2 | Muskelaufbau, Kraft |
+| Sophie | Demo Gym Mitte | Mehrere Ausdauersportarten 2 | Ausdauer, Beweglichkeit |
+| Leon | Demo Gym Mitte | Boxen 1, Powerlifting 1 | Allgemeine Fitness |
+| Emma | Wellpass | Bodybuilding 1, Radfahren 2 | Muskelaufbau, Abnehmen |
+| Noah | Pulse Studio (no Wellpass) | Powerlifting 2, Allgemeines Fitnesstraining: Level offen | Kraft |
+
+(1 Anfänger, 2 Mit Trainingserfahrung, 3 Fortgeschritten.)
+
+## Update after pulling (restart)
+
+Stop the API and Expo (Ctrl+C), then from the repository root:
+
+```bash
+npm install
+npm run db:migrate:deploy -w @gymbro/api        # level questionnaire, goals + filter, training posts
+npm run build -w @gymbro/api                    # also builds packages/shared
+npm run db:seed -w @gymbro/api                  # keeps your data, updates demo users, posts for today
+npm run start -w @gymbro/api
+npm run start -w @gymbro/mobile -- -c           # second terminal; -c clears the bundler cache
+```
+
+Your own account keeps working: old self-ratings became questionnaire results, so you are not sent
+back to onboarding. Reload the app (shake -> Reload) if it was open.
 
 ## Behaviour to know
 

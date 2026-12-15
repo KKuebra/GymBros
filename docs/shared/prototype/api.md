@@ -244,4 +244,8 @@ workout tags on posts, paging cursor for the feed, disciplines in the deck filte
 - 2026-12-14: first version.
 - 2026-12-15: training goals (`/v1/me/training-goals`, `goals` on deck cards), deck filter
   (`/v1/me/deck-filter`, `NO_ONE_FITS_FILTER`), likes list and withdrawing (`/v1/me/likes`).
+- 2026-12-15: section 3 level questionnaire (`/v1/me/level-assessments`, replaces `/v1/me/level-ratings`;
+  deck card `ratings` are `{ sportId, disciplineId, level }`).
 - 2026-12-15: section 7 training posts (community).
+- 2026-12-15: deck filter on the questionnaire model: `sportId` (was `category`), levels `1-3`, level
+  range optional with a sport, an open level never fits a level range. Saved filters are migrated.
