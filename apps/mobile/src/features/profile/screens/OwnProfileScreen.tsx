@@ -15,6 +15,7 @@ import {
   StateView,
 } from "@/shared/ui";
 import { ProfilePhoto } from "../components/ProfilePhoto";
+import { ProfileTexts } from "../components/ProfileTexts";
 import type { Profile } from "../api/profile.api";
 import { useProfile } from "../hooks/useProfile";
 
@@ -108,6 +109,9 @@ export function OwnProfileScreen() {
   return (
     <Screen>
       <Header profile={profile.data.profile} />
+      {profile.data.profile !== null && (
+        <ProfileTexts details={profile.data.profile} />
+      )}
       <GymAndLevels />
       <EditActions />
     </Screen>

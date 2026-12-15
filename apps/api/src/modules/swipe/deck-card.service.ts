@@ -28,6 +28,9 @@ export class DeckCardService {
           ratings: card.ratings,
           goals: goals.get(id) ?? [],
           photo: card.photo,
+          strengthText: card.strengthText,
+          seekingFocus: card.seekingFocus,
+          seekingText: card.seekingText,
         },
       ];
     });

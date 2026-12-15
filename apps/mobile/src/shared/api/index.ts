@@ -9,6 +9,8 @@ export type {
   LevelQuestion,
   Photo,
   ProblemField,
+  ProfileDetails,
+  SeekingFocus,
   Sport,
   SportId,
   SportLevel,
@@ -17,8 +19,10 @@ export type {
   TokenPair,
   TrainingGoal,
   TrainingLevel,
+  UpdateProfileRequest,
 } from "./contract";
 export {
+  PROFILE_TEXT_MAX_LENGTH,
   QUESTION_COUNT,
   SKIP_ANSWER_ID,
   SPORTS,

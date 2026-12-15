@@ -3,6 +3,7 @@ import { PrismaService } from "../../database/prisma.service";
 
 export interface DeckFilterRow {
   readonly sportId: string | null;
+  readonly disciplineId: string | null;
   readonly levelFrom: number | null;
   readonly levelTo: number | null;
   readonly goals: readonly string[];
@@ -18,6 +19,7 @@ export class DeckFilterRepository {
       where: { userId },
       select: {
         sportId: true,
+        disciplineId: true,
         levelFrom: true,
         levelTo: true,
         goals: true,

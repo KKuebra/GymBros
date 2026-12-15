@@ -1,4 +1,5 @@
 import type { Photo, SportLevel } from "./common.js";
+import type { ProfileDetails } from "./profile.js";
 
 export type MessageAuthor = "me" | "partner";
 
@@ -38,7 +39,7 @@ export interface MatchDetail {
   readonly matchId: string;
   readonly createdAt: string;
   readonly status: "active";
-  readonly partner: {
+  readonly partner: ProfileDetails & {
     readonly displayName: string;
     readonly photo: Photo | null;
     readonly gymName: string;

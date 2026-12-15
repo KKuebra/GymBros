@@ -8,6 +8,9 @@ const card = (userId: string): DeckCard => ({
   ratings: [],
   goals: [],
   photo: null,
+  strengthText: null,
+  seekingFocus: [],
+  seekingText: null,
 });
 
 const deckOf = (count: number): DeckResponse => ({

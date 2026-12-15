@@ -57,6 +57,14 @@
       "REQUIRED": "Bitte nimm zuerst ein Foto auf.",
       "UNSUPPORTED_FORMAT": "Dieses Bildformat wird nicht unterstützt.",
       "TOO_LARGE": "Das Foto ist zu groß (höchstens 8 MB)."
+    },
+    "strengthText": {
+      "TOO_LONG": "Höchstens 80 Zeichen.",
+      "INVALID_CHARACTERS": "Bitte nur Text in einer Zeile."
+    },
+    "seekingText": {
+      "TOO_LONG": "Höchstens 80 Zeichen.",
+      "INVALID_CHARACTERS": "Bitte nur Text in einer Zeile."
     }
   },
   "account": {
@@ -147,10 +155,21 @@
     "levels": "Dein Level",
     "editLevels": "Level ändern",
     "editGym": "Studio ändern",
-    "editName": "Name und Foto ändern",
+    "editName": "Name, Foto und Texte ändern",
     "saved": "Gespeichert.",
     "goals": "Deine Trainingsziele",
-    "editGoals": "Trainingsziele ändern"
+    "editGoals": "Trainingsziele ändern",
+    "texts": {
+      "strength": "Darin bin ich stark",
+      "strengthHint": "Optional, höchstens {{max}} Zeichen, z. B. „Boxen, Technik“.",
+      "strengthShown": "Stark in: {{text}}",
+      "seeking": "Suche Partner für",
+      "seekingHint": "Optional: Wähle Sportarten oder Disziplinen, für die du jemanden suchst.",
+      "allDisciplines": "{{sport}} (alle Disziplinen)",
+      "seekingText": "Dazu in eigenen Worten",
+      "seekingTextHint": "Optional, höchstens {{max}} Zeichen, z. B. „Ausdauer für Hyrox aufbauen“.",
+      "seekingFocusShown": "Sucht Partner für: {{focus}}"
+    }
   },
   "community": {
     "title": "Community",
@@ -198,9 +217,6 @@
       "intro": "Zeige nur Leute, die zu deinem Training passen. Ohne Auswahl siehst du alle.",
       "change": "Filter ändern",
       "none": "Kein Filter: Du siehst alle.",
-      "active": "Filter: {{parts}}",
-      "levelRange": "{{from}} bis {{to}}",
-      "levelSingle": "{{level}}",
       "sport": "Sportart",
       "anySport": "Alle Sportarten",
       "level": "Level",
@@ -209,12 +225,18 @@
       "levelLimitHint": "Leute mit offenem Level siehst du dann nicht.",
       "levelFrom": "Level von",
       "levelTo": "Level bis",
-      "levelHint": "Das Level gilt für die gewählte Sportart.",
+      "levelHint": "Das Level gilt für die gewählte Sportart und Disziplin.",
       "goals": "Trainingsziele",
       "goalsHint": "Du siehst Leute mit mindestens einem dieser Ziele.",
       "rangeInvalid": "„Von“ darf nicht höher sein als „Bis“.",
       "apply": "Anwenden",
-      "clear": "Filter entfernen"
+      "clear": "Filter entfernen",
+      "discipline": "Disziplin",
+      "anyDiscipline": "Alle Disziplinen",
+      "chipLevelRange": "Level {{from}}–{{to}}",
+      "chipLevelSingle": "Level {{level}}",
+      "removeChip": "Filter {{label}} entfernen",
+      "clearAll": "Alle löschen"
     }
   },
   "match": {

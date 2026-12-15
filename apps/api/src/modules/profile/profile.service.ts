@@ -1,11 +1,16 @@
 import { Injectable } from "@nestjs/common";
-import type { ProfileResponse } from "@gymbro/shared";
+import type { ProfileResponse, UpdateProfileRequest } from "@gymbro/shared";
 import {
   ConflictError,
   NotFoundError,
+  ValidationFailedError,
 } from "../../common/problem/domain-error";
 import { toPhoto } from "../media/domain/photo";
 import { MediaService } from "../media/media.service";
+import {
+  findSeekingFocusErrors,
+  toProfileDetails,
+} from "./domain/profile-details";
 import { ProfileRepository } from "./profile.repository";
 import type { ProfileRow } from "./profile.repository";
 
@@ -15,6 +20,7 @@ function toResponse(row: ProfileRow | null): ProfileResponse {
     profile: {
       displayName: row.displayName,
       photo: row.photoMediaId ? toPhoto(row.photoMediaId) : null,
+      ...toProfileDetails(row),
     },
   };
 }
@@ -46,12 +52,15 @@ export class ProfileService {
     return this.get(userId);
   }
 
-  async updateDisplayName(
+  /** Changes the sent fields only; the focus list is checked against the questionnaire catalogue. */
+  async update(
     userId: string,
-    displayName: string,
+    request: UpdateProfileRequest,
   ): Promise<ProfileResponse> {
     await this.requireProfile(userId);
-    await this.repository.updateDisplayName(userId, displayName);
+    const errors = findSeekingFocusErrors(request.seekingFocus ?? []);
+    if (errors.length > 0) throw new ValidationFailedError(errors);
+    await this.repository.update(userId, request);
     return this.get(userId);
   }
 

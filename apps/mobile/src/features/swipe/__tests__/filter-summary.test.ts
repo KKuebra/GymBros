@@ -1,50 +1,89 @@
 import { i18n } from "@/shared/i18n";
-import { describeFilter } from "../model/filter-summary";
+import type { DeckFilter } from "../api/deck-filter.api";
+import { describeFilter, removeChip } from "../model/filter-summary";
+
+const NO_FILTER: DeckFilter = {
+  sportId: null,
+  disciplineId: null,
+  levelFrom: null,
+  levelTo: null,
+  goals: [],
+};
+
+const labels = (filter: DeckFilter): string[] =>
+  describeFilter(filter, i18n.t).map((chip) => chip.label);
 
 describe("describeFilter", () => {
-  it("names sport, level range and goals in German", () => {
-    const parts = describeFilter(
-      {
-        sportId: "bodybuilding",
-        levelFrom: 2,
-        levelTo: 3,
-        goals: ["muscle_gain", "strength"],
-      },
-      i18n.t,
-    );
+  it("names sport, level range and goals as chips", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportId: "bodybuilding",
+      levelFrom: 2,
+      levelTo: 3,
+      goals: ["muscle_gain", "strength"],
+    };
 
-    expect(parts).toEqual([
+    expect(labels(filter)).toEqual([
       "Bodybuilding / Muskelaufbau",
-      "Mit Trainingserfahrung bis Fortgeschritten",
+      "Level 2–3",
       "Muskelaufbau",
       "Kraft",
     ]);
   });
 
-  it("names a one-level range once", () => {
-    const parts = describeFilter(
-      { sportId: "martial", levelFrom: 3, levelTo: 3, goals: [] },
-      i18n.t,
-    );
+  it("joins sport and discipline in one chip", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportId: "martial",
+      disciplineId: "boxing",
+    };
 
-    expect(parts).toEqual(["Kampfsport", "Fortgeschritten"]);
+    expect(labels(filter)).toEqual(["Kampfsport · Boxen"]);
   });
 
-  it("names only the sport when every level is fine", () => {
-    const parts = describeFilter(
-      { sportId: "hyrox", levelFrom: null, levelTo: null, goals: [] },
-      i18n.t,
-    );
+  it("names a one-level range once", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportId: "martial",
+      levelFrom: 3,
+      levelTo: 3,
+    };
 
-    expect(parts).toEqual(["HYROX"]);
+    expect(labels(filter)).toEqual(["Kampfsport", "Level 3"]);
   });
 
   it("lists only goals when no sport is chosen", () => {
-    const parts = describeFilter(
-      { sportId: null, levelFrom: null, levelTo: null, goals: ["mobility"] },
-      i18n.t,
-    );
+    expect(labels({ ...NO_FILTER, goals: ["mobility"] })).toEqual([
+      "Beweglichkeit",
+    ]);
+  });
+});
 
-    expect(parts).toEqual(["Beweglichkeit"]);
+describe("removeChip", () => {
+  const filter: DeckFilter = {
+    sportId: "martial",
+    disciplineId: "boxing",
+    levelFrom: 1,
+    levelTo: 2,
+    goals: ["strength", "endurance"],
+  };
+
+  it("drops discipline and level range together with the sport", () => {
+    expect(removeChip(filter, "sport")).toEqual({
+      ...NO_FILTER,
+      goals: ["strength", "endurance"],
+    });
+  });
+
+  it("drops only the level range", () => {
+    expect(removeChip(filter, "level")).toEqual({
+      ...filter,
+      levelFrom: null,
+      levelTo: null,
+    });
+  });
+
+  it("drops only the chosen goal", () => {
+    expect(removeChip(filter, "goal:strength").goals).toEqual(["endurance"]);
   });
 });

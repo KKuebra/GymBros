@@ -69,7 +69,27 @@ function LevelFields({ form, onChange }: SportFilterFieldsProps) {
   );
 }
 
-/** Sport (or "all") and, for a chosen sport, an optional level range. */
+function DisciplineFields({ form, onChange }: SportFilterFieldsProps) {
+  const { t } = useTranslation();
+  const sport = SPORTS.find((candidate) => candidate.id === form.sportId);
+  if (sport?.disciplines === undefined) return null;
+  const options: ChoiceOption<string>[] = [
+    { value: ANY, label: t("swipe.filter.anyDiscipline") },
+    ...sport.disciplines.map(({ id, label }) => ({ value: id, label })),
+  ];
+  return (
+    <ChoiceGroup<string>
+      title={t("swipe.filter.discipline")}
+      options={options}
+      selected={form.disciplineId ?? ANY}
+      onSelect={(choice) =>
+        onChange({ ...form, disciplineId: choice === ANY ? undefined : choice })
+      }
+    />
+  );
+}
+
+/** Sport (or "all"), its discipline and an optional level range. */
 export function SportFilterFields({ form, onChange }: SportFilterFieldsProps) {
   const { t } = useTranslation();
   const sports: ChoiceOption<SportChoice>[] = [
@@ -83,11 +103,18 @@ export function SportFilterFields({ form, onChange }: SportFilterFieldsProps) {
         options={sports}
         selected={form.sportId ?? ANY}
         onSelect={(choice) =>
-          onChange({ ...form, sportId: choice === ANY ? undefined : choice })
+          onChange({
+            ...form,
+            sportId: choice === ANY ? undefined : choice,
+            disciplineId: undefined,
+          })
         }
       />
       {form.sportId !== undefined && (
-        <LevelFields form={form} onChange={onChange} />
+        <>
+          <DisciplineFields form={form} onChange={onChange} />
+          <LevelFields form={form} onChange={onChange} />
+        </>
       )}
     </>
   );

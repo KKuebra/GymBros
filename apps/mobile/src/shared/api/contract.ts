@@ -10,6 +10,8 @@ export type {
   LevelAssessmentsResponse,
   LevelQuestion,
   Photo,
+  ProfileDetails,
+  SeekingFocus,
   Sport,
   SportId,
   SportLevel,
@@ -18,8 +20,10 @@ export type {
   TokenPair,
   TrainingGoal,
   TrainingLevel,
+  UpdateProfileRequest,
 } from "@gymbro/shared";
 export {
+  PROFILE_TEXT_MAX_LENGTH,
   QUESTION_COUNT,
   SKIP_ANSWER_ID,
   SPORTS,

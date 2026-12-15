@@ -1,12 +1,13 @@
 import { Injectable } from "@nestjs/common";
-import type { Photo, SportLevel } from "@gymbro/shared";
+import type { Photo, ProfileDetails, SportLevel } from "@gymbro/shared";
 import { GymMembershipService } from "../gym-membership/gym-membership.service";
 import { LevelFormService } from "../level-form/level-form.service";
 import { toPhoto } from "../media/domain/photo";
+import { toProfileDetails } from "./domain/profile-details";
 import { ProfileRepository } from "./profile.repository";
 
 /** What other people see of a person (never age or email); `gymName` is "Wellpass" for Wellpass users. */
-export interface PublicCard {
+export interface PublicCard extends ProfileDetails {
   readonly userId: string;
   readonly displayName: string;
   readonly photo: Photo | null;
@@ -41,6 +42,7 @@ export class PublicCardService {
           photo: row.photoMediaId ? toPhoto(row.photoMediaId) : null,
           gymName: gymLabels.get(row.userId) ?? "",
           ratings: ratings.get(row.userId) ?? [],
+          ...toProfileDetails(row),
         },
       ]),
     );

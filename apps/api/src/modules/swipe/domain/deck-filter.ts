@@ -1,3 +1,4 @@
+import { findDisciplineErrors } from "../../../common/validation/sport-discipline";
 import type {
   DeckFilter,
   FieldError,
@@ -13,6 +14,9 @@ export function isEmptyFilter(filter: DeckFilter): boolean {
 
 function levelsWithoutSport(filter: DeckFilter): FieldError[] {
   return [
+    ...(filter.disciplineId === null
+      ? []
+      : [{ field: "disciplineId", code: "NOT_ALLOWED_WITHOUT_SPORT" }]),
     ...(filter.levelFrom === null
       ? []
       : [{ field: "levelFrom", code: "NOT_ALLOWED_WITHOUT_SPORT" }]),
@@ -26,7 +30,19 @@ function levelsWithoutSport(filter: DeckFilter): FieldError[] {
 export function findFilterErrors(filter: DeckFilter): FieldError[] {
   const { sportId, levelFrom, levelTo } = filter;
   if (sportId === null) return levelsWithoutSport(filter);
-  // The level range is optional with a sport, but only as a pair.
+  const disciplineErrors = findDisciplineErrors(
+    sportId,
+    filter.disciplineId,
+    "disciplineId",
+  );
+  return [...disciplineErrors, ...findLevelRangeErrors(levelFrom, levelTo)];
+}
+
+// The level range is optional with a sport, but only as a pair.
+function findLevelRangeErrors(
+  levelFrom: TrainingLevel | null,
+  levelTo: TrainingLevel | null,
+): FieldError[] {
   if (levelFrom === null && levelTo === null) return [];
   if (levelFrom === null) return [{ field: "levelFrom", code: "REQUIRED" }];
   if (levelTo === null) return [{ field: "levelTo", code: "REQUIRED" }];
@@ -48,12 +64,16 @@ function matchesSport(
   filter: DeckFilter,
   ratings: readonly SportLevel[],
 ): boolean {
-  const { sportId, levelFrom, levelTo } = filter;
+  const { sportId, disciplineId, levelFrom, levelTo } = filter;
   if (sportId === null) return true;
-  // Disciplines are not filtered: any assessment of the sport counts.
-  const inSport = ratings.filter((rating) => rating.sportId === sportId);
-  if (levelFrom === null || levelTo === null) return inSport.length > 0;
-  return inSport.some((rating) =>
+  // Without a discipline any assessment of the sport counts; with one, only that discipline's.
+  const candidates = ratings.filter(
+    (rating) =>
+      rating.sportId === sportId &&
+      (disciplineId === null || rating.disciplineId === disciplineId),
+  );
+  if (levelFrom === null || levelTo === null) return candidates.length > 0;
+  return candidates.some((rating) =>
     isLevelInRange(rating.level, levelFrom, levelTo),
   );
 }
@@ -69,7 +89,7 @@ function matchesGoals(
 }
 
 /**
- * Whether a candidate passes the filter: assessed the chosen sport (inside the
+ * Whether a candidate passes the filter: assessed the chosen sport and discipline (inside the
  * level range when one is set) and shares at least one selected goal. Empty parts pass.
  */
 export function matchesDeckFilter(

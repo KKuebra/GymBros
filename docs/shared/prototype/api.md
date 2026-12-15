@@ -87,17 +87,35 @@ disciplines (martial arts, endurance) one per discipline. Re-posting replaces it
 
 `Photo = { mediaId, thumbPath, fullPath }` (API paths like `/v1/media/<id>?variant=thumb`; fetch them
 with the bearer token).
-`ProfileResponse = { profile: { displayName, photo: Photo | null } | null }`
+`ProfileResponse = { profile: Profile | null }`,
+`Profile = { displayName, photo: Photo | null, strengthText: string | null, seekingFocus: SeekingFocus[], seekingText: string | null }`,
+`SeekingFocus = { sportId, disciplineId: string | null }` (`null` = all disciplines of the sport).
 
 | Method | Path                                      | Auth   | Request                                                                     | Success               | Errors                                                                                                    |
 | ------ | ----------------------------------------- | ------ | --------------------------------------------------------------------------- | --------------------- | --------------------------------------------------------------------------------------------------------- |
 | GET    | `/v1/me/profile`                          | bearer | -                                                                           | `200 ProfileResponse` | `401`                                                                                                     |
 | POST   | `/v1/me/profile`                          | bearer | `multipart/form-data`: `displayName` (1-30 chars), `photo` (file, optional) | `201 ProfileResponse` | `400` `displayName` `REQUIRED`/`TOO_LONG`; `photo` `UNSUPPORTED_FORMAT`/`TOO_LARGE`; `409 PROFILE_EXISTS` |
-| PATCH  | `/v1/me/profile`                          | bearer | JSON `{ displayName }`                                                      | `200 ProfileResponse` | `400`, `404 PROFILE_NOT_FOUND`                                                                            |
+| PATCH  | `/v1/me/profile`                          | bearer | JSON, all optional: `{ displayName?, strengthText?, seekingFocus?, seekingText? }` (see below)           | `200 ProfileResponse` | `400`, `404 PROFILE_NOT_FOUND`                                                                            |
 | PUT    | `/v1/me/profile/photo`                    | bearer | `multipart/form-data`: `photo`                                              | `200 ProfileResponse` | `400` `photo` `REQUIRED`/`UNSUPPORTED_FORMAT`/`TOO_LARGE`, `404 PROFILE_NOT_FOUND`                        |
 | GET    | `/v1/media/{mediaId}?variant=full\|thumb` | bearer | -                                                                           | `200 image/jpeg`      | `400` variant, `404 NOT_FOUND` (unknown or not visible to you)                                            |
 
 Photo: JPEG, PNG or WebP up to 8 MB; re-encoded to JPEG (EXIF removed), full max 1600 px, thumb 320 px.
+
+**Profile texts** (all optional; app: onboarding profile step and profile edit; the app creates the
+profile with `POST`, then sends the texts with `PATCH`):
+
+- `strengthText` ("Darin bin ich stark", e.g. "Boxen, Technik") and `seekingText` (free text of "Suche
+  Partner für", e.g. "Ausdauer für Hyrox aufbauen"): trimmed, max 80 characters (`PROFILE_TEXT_MAX_LENGTH`),
+  one line (no control characters). `null` or a blank string clears the text. Errors: `TOO_LONG`,
+  `INVALID_CHARACTERS`, `INVALID_VALUE` (not a string).
+- `seekingFocus` ("Suche Partner für", multi-select): list of `{ sportId, disciplineId? }` from the level
+  questionnaire catalogue, max 10, replaces the stored list (`[]` empties it); returned in catalogue order.
+  A missing/`null` `disciplineId` = all disciplines. Errors (field `seekingFocus[i]...`): `sportId`
+  `INVALID_VALUE`; `disciplineId` `INVALID_VALUE` (not a discipline of that sport) or `NOT_ALLOWED` (the sport
+  has none); `seekingFocus[i]` `DUPLICATE`; `seekingFocus` `TOO_MANY`.
+- Absent fields stay unchanged. `displayName` as before (`REQUIRED`/`TOO_LONG`/`INVALID_CHARACTERS`).
+- Shown to others on `DeckCard` and `MatchDetail.partner` (`strengthText`, `seekingFocus`, `seekingText`),
+  and in the own profile. Contents are never logged.
 
 **Deviation:** the photo is **optional** when creating the profile (design: required). Without a
 photo `photo` is `null`; render initials.
@@ -126,7 +144,7 @@ profiles only. Stable order per viewer:
 
 `gymName` on cards (deck, match partner) is the gym name, or `"Wellpass"` for a Wellpass user.
 
-`DeckCard = { userId, displayName, gymName, ratings: [{ sportId, disciplineId, level }], goals: TrainingGoal[], photo: Photo | null }`
+`DeckCard = { userId, displayName, gymName, ratings: [{ sportId, disciplineId, level }], goals: TrainingGoal[], photo: Photo | null, strengthText: string | null, seekingFocus: SeekingFocus[], seekingText: string | null }`
 `MatchCreated = { matchId, partner: { displayName, photo: Photo | null } }`
 
 | Method | Path                | Auth   | Request                                              | Success                                                                                                                         | Errors                                                                                                                            |
@@ -140,16 +158,18 @@ liker sees it in `GET /v1/matches`.
 ### Deck filter
 
 Saved per user, applied by `GET /v1/deck` (the saved filter is always used; no query parameters).
-`DeckFilter = { sportId: SportId | null, levelFrom: 1 | 2 | 3 | null, levelTo: 1 | 2 | 3 | null, goals: TrainingGoal[] }`
+`DeckFilter = { sportId: SportId | null, disciplineId: string | null, levelFrom: 1 | 2 | 3 | null, levelTo: 1 | 2 | 3 | null, goals: TrainingGoal[] }`
 
 - `sportId` (Sportart, ids from `SPORTS` of the level questionnaire): the candidate must have assessed that
-  sport (any discipline). **Any** sport can be chosen (not only the viewer's assessed ones).
+  sport (any discipline, unless `disciplineId` is set). **Any** sport can be chosen (not only the viewer's
+  assessed ones).
+- `disciplineId` (only with a sport that has disciplines: `martial`, `endurance`; `null` = all disciplines):
+  the candidate must have an assessment of exactly that sport **and** discipline.
 - `levelFrom`..`levelTo` (inclusive, 1 Anfänger < 2 Mit Trainingserfahrung < 3 Fortgeschritten) is
-  **optional** with a sport and applies to the candidate's level in **that** sport (one discipline inside
-  the range is enough). Both ends are set together, and only with a `sportId`.
+  **optional** with a sport and applies to the candidate's level in **that** sport (with a discipline: the
+  assessment of that discipline; without one, one discipline inside the range is enough). Both ends are set together, and only with a `sportId`.
 - **Open level ("Level noch offen", `level: null`, team decision):** such a person matches a filter with
   only a sport and/or goals, but **never** a filter with a level range.
-- Disciplines are not part of the filter.
 - `goals`: the candidate must share at least one selected goal.
 - Empty parts restrict nothing. A filter with no `sportId` and no `goals` is not stored (`PUT` answers
   `{ filter: null }`). Deck order stays neutral.
@@ -159,7 +179,7 @@ Saved per user, applied by `GET /v1/deck` (the saved filter is always used; no q
 | Method | Path                  | Auth   | Request                                                    | Success                                              | Errors                                                                                                                                                                                       |
 | ------ | --------------------- | ------ | ---------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | GET    | `/v1/me/deck-filter`  | bearer | -                                                          | `200 { filter: DeckFilter \| null }`                  | `401`                                                                                                                                                                                        |
-| PUT    | `/v1/me/deck-filter`  | bearer | `DeckFilter` (absent = `null` / `[]`)                      | `200 { filter: DeckFilter \| null }`                  | `400` `sportId`/`levelFrom`/`levelTo`/`goals` `INVALID_VALUE`; `goals` `DUPLICATE_GOAL`; `levelFrom`/`levelTo` `REQUIRED` (only one end of the range set) or `NOT_ALLOWED_WITHOUT_SPORT`; `levelTo` `RANGE_INVALID`; unknown fields (e.g. the old `category`) `UNKNOWN_FIELD` |
+| PUT    | `/v1/me/deck-filter`  | bearer | `DeckFilter` (absent = `null` / `[]`)                      | `200 { filter: DeckFilter \| null }`                  | `400` `sportId`/`disciplineId`/`levelFrom`/`levelTo`/`goals` `INVALID_VALUE`; `disciplineId` `NOT_ALLOWED` (sport without disciplines) or `NOT_ALLOWED_WITHOUT_SPORT`; `goals` `DUPLICATE_GOAL`; `levelFrom`/`levelTo` `REQUIRED` (only one end of the range set) or `NOT_ALLOWED_WITHOUT_SPORT`; `levelTo` `RANGE_INVALID`; unknown fields (e.g. the old `category`) `UNKNOWN_FIELD` |
 | DELETE | `/v1/me/deck-filter`  | bearer | -                                                          | `204` (also when none was set)                       | `401`                                                                                                                                                                                        |
 
 ### Likes ("Von mir geliked")
@@ -193,7 +213,7 @@ Rules:
 | Method | Path                                              | Auth   | Request                                                                                     | Success                                                                                           | Errors                                                                                                    |
 | ------ | ------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | GET    | `/v1/matches?limit=30&cursor=`                    | bearer | `limit` 1-50                                                                                | `200 { items: MatchListItem[], nextCursor: string \| null }` newest activity first                | `400`, `401`                                                                                              |
-| GET    | `/v1/matches/{matchId}`                           | bearer | -                                                                                           | `200 { matchId, createdAt, status: "active", partner: { displayName, photo, gymName, ratings } }` | `404 NOT_FOUND`                                                                                           |
+| GET    | `/v1/matches/{matchId}`                           | bearer | -                                                                                           | `200 { matchId, createdAt, status: "active", partner: { displayName, photo, gymName, ratings, strengthText, seekingFocus, seekingText } }` | `404 NOT_FOUND`                                                                                           |
 | DELETE | `/v1/matches/{matchId}`                           | bearer | -                                                                                           | `204` (unmatch for both, messages deleted)                                                        | `404 NOT_FOUND`                                                                                           |
 | GET    | `/v1/matches/{matchId}/messages?limit=30&before=` | bearer | `limit` 1-50, `before` = cursor                                                             | `200 { items: Message[] (newest first), nextCursor: string \| null }`                             | `404`, `400`                                                                                              |
 | POST   | `/v1/matches/{matchId}/messages`                  | bearer | `{ clientMessageId: string (16-64 chars [A-Za-z0-9_-]), body: string (1-1000 after trim) }` | `201 Message` (also on a replay with the same id and body: you get the stored message again)      | `400` `body` `REQUIRED`/`TOO_LONG`, `clientMessageId` `INVALID_FORMAT`; `404`; `409 IDEMPOTENCY_CONFLICT` |
@@ -237,7 +257,7 @@ shows its locked state on that code. Post images are served only here: `/v1/medi
 Password reset / change, account deletion, rate limits (throttler), common-password list,
 realtime sockets/push, a separate unmatch blocklist (D31 is kept by turning the like into a skip, see
 "Likes"), match statistics (D33), "partner deleted" state, paging of `GET /v1/me/likes`, reactions and
-workout tags on posts, paging cursor for the feed, disciplines in the deck filter.
+workout tags on posts, paging cursor for the feed.
 
 ## Changelog
 
@@ -249,3 +269,5 @@ workout tags on posts, paging cursor for the feed, disciplines in the deck filte
 - 2026-12-15: section 7 training posts (community).
 - 2026-12-15: deck filter on the questionnaire model: `sportId` (was `category`), levels `1-3`, level
   range optional with a sport, an open level never fits a level range. Saved filters are migrated.
+- 2026-12-15: deck filter `disciplineId`; profile texts `strengthText`, `seekingFocus`, `seekingText`
+  (`PATCH /v1/me/profile` is a partial update now) on profile, deck card and match partner.

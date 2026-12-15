@@ -14,6 +14,7 @@ describe("filter form", () => {
   it("restores a saved filter with a level range", () => {
     const form = formFromFilter({
       sportId: "bodybuilding",
+      disciplineId: null,
       levelFrom: 2,
       levelTo: 3,
       goals: ["muscle_gain"],
@@ -21,6 +22,7 @@ describe("filter form", () => {
 
     expect(form).toEqual({
       sportId: "bodybuilding",
+      disciplineId: undefined,
       levelMode: "range",
       levelFrom: 2,
       levelTo: 3,
@@ -31,6 +33,7 @@ describe("filter form", () => {
   it("restores a saved sport without a level range as any level", () => {
     const form = formFromFilter({
       sportId: "hyrox",
+      disciplineId: null,
       levelFrom: null,
       levelTo: null,
       goals: [],
@@ -49,6 +52,7 @@ describe("filter form", () => {
 
     expect(request).toEqual({
       sportId: null,
+      disciplineId: null,
       levelFrom: null,
       levelTo: null,
       goals: ["strength"],
@@ -64,6 +68,7 @@ describe("filter form", () => {
 
     expect(request).toEqual({
       sportId: "martial",
+      disciplineId: null,
       levelFrom: null,
       levelTo: null,
       goals: [],
@@ -83,6 +88,36 @@ describe("filter form", () => {
       levelFrom: 2,
       levelTo: 3,
     });
+  });
+
+  it("sends the chosen discipline with its sport and the range applies to it", () => {
+    const request = filterFromForm({
+      ...EMPTY_FORM,
+      sportId: "martial",
+      disciplineId: "boxing",
+      levelMode: "range",
+      levelFrom: 2,
+    });
+
+    expect(request).toEqual({
+      sportId: "martial",
+      disciplineId: "boxing",
+      levelFrom: 2,
+      levelTo: 3,
+      goals: [],
+    });
+  });
+
+  it("restores a saved discipline", () => {
+    const form = formFromFilter({
+      sportId: "martial",
+      disciplineId: "bjj",
+      levelFrom: null,
+      levelTo: null,
+      goals: [],
+    });
+
+    expect(form).toMatchObject({ sportId: "martial", disciplineId: "bjj" });
   });
 
   it("rejects a reversed range only when a sport and a range are chosen", () => {
