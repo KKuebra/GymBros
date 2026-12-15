@@ -6,6 +6,7 @@ import { color, fontSize, fontWeight, radius, space } from "@/shared/theme";
 import { Logo } from "@/shared/ui";
 import type { DeckFilter } from "../api/deck-filter.api";
 import { useSaveDeckFilter } from "../hooks/useDeckFilter";
+import type { FilterChip } from "../model/filter-summary";
 import { describeFilter, removeChip } from "../model/filter-summary";
 import { FilterChipButton } from "./FilterChipButton";
 
@@ -19,6 +20,11 @@ export function FilterBar({ filter }: { readonly filter: DeckFilter | null }) {
   const { save, clear } = useSaveDeckFilter(noop);
   const chips = filter === null ? [] : describeFilter(filter, t);
   const busy = save.isPending || clear.isPending;
+  const router = useRouter();
+  const pressChip = (filter: DeckFilter, chip: FilterChip): void =>
+    chip.action === "open"
+      ? router.push("/deck-filter")
+      : save.mutate(removeChip(filter, chip.key));
   return (
     <View>
       <View style={styles.top}>
@@ -36,7 +42,7 @@ export function FilterBar({ filter }: { readonly filter: DeckFilter | null }) {
               key={chip.key}
               chip={chip}
               disabled={busy}
-              onRemove={() => save.mutate(removeChip(filter, chip.key))}
+              onPress={() => pressChip(filter, chip)}
             />
           ))
         )}

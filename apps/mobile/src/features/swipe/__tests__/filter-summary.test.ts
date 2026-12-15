@@ -111,6 +111,29 @@ describe("describeFilter", () => {
   });
 });
 
+describe("+N chip", () => {
+  const many: DeckFilter = {
+    ...NO_FILTER,
+    sportIds: ["fitness", "bodybuilding", "powerlifting", "crossfit"],
+  };
+
+  it("opens the filter sheet instead of removing anything", () => {
+    const chips = describeFilter(many, i18n.t);
+
+    expect(chips.map((chip) => chip.action)).toEqual([
+      "remove",
+      "remove",
+      "remove",
+      "open",
+    ]);
+    expect(chips[3]?.label).toBe("+1");
+  });
+
+  it("leaves the filter untouched when its key is passed to removeChip", () => {
+    expect(removeChip(many, "sports:more")).toEqual(many);
+  });
+});
+
 describe("removeChip", () => {
   const filter: DeckFilter = {
     sportIds: ["hyrox", "martial"],
@@ -135,19 +158,6 @@ describe("removeChip", () => {
     );
 
     expect(single).toEqual({ ...NO_FILTER, goals: ["strength", "endurance"] });
-  });
-
-  it("drops the sports hidden behind the +N chip", () => {
-    const many: DeckFilter = {
-      ...NO_FILTER,
-      sportIds: ["fitness", "bodybuilding", "powerlifting", "crossfit"],
-    };
-
-    expect(removeChip(many, "sports:more").sportIds).toEqual([
-      "fitness",
-      "bodybuilding",
-      "powerlifting",
-    ]);
   });
 
   it("drops only the level range", () => {

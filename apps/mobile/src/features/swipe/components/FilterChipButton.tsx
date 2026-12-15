@@ -8,28 +8,35 @@ import type { ChipLead, FilterChip } from "../model/filter-summary";
 type FilterChipButtonProps = {
   readonly chip: FilterChip;
   readonly disabled: boolean;
-  readonly onRemove: () => void;
+  readonly onPress: () => void;
 };
 
-/** Active filter as a yellow chip; tapping it removes that part of the filter. */
+/** Active filter as a yellow chip; tapping it removes that part, or opens the filter sheet for the "+N" chip. */
 export function FilterChipButton({
   chip,
   disabled,
-  onRemove,
+  onPress,
 }: FilterChipButtonProps) {
   const { t } = useTranslation();
+  const removes = chip.action === "remove";
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={t("swipe.filter.removeChip", { label: chip.label })}
+      accessibilityLabel={
+        removes
+          ? t("swipe.filter.removeChip", { label: chip.label })
+          : t("swipe.filter.moreChip", { label: chip.label })
+      }
       accessibilityState={{ disabled }}
       disabled={disabled}
-      onPress={onRemove}
+      onPress={onPress}
       style={({ pressed }) => [styles.chip, pressed && styles.pressed]}
     >
       <Lead lead={chip.lead} />
       <Text style={styles.label}>{chip.label}</Text>
-      <Ionicons name="close" size={16} color={color.text.onAccent} />
+      {removes && (
+        <Ionicons name="close" size={16} color={color.text.onAccent} />
+      )}
     </Pressable>
   );
 }

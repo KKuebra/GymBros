@@ -250,6 +250,7 @@
       },
       "chipLevelRange": "{{from}} – {{to}}",
       "removeChip": "Filter {{label}} entfernen",
+      "moreChip": "{{label}} weitere Sportarten, Filter öffnen",
       "clearAll": "Alle löschen",
       "open": "Filter",
       "openWithCount": "Filter, {{count}} aktiv",

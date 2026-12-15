@@ -13,6 +13,8 @@ export type ChipLead =
 /** One active part of a filter; `key` tells `removeChip` what to drop. */
 export type FilterChip = {
   readonly key: string;
+  /** "remove" drops the part on tap; "open" (the "+N" chip) opens the filter sheet and drops nothing. */
+  readonly action: "remove" | "open";
   readonly label: string;
   readonly lead: ChipLead;
 };
@@ -57,6 +59,7 @@ function describeSport(filter: DeckFilter, sportId: SportId): FilterChip {
       : `${sport.shortName}: ${nameDisciplines(sportId, disciplines)}`;
   return {
     key: `${SPORT_KEY_PREFIX}${sportId}`,
+    action: "remove",
     label,
     lead: { kind: "emoji", emoji },
   };
@@ -69,7 +72,12 @@ function describeSports(filter: DeckFilter): FilterChip[] {
   if (hidden <= 0) return chips;
   return [
     ...chips,
-    { key: MORE_SPORTS_KEY, label: `+${hidden}`, lead: NO_LEAD },
+    {
+      key: MORE_SPORTS_KEY,
+      action: "open",
+      label: `+${hidden}`,
+      lead: NO_LEAD,
+    },
   ];
 }
 
@@ -85,13 +93,14 @@ function describeLevelRange(filter: DeckFilter, t: TFunction): FilterChip[] {
           from,
           to: t(levelKey(levelTo, "short")),
         });
-  return [{ key: LEVEL_KEY, label, lead: NO_LEAD }];
+  return [{ key: LEVEL_KEY, action: "remove", label, lead: NO_LEAD }];
 }
 
 /** The filter as chips: one per sport (with disciplines), level range, then one chip per goal. */
 export function describeFilter(filter: DeckFilter, t: TFunction): FilterChip[] {
   const goals = filter.goals.map((goal): FilterChip => ({
     key: `${GOAL_KEY_PREFIX}${goal}`,
+    action: "remove",
     label: t(`goals.label.${goal}`),
     lead: { kind: "goal", goal },
   }));
@@ -122,8 +131,6 @@ function withoutSports(
 
 /** The filter without one chip; dropping a sport drops its disciplines (and the range with the last sport). */
 export function removeChip(filter: DeckFilter, key: string): DeckFilter {
-  if (key === MORE_SPORTS_KEY)
-    return withoutSports(filter, filter.sportIds.slice(MAX_SPORT_CHIPS));
   if (key.startsWith(SPORT_KEY_PREFIX))
     return withoutSports(
       filter,

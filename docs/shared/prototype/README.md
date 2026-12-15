@@ -94,8 +94,8 @@ chosen sports and disciplines. Plus Trainingsziele (at least one shared goal). P
 show up without a level range, but not once a range is set (team decision). The active filter is shown as
 **chips** above the cards (one per sport, e.g. "🥊 Kampfsport: Boxen, Muay Thai", "🏁 HYROX"; more than two
 disciplines read "Boxen, Muay Thai +2", more than three sports end in a "+2" chip; then the level range by short
-level names and goals with their icon): tap a chip to drop it, or "Filter" (with the number of active filters) to
-open the filter sheet. The bar never scrolls away; without a filter it reads "Keine Filter aktiv". Try Kampfsport
+level names and goals with their icon): tap a chip to drop it (the "+2" chip drops nothing and opens the filter sheet), or "Filter" (with the number of
+active filters) to open the filter sheet. The bar never scrolls away; without a filter it reads "Keine Filter aktiv". Try Kampfsport
 (Boxen + Muay Thai) together with HYROX, or Bodybuilding with level von "Mit Trainingserfahrung" bis "Fortgeschritten".
 
 **Profile texts:** onboarding profile step and **Profil** -> "Name, Foto und Texte ändern" (all optional):
