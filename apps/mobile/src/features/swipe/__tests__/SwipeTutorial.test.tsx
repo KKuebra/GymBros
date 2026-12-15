@@ -31,7 +31,9 @@ describe("SwipeTutorial", () => {
       await screen.findByText(/Nach rechts wischen: Du willst/),
     ).toBeTruthy();
     expect(screen.getByText(/Nach links wischen: nächste Person/)).toBeTruthy();
-    expect(screen.getByText("Tippen: ganzes Profil ansehen")).toBeTruthy();
+    expect(
+      screen.getByText("Nach unten scrollen: ganzes Profil ansehen"),
+    ).toBeTruthy();
 
     await fireEvent.press(screen.getByText("Verstanden"));
 

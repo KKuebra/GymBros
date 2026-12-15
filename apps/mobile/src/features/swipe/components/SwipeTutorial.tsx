@@ -31,11 +31,13 @@ export function SwipeTutorial() {
         >
           <View style={styles.hint}>
             <Ionicons
-              name="information-circle-outline"
+              name="chevron-down-circle-outline"
               size={20}
               color={color.text.primary}
             />
-            <Text style={styles.hintText}>{t("swipe.tutorial.tapHint")}</Text>
+            <Text style={styles.hintText}>
+              {t("swipe.tutorial.scrollHint")}
+            </Text>
           </View>
           <Button label={t("swipe.tutorial.dismiss")} onPress={dismiss} />
         </View>

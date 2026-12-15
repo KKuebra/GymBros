@@ -251,12 +251,12 @@
       "nopeText": "Nach links wischen: nächste Person",
       "likeTitle": "LET'S TRAIN",
       "likeText": "Nach rechts wischen: Du willst mit ihr oder ihm trainieren",
-      "tapHint": "Tippen: ganzes Profil ansehen",
+      "scrollHint": "Nach unten scrollen: ganzes Profil ansehen",
       "dismiss": "Verstanden"
     },
     "seeks": "Sucht: {{focus}}",
     "strongLabel": "Stark in:",
-    "openProfile": "Profil öffnen",
+    "showDetails": "Details ansehen",
     "openProfileOf": "Profil von {{name}} öffnen",
     "detail": {
       "close": "Profil schließen",

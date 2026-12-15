@@ -1,4 +1,5 @@
 import { fireEvent, render, screen } from "@testing-library/react-native";
+import { ScrollView } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import "@/shared/i18n";
 import type { DeckCard } from "../api/swipe.api";
@@ -29,31 +30,50 @@ const CARD: DeckCard = {
   seekingText: "HYROX-Sims am Samstag.",
 };
 
+const PAGE_HEIGHT = 600;
+
+const renderCard = (card: DeckCard = CARD) =>
+  render(<DeckCardView card={card} pageHeight={PAGE_HEIGHT} scrollEnabled />);
+
 describe("DeckCardView", () => {
-  it("shows what the person seeks, at most two sports with short levels, goals and strengths", async () => {
-    await render(<DeckCardView card={CARD} onOpen={jest.fn()} />);
+  it("shows what the person seeks, at most two sports with short levels, goals and strengths on the photo", async () => {
+    await renderCard();
 
     expect(screen.getByText("Sucht: HYROX · Laufen")).toBeTruthy();
     expect(screen.getByLabelText("Boxen: Fortgeschritten")).toBeTruthy();
     expect(screen.getByLabelText("HYROX: Erfahren")).toBeTruthy();
     expect(screen.queryByLabelText("Fitness: Offen")).toBeNull();
-    expect(screen.getByText("Wettkampfvorbereitung")).toBeTruthy();
-    expect(screen.getByText(/Pratzen halten/)).toBeTruthy();
+    expect(screen.getAllByText("Wettkampfvorbereitung")).not.toHaveLength(0);
+    expect(screen.getByText(/^Stark in:/)).toBeTruthy();
   });
 
-  it("opens the profile from the info button", async () => {
-    const onOpen = jest.fn();
-    await render(<DeckCardView card={CARD} onOpen={onOpen} />);
+  it("shows the full profile below the photo: all sports with full levels, goals and texts", async () => {
+    await renderCard();
 
-    await fireEvent.press(screen.getByLabelText("Profil öffnen"));
+    expect(screen.getByText("Allgemeines Fitnesstraining")).toBeTruthy();
+    expect(screen.getByText("Level noch offen")).toBeTruthy();
+    expect(screen.getByText("Mit Trainingserfahrung")).toBeTruthy();
+    expect(screen.getByText("Kampfsport · Boxen")).toBeTruthy();
+    expect(screen.getByText("Sucht Partner für")).toBeTruthy();
+    expect(screen.getByText("„HYROX-Sims am Samstag.“")).toBeTruthy();
+    expect(screen.getByText("Darin bin ich stark")).toBeTruthy();
+    expect(screen.getByText("ZIELE")).toBeTruthy();
+  });
 
-    expect(onOpen).toHaveBeenCalledTimes(1);
+  it("scrolls down to the details from the info button", async () => {
+    const scrollTo = jest.spyOn(ScrollView.prototype, "scrollTo");
+    await renderCard();
+
+    await fireEvent.press(screen.getByLabelText("Details ansehen"));
+
+    expect(scrollTo).toHaveBeenCalledWith({
+      y: PAGE_HEIGHT / 2,
+      animated: true,
+    });
   });
 
   it("leaves out the seek pill when nothing is sought", async () => {
-    await render(
-      <DeckCardView card={{ ...CARD, seekingFocus: [] }} onOpen={jest.fn()} />,
-    );
+    await renderCard({ ...CARD, seekingFocus: [] });
 
     expect(screen.queryByText(/^Sucht:/)).toBeNull();
   });
@@ -70,7 +90,8 @@ describe("ProfileDetail", () => {
   it("shows all sports with full level names and every section", async () => {
     await renderDetail();
 
-    expect(screen.getByLabelText("Fitness: Offen")).toBeTruthy();
+    expect(screen.getByText("Allgemeines Fitnesstraining")).toBeTruthy();
+    expect(screen.getByText("Level noch offen")).toBeTruthy();
     expect(screen.getByText("Mit Trainingserfahrung")).toBeTruthy();
     expect(screen.getByText("Kampfsport · Boxen")).toBeTruthy();
     expect(screen.getByText("Sucht Partner für")).toBeTruthy();

@@ -1,11 +1,12 @@
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Animated, Easing, PanResponder } from "react-native";
 import type { Decision } from "../api/swipe.api";
 import {
   DECIDE_DISTANCE,
   decisionForDrag,
-  isHorizontalDrag,
+  lockAxis,
 } from "../model/swipe-gesture";
+import type { DragAxis } from "../model/swipe-gesture";
 
 // Motion of variant A (styleguide §12.3).
 const FLY_X = 520;
@@ -43,22 +44,49 @@ function springBack({ x, y }: Drag) {
   ]).start();
 }
 
-function createPanHandlers(drag: Drag, fling: (decision: Decision) => void) {
+type SwipeCallbacks = {
+  readonly fling: (decision: Decision) => void;
+  /** True while the card follows the finger; the card's scroll view stops meanwhile. */
+  readonly setSwiping: (swiping: boolean) => void;
+};
+
+/**
+ * The card sits around a vertical ScrollView. It claims a touch in the
+ * capture phase as soon as the touch is locked to the horizontal axis, so it
+ * wins before the scroll view or a button inside it; a touch locked to the
+ * vertical axis is never claimed and stays a scroll.
+ */
+function createPanHandlers(drag: Drag, { fling, setSwiping }: SwipeCallbacks) {
+  let axis: DragAxis | undefined;
+  const stop = () => setSwiping(false);
   return PanResponder.create({
-    onMoveShouldSetPanResponder: (_event, { dx, dy }) =>
-      isHorizontalDrag(dx, dy),
-    // Once the card is dragged, nothing else may take the touch back.
+    // Never takes a fresh touch (taps reach the ⓘ); a new touch starts a new lock.
+    onStartShouldSetPanResponderCapture: () => {
+      axis = undefined;
+      return false;
+    },
+    onMoveShouldSetPanResponderCapture: (_event, { dx, dy }) => {
+      axis = lockAxis(axis, dx, dy);
+      return axis === "horizontal";
+    },
+    // iOS scrolls natively even while JS owns the touch: stop the scroll view.
+    onPanResponderGrant: () => setSwiping(true),
+    // Once the card is dragged, the scroll view may not take the touch back.
     onPanResponderTerminationRequest: () => false,
     onPanResponderMove: (_event, { dx, dy }) => {
       drag.x.setValue(dx);
       drag.y.setValue(dy * VERTICAL_FOLLOW);
     },
     onPanResponderRelease: (_event, { dx }) => {
+      stop();
       const decision = decisionForDrag(dx);
       if (decision === undefined) springBack(drag);
       else fling(decision);
     },
-    onPanResponderTerminate: () => springBack(drag),
+    onPanResponderTerminate: () => {
+      stop();
+      springBack(drag);
+    },
   }).panHandlers;
 }
 
@@ -91,21 +119,22 @@ function animatedStyles({ x, y }: Drag) {
 
 /**
  * Drag right = like, left = skip; short drags spring back. `fling` lets the
- * buttons and the profile detail fly the card out the same way. Built on
- * React Native's PanResponder, which needs no native gesture or worklet setup
- * and so behaves the same in Expo Go and in a build.
+ * buttons fly the card out the same way. `scrollEnabled` belongs on the card's
+ * scroll view. Built on React Native's PanResponder, which needs no native
+ * gesture or worklet setup and so behaves the same in Expo Go and in a build.
  */
 export function useSwipeGesture(onDecide: (decision: Decision) => void) {
   const drag = useRef<Drag>({
     x: new Animated.Value(0),
     y: new Animated.Value(0),
   }).current;
+  const [swiping, setSwiping] = useState(false);
   const latestOnDecide = useRef(onDecide);
   useEffect(() => {
     latestOnDecide.current = onDecide;
   }, [onDecide]);
 
-  return useMemo(() => {
+  const gesture = useMemo(() => {
     // One card decides once: a second tap during the fly-out is ignored.
     let flying = false;
     const fling = (decision: Decision) => {
@@ -115,8 +144,9 @@ export function useSwipeGesture(onDecide: (decision: Decision) => void) {
     };
     return {
       fling,
-      panHandlers: createPanHandlers(drag, fling),
+      panHandlers: createPanHandlers(drag, { fling, setSwiping }),
       ...animatedStyles(drag),
     };
   }, [drag]);
+  return { ...gesture, scrollEnabled: !swiping };
 }

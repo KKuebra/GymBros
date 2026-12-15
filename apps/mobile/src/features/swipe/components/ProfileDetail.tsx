@@ -7,12 +7,7 @@ import { PhotoScrim, RoundButton } from "@/shared/ui";
 import type { DeckCard, Decision } from "../api/swipe.api";
 import { CardInfo } from "./CardInfo";
 import { DecisionButtons } from "./DecisionButtons";
-import {
-  GoalSection,
-  LevelSection,
-  SeekingSection,
-  StrengthSection,
-} from "./ProfileSections";
+import { ProfileBody } from "./ProfileBody";
 
 type ProfileDetailProps = {
   /** The person to show; `undefined` keeps the dialog closed. */
@@ -55,12 +50,7 @@ function DetailContent({
         }}
       >
         <Hero card={card} onClose={onClose} top={insets.top} />
-        <View style={styles.body}>
-          <SeekingSection details={card} />
-          <StrengthSection text={card.strengthText} />
-          <GoalSection goals={card.goals} />
-          <LevelSection ratings={card.ratings} />
-        </View>
+        <ProfileBody card={card} />
       </ScrollView>
       {onDecide !== undefined && (
         <PhotoScrim variant="bar">
@@ -112,5 +102,4 @@ const styles = StyleSheet.create({
   hero: { overflow: "hidden", backgroundColor: color.surface.default },
   heroInfo: { paddingHorizontal: space[4], paddingBottom: space[4] },
   close: { position: "absolute", right: space[3] },
-  body: { gap: space[5], padding: space[4] },
 });

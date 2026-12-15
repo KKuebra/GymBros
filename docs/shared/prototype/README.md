@@ -100,9 +100,10 @@ chat.
 
 **Look (design variant A "Fullbleed", styleguide §12):** the deck card is a full-size photo with the info on a dark
 gradient: yellow "Sucht: …" pill, name, gym, up to two sport badges (level bars + short level name), goal icons and
-"Stark in". Drag shows the stamps "LET'S TRAIN" / "NOPE"; ✕ / ✓ fly the card out the same way. Tap the card or ⓘ
-for the full profile (all sports with full level names, goals, "Sucht Partner für", strengths) with ✕ / ✓ at the
-bottom.
+"Stark in". Drag sideways shows the stamps "LET'S TRAIN" / "NOPE"; ✕ / ✓ fly the card out the same way. Scroll the card
+down for the full profile (all sports with full level names, goals, "Sucht Partner für", strengths); ⓘ scrolls there.
+Swiping sideways works at any scroll position; the next card starts at the top. The full-screen profile detail is only
+used from the **Geliked** grids.
 
 **Likes:** **Geliked** tab (count badge on the tab) with two segments, both as a photo grid; tap a tile for the
 full profile. **Mich geliked**: people who liked you and on whom you have not decided yet (✓ = match and match
@@ -110,7 +111,7 @@ dialog, ✕ = skip); they also stay in your swipe deck. **Von mir geliked**: eve
 ✕ withdraws the like (ends a match).
 
 **Swipe tutorial:** the first time the swipe tab opens, an overlay explains the gestures (left half "NOPE", right
-half "LET'S TRAIN", "Tippen: ganzes Profil ansehen"). "Verstanden" stores that in `expo-secure-store` on the device, so it
+half "LET'S TRAIN", "Nach unten scrollen: ganzes Profil ansehen"). "Verstanden" stores that in `expo-secure-store` on the device, so it
 shows once per installation (reinstall the app to see it again). The decision buttons are round icons (✕ / ✓).
 **Goals:** **Profil** tab -> "Trainingsziele ändern"; goals appear on the deck cards.
 
