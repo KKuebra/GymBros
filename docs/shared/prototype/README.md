@@ -21,15 +21,20 @@ npm run build -w @gymbro/api                    # also builds packages/shared
 npm run db:seed -w @gymbro/api                  # 3 gyms (2 Wellpass) + 80 demo users + demo posts for today (about 40 s on an empty database, 10 s when run again)
 ```
 
-**Port 5432 already taken?** Use another host port and tell the API:
+**Port 5432 already taken?** Use another host port and tell the API. Put the port into a git-ignored
+`.env` in the repository root; `docker compose` reads it in every terminal, nothing else does:
 
 ```bash
-export POSTGRES_PORT=5433
+echo "POSTGRES_PORT=5433" >> .env
 docker compose up -d --wait postgres
 sed -i '' 's/localhost:5432/localhost:5433/' apps/api/.env   # macOS sed
 ```
 
-(Keep `POSTGRES_PORT` exported in every terminal that runs `docker compose`.)
+**Keep a database from another checkout** (e.g. a former worktree): the compose project name comes from
+the folder name, so a new folder would start an empty database. Add the old project name to the root `.env`
+(`COMPOSE_PROJECT_NAME=<old folder name>`, same `POSTGRES_PORT`), then `docker compose up -d --wait postgres`
+reuses the running container and its volume. Copy `apps/api/.env`, `apps/mobile/.env`, `apps/api/.media/`
+and `apps/api/.mail-outbox/` from the old checkout too; photos must match the database.
 
 ## 3. Start the API
 
@@ -205,7 +210,7 @@ DATABASE_URL=postgresql://gymbro:gymbro@localhost:5432/gymbro \
 ## Reset
 
 ```bash
-docker compose down -v                          # deletes the database
+docker compose down -v                          # deletes the database (of COMPOSE_PROJECT_NAME, if set)
 rm -rf apps/api/.media apps/api/.mail-outbox    # photos must go with the database
 ```
 
