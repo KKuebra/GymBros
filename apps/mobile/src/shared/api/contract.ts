@@ -16,12 +16,14 @@ export type {
   SubmitLevelAssessmentRequest,
   SubmitLevelAssessmentResponse,
   TokenPair,
+  TrainingGoal,
   TrainingLevel,
 } from "@gymbro/shared";
 export {
   QUESTION_COUNT,
   SKIP_ANSWER_ID,
   SPORTS,
+  TRAINING_GOALS,
   TRAINING_LEVELS,
 } from "@gymbro/shared";
 

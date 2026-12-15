@@ -29,6 +29,7 @@ export default function TabsLayout() {
           tabBarBadge: unread > 0 ? unread : undefined,
         }}
       />
+      <Tabs.Screen name="likes" options={{ title: t("tabs.likes") }} />
       <Tabs.Screen name="me" options={{ title: t("tabs.profile") }} />
     </Tabs>
   );

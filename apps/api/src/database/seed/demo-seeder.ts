@@ -5,6 +5,7 @@ import { AuthService } from "../../modules/auth/auth.service";
 import { GymMembershipService } from "../../modules/gym-membership/gym-membership.service";
 import { LevelFormService } from "../../modules/level-form/level-form.service";
 import { ProfileService } from "../../modules/profile/profile.service";
+import { TrainingGoalsService } from "../../modules/training-goals/training-goals.service";
 import { SwipeService } from "../../modules/swipe/swipe.service";
 import { VisibilityService } from "../../modules/visibility/visibility.service";
 import { createDemoPhoto } from "./demo-photo";
@@ -46,6 +47,7 @@ export class DemoAccounts {
   constructor(
     private readonly auth: AuthService,
     private readonly onboarding: DemoOnboarding,
+    private readonly trainingGoals: TrainingGoalsService,
   ) {}
 
   /** User id of an existing demo user, or undefined when the seed has not run yet. */
@@ -56,6 +58,7 @@ export class DemoAccounts {
   async ensure(demo: DemoUser): Promise<string> {
     const userId = await this.ensureVerifiedUser(demo.email);
     await this.onboarding.complete(userId, demo);
+    await this.trainingGoals.put(userId, { goals: demo.goals });
     return userId;
   }
 

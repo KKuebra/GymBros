@@ -4,11 +4,15 @@ import { BodyText, ErrorView, Screen, StateView } from "@/shared/ui";
 import { DeckCardView } from "../components/DeckCardView";
 import { SwipeableCard } from "../components/SwipeableCard";
 import { DecisionButtons } from "../components/DecisionButtons";
+import { EmptyDeck } from "../components/EmptyDeck";
+import { FilterBar } from "../components/FilterBar";
 import { useDeck } from "../hooks/useDeck";
+import { useDeckFilter } from "../hooks/useDeckFilter";
 
 export function DeckScreen() {
   const { t } = useTranslation();
   const { deck, decide } = useDeck();
+  const filter = useDeckFilter().data?.filter ?? null;
 
   if (deck.isPending)
     return <StateView kind="loading" message={t("common.loading")} />;
@@ -18,16 +22,16 @@ export function DeckScreen() {
   const top = deck.data.items[0];
   if (top === undefined) {
     return (
-      <StateView
-        kind="empty"
-        message={t(`swipe.empty.${deck.data.emptyReason ?? "NO_ONE_IN_SCOPE"}`)}
-        actionLabel={t("swipe.refresh")}
-        onAction={() => void deck.refetch()}
+      <EmptyDeck
+        reason={deck.data.emptyReason}
+        filter={filter}
+        onReload={() => void deck.refetch()}
       />
     );
   }
   return (
     <Screen>
+      <FilterBar filter={filter} />
       <SwipeableCard
         key={top.userId}
         onDecide={(decision) => decide.mutate({ card: top, decision })}

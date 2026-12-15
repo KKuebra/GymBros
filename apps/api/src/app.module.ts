@@ -13,6 +13,7 @@ import { MatchChatModule } from "./modules/match-chat/match-chat.module";
 import { MediaDeliveryModule } from "./modules/media-delivery/media-delivery.module";
 import { ProfileModule } from "./modules/profile/profile.module";
 import { SwipeModule } from "./modules/swipe/swipe.module";
+import { TrainingGoalsModule } from "./modules/training-goals/training-goals.module";
 
 @Module({
   imports: [
@@ -27,6 +28,7 @@ import { SwipeModule } from "./modules/swipe/swipe.module";
     GymMembershipModule,
     LevelFormModule,
     ProfileModule,
+    TrainingGoalsModule,
     MediaDeliveryModule,
     SwipeModule,
     MatchChatModule,

@@ -4,7 +4,12 @@ import { PrismaService } from "../../database/prisma.service";
 
 const UNIQUE_VIOLATION = "P2002";
 
-/** Owns the `swipe_decisions` table. Decisions are immutable. */
+export interface LikeRow {
+  readonly targetId: string;
+  readonly createdAt: Date;
+}
+
+/** Owns the `swipe_decisions` table. A decision changes only by a withdrawn like. */
 @Injectable()
 export class SwipeRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -48,5 +53,29 @@ export class SwipeRepository {
       select: { targetId: true },
     });
     return rows.map((row) => row.targetId);
+  }
+
+  /** Likes of the swiper, newest first. */
+  listLikes(swiperId: string): Promise<LikeRow[]> {
+    return this.prisma.swipeDecision.findMany({
+      where: { swiperId, decision: "like" },
+      orderBy: [{ createdAt: "desc" }, { targetId: "desc" }],
+      select: { targetId: true, createdAt: true },
+    });
+  }
+
+  /** Withdraws a like so the person may show up in the deck again. */
+  async deleteLike(swiperId: string, targetId: string): Promise<void> {
+    await this.prisma.swipeDecision.deleteMany({
+      where: { swiperId, targetId, decision: "like" },
+    });
+  }
+
+  /** Turns a like into a skip: gone from the likes, never in the deck again. */
+  async turnLikeIntoSkip(swiperId: string, targetId: string): Promise<void> {
+    await this.prisma.swipeDecision.updateMany({
+      where: { swiperId, targetId, decision: "like" },
+      data: { decision: "skip" },
+    });
   }
 }

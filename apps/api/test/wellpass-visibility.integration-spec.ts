@@ -43,6 +43,7 @@ describe("Wellpass without gym (D39, integration)", () => {
       gym,
       likesEveryone: false,
       assessments: [{ sportId: "fitness", scores: [2, 2, 2] }],
+      goals: [],
     };
     await app.get(DemoOnboarding).complete(outcome.userId, person);
     users.set(name, outcome.userId);

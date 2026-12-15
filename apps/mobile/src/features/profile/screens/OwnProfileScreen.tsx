@@ -4,6 +4,7 @@ import { StyleSheet, View } from "react-native";
 import { useSession } from "@/features/account";
 import { useMembership } from "@/features/gym-membership";
 import { LevelSummary, useAssessments } from "@/features/level-form";
+import { GoalSummary, useTrainingGoals } from "@/features/training-goals";
 import { space } from "@/shared/theme";
 import {
   BodyText,
@@ -23,6 +24,7 @@ function GymAndLevels() {
   const { t } = useTranslation();
   const membership = useMembership().data?.membership;
   const assessments = useAssessments().data?.assessments ?? [];
+  const goals = useTrainingGoals().data?.goals ?? [];
   return (
     <>
       {membership?.hasWellpass === true && (
@@ -33,6 +35,8 @@ function GymAndLevels() {
       )}
       <Heading level={2}>{t("profile.levels")}</Heading>
       <LevelSummary ratings={assessments} />
+      <Heading level={2}>{t("profile.goals")}</Heading>
+      <GoalSummary goals={goals} />
     </>
   );
 }
@@ -57,6 +61,11 @@ function EditActions() {
         label={t("profile.editLevels")}
         variant="secondary"
         onPress={() => router.push("/edit/levels")}
+      />
+      <Button
+        label={t("profile.editGoals")}
+        variant="secondary"
+        onPress={() => router.push("/edit/goals")}
       />
       <Button
         label={t("account.signOut")}

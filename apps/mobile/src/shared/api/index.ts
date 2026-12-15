@@ -15,11 +15,13 @@ export type {
   SubmitLevelAssessmentRequest,
   SubmitLevelAssessmentResponse,
   TokenPair,
+  TrainingGoal,
   TrainingLevel,
 } from "./contract";
 export {
   QUESTION_COUNT,
   SKIP_ANSWER_ID,
   SPORTS,
+  TRAINING_GOALS,
   TRAINING_LEVELS,
 } from "./contract";

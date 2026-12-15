@@ -11,7 +11,8 @@
   "tabs": {
     "swipe": "Swipen",
     "matches": "Matches",
-    "profile": "Profil"
+    "profile": "Profil",
+    "likes": "Geliked"
   },
   "errors": {
     "UNKNOWN": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
@@ -135,20 +136,45 @@
     "editLevels": "Level ändern",
     "editGym": "Studio ändern",
     "editName": "Name und Foto ändern",
-    "saved": "Gespeichert."
+    "saved": "Gespeichert.",
+    "goals": "Deine Trainingsziele",
+    "editGoals": "Trainingsziele ändern"
   },
   "swipe": {
     "empty": {
       "NO_ONE_IN_SCOPE": "Im Moment ist niemand für dich zu sehen. Schau später wieder vorbei.",
       "ALL_DECIDED": "Du hast alle gesehen. Schau später wieder vorbei.",
-      "NO_ONE_FITS_FILTER": "Niemand passt zu deinem Filter."
+      "NO_ONE_FITS_FILTER": "Niemand passt zu deinem Filter. Erweitere den Filter, um mehr Leute zu sehen."
     },
     "refresh": "Neu laden",
     "like": "{{name}} liken",
     "skip": "{{name}} überspringen",
     "gym": "Studio: {{name}}",
     "likedStamp": "LIKE",
-    "skippedStamp": "WEITER"
+    "skippedStamp": "WEITER",
+    "filter": {
+      "title": "Swipe-Filter",
+      "intro": "Zeige nur Leute, die zu deinem Training passen. Ohne Auswahl siehst du alle.",
+      "change": "Filter ändern",
+      "none": "Kein Filter: Du siehst alle.",
+      "active": "Filter: {{parts}}",
+      "levelRange": "{{from}} bis {{to}}",
+      "levelSingle": "{{level}}",
+      "sport": "Sportart",
+      "anySport": "Alle Sportarten",
+      "level": "Level",
+      "levelAny": "Jedes Level",
+      "levelLimit": "Level eingrenzen",
+      "levelLimitHint": "Leute mit offenem Level siehst du dann nicht.",
+      "levelFrom": "Level von",
+      "levelTo": "Level bis",
+      "levelHint": "Das Level gilt für die gewählte Sportart.",
+      "goals": "Trainingsziele",
+      "goalsHint": "Du siehst Leute mit mindestens einem dieser Ziele.",
+      "rangeInvalid": "„Von“ darf nicht höher sein als „Bis“.",
+      "apply": "Anwenden",
+      "clear": "Filter entfernen"
+    }
   },
   "match": {
     "found": {
@@ -178,5 +204,33 @@
       "loadError": "Der Chat konnte nicht geladen werden.",
       "sendError": "Die Nachricht wurde nicht gesendet."
     }
+  },
+  "goals": {
+    "title": "Was sind deine Trainingsziele?",
+    "intro": "Wähle alles, was zu dir passt (optional). Andere sehen deine Ziele auf deiner Karte.",
+    "label": {
+      "muscle_gain": "Muskelaufbau",
+      "strength": "Kraft",
+      "weight_loss": "Abnehmen",
+      "endurance": "Ausdauer",
+      "mobility": "Beweglichkeit",
+      "competition_prep": "Wettkampfvorbereitung",
+      "general_fitness": "Allgemeine Fitness"
+    },
+    "none": "Keine Trainingsziele gewählt",
+    "summary": "Ziele: {{goals}}",
+    "skip": "Überspringen"
+  },
+  "likes": {
+    "title": "Von mir geliked",
+    "empty": "Du hast noch niemanden geliked.",
+    "toSwipe": "Zum Swipen",
+    "matched": "Match",
+    "notMatched": "Noch kein Match",
+    "withdraw": "Zurücknehmen",
+    "withdrawTitle": "Like zurücknehmen?",
+    "confirmOpen": "{{name}} kann danach wieder in deinem Swipe-Stapel auftauchen.",
+    "confirmMatched": "Der Match mit {{name}} wird beendet und der Chat gelöscht. Ihr seht euch danach nicht mehr im Swipe-Stapel.",
+    "withdrawYes": "Zurücknehmen"
   }
 }

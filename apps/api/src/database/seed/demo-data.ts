@@ -1,4 +1,4 @@
-import type { SportId, TrainingLevel } from "@gymbro/shared";
+import type { SportId, TrainingGoal, TrainingLevel } from "@gymbro/shared";
 
 // Fake data only: invented gyms and people, no real persons or places.
 
@@ -39,6 +39,7 @@ export interface DemoUser {
   /** Likes every complete person in the gym (re-run the seed after you finish onboarding). */
   readonly likesEveryone: boolean;
   readonly assessments: readonly DemoAssessment[];
+  readonly goals: readonly TrainingGoal[];
 }
 
 /** Answers as scores per regular question; the seeder turns them into answer ids. */
@@ -68,6 +69,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { sportId: "powerlifting", scores: [2, 2, 2] },
       { sportId: "endurance", disciplineId: "running", scores: [1, 1, 2] },
     ],
+    goals: ["general_fitness", "weight_loss"],
   },
   {
     email: "jonas@demo.gymbros.local",
@@ -76,6 +78,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     gym: GYM_MITTE,
     likesEveryone: true,
     assessments: [{ sportId: "bodybuilding", scores: [3, 3, 3] }],
+    goals: ["muscle_gain", "competition_prep"],
   },
   {
     email: "lena@demo.gymbros.local",
@@ -87,6 +90,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { sportId: "martial", disciplineId: "boxing", scores: [2, 2, 2] },
       { sportId: "endurance", disciplineId: "running", scores: [3, 3, 3] },
     ],
+    goals: ["endurance", "weight_loss"],
   },
   {
     email: "tim@demo.gymbros.local",
@@ -98,6 +102,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { sportId: "powerlifting", scores: [3, 3, 3] },
       { sportId: "bodybuilding", scores: [2, 2, 2] },
     ],
+    goals: ["muscle_gain", "strength"],
   },
   {
     email: "sophie@demo.gymbros.local",
@@ -108,6 +113,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     assessments: [
       { sportId: "endurance", disciplineId: "mixed", scores: [2, 2, 2] },
     ],
+    goals: ["endurance", "mobility"],
   },
   {
     email: "leon@demo.gymbros.local",
@@ -119,6 +125,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { sportId: "martial", disciplineId: "boxing", scores: [1, 1, 1] },
       { sportId: "powerlifting", scores: [1, 1, 2] },
     ],
+    goals: ["general_fitness"],
   },
   {
     email: "emma@demo.gymbros.local",
@@ -130,6 +137,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { sportId: "bodybuilding", scores: [1, 1, 2] },
       { sportId: "endurance", disciplineId: "cycling", scores: [2, 2, 3] },
     ],
+    goals: ["muscle_gain", "weight_loss"],
   },
   {
     email: "noah@demo.gymbros.local",
@@ -142,5 +150,6 @@ export const DEMO_USERS: readonly DemoUser[] = [
       // Follow-up skipped: the level stays open (null).
       { sportId: "fitness", scores: [1, 2, 3], followUp: null },
     ],
+    goals: ["strength"],
   },
 ];

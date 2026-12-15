@@ -60,6 +60,18 @@ export class MatchRepository {
     return this.findBetweenIn(this.prisma, userA, userB);
   }
 
+  /** Match id per partner for every active match of `userId`. */
+  async findMatchIdsByPartner(userId: string): Promise<Map<string, string>> {
+    const rows = await this.prisma.$queryRaw<
+      { matchId: string; partnerId: string }[]
+    >`
+      SELECT me.match_id::text AS "matchId", p.user_id::text AS "partnerId"
+      FROM match_members me
+      JOIN match_members p ON p.match_id = me.match_id AND p.user_id <> me.user_id
+      WHERE me.user_id = ${userId}::uuid`;
+    return new Map(rows.map((row) => [row.partnerId, row.matchId]));
+  }
+
   /** The other member of the match, or `undefined` when `userId` is not a member. */
   async findPartnerId(
     matchId: string,

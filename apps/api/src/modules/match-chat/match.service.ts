@@ -43,6 +43,17 @@ export class MatchService {
     return matchId ? this.toMatchCreated(matchId, userB) : undefined;
   }
 
+  /** Match id per partner for all active matches of the user. */
+  findMatchIdsByPartner(userId: string): Promise<Map<string, string>> {
+    return this.repository.findMatchIdsByPartner(userId);
+  }
+
+  /** Ends the match of two users, if there is one (same effect as `end`). */
+  async endBetween(userA: string, userB: string): Promise<void> {
+    const matchId = await this.repository.findBetween(userA, userB);
+    if (matchId) await this.repository.delete(matchId);
+  }
+
   async list(
     userId: string,
     limit: number,
