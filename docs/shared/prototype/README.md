@@ -68,7 +68,15 @@ development only.
 ## 5. Click through
 
 Register (birth date `TT.MM.JJJJ`, 18+) -> verification code -> gym (pick **Demo Gym Mitte**, or tick Wellpass instead) ->
-level form -> profile (name, photo optional) -> swipe -> match -> matches tab -> chat.
+level questionnaire -> profile (name, photo optional) -> swipe -> match -> matches tab -> chat.
+
+**Level questionnaire:** choose a sport (Kampfsport and Laufen / Ausdauer ask for a discipline), answer
+three dropdown questions, tap "Level ermitteln". If the answers do not settle the level, one follow-up
+question appears. Every sport (and discipline) is assessed separately; "Weitere Sportart einstufen" repeats
+the flow, one assessed sport is enough to continue (an open level counts). Edit later via
+profile -> "Level ändern". Texts and rules: [`docs/shared/reference/level-assessment.md`](../reference/level-assessment.md)
+(clickable sketch: `level-assessment.html`). After pulling this change run
+`npm run db:migrate:deploy -w @gymbro/api` (old self-ratings are carried over as sports with an open answer list).
 
 **Verification code:** no mail is sent. Print the code of the newest mail in the outbox:
 
@@ -83,7 +91,7 @@ Valid 15 minutes, 5 wrong tries lock it (request a new code in the app).
 Demo users are verified and complete. Password for all: `Demo-Passwort-1`
 (`mia | jonas | lena | tim | sophie | leon | emma | noah` + `@demo.gymbros.local`), all in
 **Demo Gym Mitte**. Mia, Jonas, Lena, Tim and Sophie like everyone in their gym, but only
-people who are complete (gym + level form + profile). So after you finished onboarding:
+people who are complete (gym + level questionnaire + profile). So after you finished onboarding:
 
 ```bash
 npm run demo:like-back -w @gymbro/api           # dev-only script, safe to run again

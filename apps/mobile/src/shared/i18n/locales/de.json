@@ -93,26 +93,29 @@
   },
   "levels": {
     "title": "Lass uns dein Fitnesslevel herausfinden",
-    "intro": "Bewerte mindestens eine Sportart, in der du trainierst.",
-    "required": "Bewerte mindestens eine Sportart.",
-    "none": "Nicht bewertet",
-    "category": {
-      "bodybuilding": "Bodybuilding",
-      "boxing": "Boxen",
-      "cardio": "Cardio",
-      "strength": "Kraft"
-    },
+    "intro": "Wähle deine Sportart und beschreibe dein Training. So finden wir Trainingspartner, die zu dir passen.",
+    "sportQuestion": "Wofür suchst du einen Trainingspartner?",
+    "placeholder": "Bitte auswählen",
+    "skip": "Trifft auf mein Training nicht zu",
+    "cancel": "Abbrechen",
+    "followUpNote": "Eine kurze Zusatzfrage hilft uns bei der Einschätzung.",
+    "submit": "Level ermitteln",
+    "done": "Fertig",
+    "assessedTitle": "Schon eingestuft",
+    "addAnother": "Weitere Sportart einstufen",
     "level": {
-      "beginner": "Einsteiger",
-      "intermediate": "Fortgeschritten",
-      "pro": "Profi"
+      "1": "Anfänger",
+      "2": "Mit Trainingserfahrung",
+      "3": "Fortgeschritten",
+      "open": "Level noch offen"
     },
     "description": {
-      "beginner": "Du bist neu in diesem Sport oder trainierst unregelmäßig und lernst noch die Grundtechnik.",
-      "intermediate": "Du trainierst regelmäßig, beherrschst die Grundtechnik und trainierst selbstständig.",
-      "pro": "Du trainierst seit Langem intensiv, beherrschst auch fortgeschrittene Technik und trittst vielleicht bei Wettkämpfen an."
+      "1": "Du bist gerade dabei, die Grundlagen aufzubauen.",
+      "2": "Du kannst typische Einheiten weitgehend selbstständig absolvieren.",
+      "3": "Du kannst dein Training gezielt an deine Ziele anpassen.",
+      "open": "Mit diesen Antworten lässt sich dein Level noch nicht zuverlässig einschätzen."
     },
-    "summary": "{{category}}: {{level}}"
+    "summary": "{{sport}}: {{level}}"
   },
   "profile": {
     "setupTitle": "Dein Profil",

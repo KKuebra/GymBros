@@ -1,49 +1,75 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
-import type { Category, Level } from "@/shared/api";
-import { fetchRatings, putRatings } from "../api/level-form.api";
+import { useState } from "react";
+import type { LevelAssessment, Sport } from "@/shared/api";
+import { fetchAssessments, submitAssessment } from "../api/level-form.api";
+import type { SubmitLevelAssessmentRequest } from "../api/level-form.api";
 import {
-  hasAtLeastOneRating,
-  ratingsFromSelection,
-  selectionFromRatings,
-} from "../model/selection";
-import type { Selection } from "../model/selection";
+  askFollowUp,
+  chooseAnswer,
+  chooseDiscipline,
+  chooseFollowUp,
+  chooseSport,
+  EMPTY_DRAFT,
+  toRequest,
+} from "../model/draft";
+import type { Draft } from "../model/draft";
+import { findSport } from "../model/catalogue";
 
-export const RATINGS_KEY = ["level-ratings"] as const;
+export const ASSESSMENTS_KEY = ["level-assessments"] as const;
 
-export function useRatings() {
-  return useQuery({ queryKey: RATINGS_KEY, queryFn: fetchRatings });
+export function useAssessments() {
+  return useQuery({ queryKey: ASSESSMENTS_KEY, queryFn: fetchAssessments });
 }
 
-export function useLevelForm(onSaved: () => void) {
+/** Stores a result; the "me" query tells the router which onboarding step is next. */
+function useSubmitAssessment(onResponse: (r: SubmitResult) => void) {
   const queryClient = useQueryClient();
-  const stored = useRatings();
-  const [selection, setSelection] = useState<Selection>({});
-  const [showRequired, setShowRequired] = useState(false);
-
-  const storedRatings = stored.data?.ratings;
-  useEffect(() => {
-    // Pre-fill the form once with the stored levels (edit mode).
-    if (storedRatings !== undefined)
-      setSelection(selectionFromRatings(storedRatings));
-  }, [storedRatings]);
-
-  const save = useMutation({
-    mutationFn: () => putRatings(ratingsFromSelection(selection)),
-    onSuccess: async () => {
-      await queryClient.invalidateQueries({ queryKey: ["me"] });
-      await queryClient.invalidateQueries({ queryKey: RATINGS_KEY });
-      onSaved();
+  return useMutation({
+    mutationFn: (request: SubmitLevelAssessmentRequest) =>
+      submitAssessment(request),
+    onSuccess: async (response) => {
+      if (response.status === "assessed") {
+        await queryClient.invalidateQueries({ queryKey: ["me"] });
+        await queryClient.invalidateQueries({ queryKey: ASSESSMENTS_KEY });
+      }
+      onResponse(response);
     },
   });
+}
 
-  const choose = (category: Category, level: Level | undefined) => {
-    setShowRequired(false);
-    setSelection((current) => ({ ...current, [category]: level }));
+type SubmitResult = Awaited<ReturnType<typeof submitAssessment>>;
+
+/** The questionnaire state: draft answers, the shown result and the submit call. */
+export function useLevelForm() {
+  const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
+  const [result, setResult] = useState<LevelAssessment | undefined>();
+  const submitMutation = useSubmitAssessment((response) => {
+    if (response.status === "assessed") setResult(response.assessment);
+    else setDraft((current) => askFollowUp(current));
+  });
+
+  // Every edit hides the old result and error.
+  const edit = (change: (current: Draft) => Draft) => {
+    setResult(undefined);
+    submitMutation.reset();
+    setDraft(change);
   };
 
-  const submit = () =>
-    hasAtLeastOneRating(selection) ? save.mutate() : setShowRequired(true);
+  const sport: Sport | undefined = findSport(draft.sportId);
+  const request = toRequest(draft, sport);
 
-  return { stored, selection, choose, submit, save, showRequired };
+  return {
+    draft,
+    sport,
+    result,
+    submit: submitMutation,
+    canSubmit: request !== undefined,
+    chooseSport: (id: Sport["id"]) => edit(() => chooseSport(id)),
+    chooseDiscipline: (id: string) => edit((d) => chooseDiscipline(d, id)),
+    chooseAnswer: (index: number, choice: string) =>
+      edit((d) => chooseAnswer(d, index, choice)),
+    chooseFollowUp: (choice: string) => edit((d) => chooseFollowUp(d, choice)),
+    submitDraft: () => request && submitMutation.mutate(request),
+    startAnother: () => edit(() => EMPTY_DRAFT),
+  };
 }

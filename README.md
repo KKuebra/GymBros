@@ -53,6 +53,14 @@ npm run start -w @gymbro/mobile               # Expo dev server (npx expo start)
 
 Details, scripts and the environment variable: [`apps/mobile/README.md`](apps/mobile/README.md).
 
+## Level questionnaire
+
+Members rate their training level per sport (and discipline) with the questionnaire from
+[`docs/shared/reference/level-assessment.md`](docs/shared/reference/level-assessment.md). Ids and
+texts: `packages/shared/src/contracts/level-catalogue.ts`; scoring (`assess`) runs in the API
+(`apps/api/src/modules/level-form/domain/assess.ts`), contract in
+[`docs/shared/prototype/api.md`](docs/shared/prototype/api.md#3-level-questionnaire).
+
 ## Test
 
 ```sh

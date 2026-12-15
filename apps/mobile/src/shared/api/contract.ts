@@ -1,16 +1,29 @@
 // Wire types of the REST contract. The single source is @gymbro/shared; the app keeps its
-// short names (Category, Rating, ProblemField) as aliases.
+// short names (ProblemField) as aliases.
 import type { ProblemDetails as SharedProblemDetails } from "@gymbro/shared";
 
 export type {
+  AnswerChoice,
+  Discipline,
   FieldError as ProblemField,
-  Level,
-  LevelCategory as Category,
-  LevelRating as Rating,
+  LevelAssessment,
+  LevelAssessmentsResponse,
+  LevelQuestion,
   Photo,
+  Sport,
+  SportId,
+  SportLevel,
+  SubmitLevelAssessmentRequest,
+  SubmitLevelAssessmentResponse,
   TokenPair,
+  TrainingLevel,
 } from "@gymbro/shared";
-export { LEVEL_CATEGORIES as CATEGORIES, LEVELS } from "@gymbro/shared";
+export {
+  QUESTION_COUNT,
+  SKIP_ANSWER_ID,
+  SPORTS,
+  TRAINING_LEVELS,
+} from "@gymbro/shared";
 
 /** The parts of a problem+json body the app reads. */
 export type ProblemDetails = Pick<
