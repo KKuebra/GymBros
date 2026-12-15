@@ -14,6 +14,7 @@ import { MediaDeliveryModule } from "./modules/media-delivery/media-delivery.mod
 import { ProfileModule } from "./modules/profile/profile.module";
 import { SwipeModule } from "./modules/swipe/swipe.module";
 import { TrainingGoalsModule } from "./modules/training-goals/training-goals.module";
+import { TrainingPostsModule } from "./modules/training-posts/training-posts.module";
 
 @Module({
   imports: [
@@ -32,6 +33,7 @@ import { TrainingGoalsModule } from "./modules/training-goals/training-goals.mod
     MediaDeliveryModule,
     SwipeModule,
     MatchChatModule,
+    TrainingPostsModule,
   ],
 })
 export class AppModule {}

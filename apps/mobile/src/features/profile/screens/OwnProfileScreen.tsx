@@ -48,6 +48,11 @@ function EditActions() {
   return (
     <>
       <Button
+        label={t("community.own.open")}
+        variant="secondary"
+        onPress={() => router.push("/own-posts")}
+      />
+      <Button
         label={t("profile.editName")}
         variant="secondary"
         onPress={() => router.push("/edit/profile")}

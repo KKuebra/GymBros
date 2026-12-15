@@ -33,9 +33,11 @@ export class MediaDeliveryController {
     @Query() query: MediaQueryDto,
   ): Promise<StreamableFile> {
     const media = await this.media.find(mediaId);
-    // Unknown and not-visible look the same (no existence leak).
+    // Unknown and not-visible look the same (no existence leak). Post images
+    // are served only by the training-posts module, which applies the day lock.
     if (
       !media ||
+      media.purpose !== "profile_photo" ||
       !(await this.visibility.canSeeMediaOf(user.userId, media.ownerUserId))
     ) {
       throw new NotFoundError();

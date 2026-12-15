@@ -202,14 +202,46 @@ Rules:
 
 `clientMessageId`: generate a random id once per message (retry with the same id is safe).
 
+## 7. Training posts (community, B-07)
+
+BeReal style: you see the photos of **today** only after you posted your own photo today. The next
+day the feed is locked again. Team defaults (not yet confirmed by the product owner):
+
+- A **day** is the calendar day in **Europe/Berlin** (`day` is `YYYY-MM-DD`).
+- Feed = today's posts of people in your visibility scope (same D39 rule as the deck, plus your
+  own posts), newest first. Others' posts of past days are never shown; your own stay visible
+  in "Meine Bilder".
+- Photos are instant (the app opens the camera, no gallery), re-encoded like the profile photo
+  (JPEG, EXIF removed, full max 1600 px, thumb 320 px). Optional caption, 1-140 chars.
+- Several posts per day are allowed. Only the author can delete a post.
+- Viewer must be complete (gym or Wellpass + levels + profile), else `403 ONBOARDING_INCOMPLETE`.
+
+`PostPhoto = { thumbPath, fullPath }` (`/v1/training-posts/<id>/image?variant=thumb|full`, fetch with the bearer token)
+`OwnTrainingPost = { id, day, caption: string | null, createdAt, photo: PostPhoto }`
+`FeedPost = { id, isOwn, author: { displayName, photo: Photo | null, gymName }, caption: string | null, createdAt, photo: PostPhoto }`
+
+| Method | Path                                         | Auth   | Request                                                               | Success                                                   | Errors                                                                                                       |
+| ------ | -------------------------------------------- | ------ | --------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| POST   | `/v1/training-posts`                         | bearer | `multipart/form-data`: `photo` (file, required), `caption` (optional) | `201 OwnTrainingPost`                                     | `400` `photo` `REQUIRED`/`UNSUPPORTED_FORMAT`/`TOO_LARGE`, `caption` `TOO_LONG`; `403 ONBOARDING_INCOMPLETE` |
+| GET    | `/v1/training-posts/feed?limit=30`           | bearer | `limit` 1-50                                                          | `200 { day, items: FeedPost[] }` newest first             | `403 POST_REQUIRED_TO_SEE_FEED` (locked: you have no post today), `403 ONBOARDING_INCOMPLETE`                |
+| GET    | `/v1/training-posts/{postId}/image?variant=` | bearer | `variant` `full` (default) or `thumb`                                 | `200 image/jpeg`                                          | `404 NOT_FOUND` (unknown, not yours and locked, from a past day, or outside your scope)                      |
+| DELETE | `/v1/training-posts/{postId}`                | bearer | -                                                                     | `204`                                                     | `404` (unknown or not your post)                                                                             |
+| GET    | `/v1/me/training-posts?limit=30`             | bearer | `limit` 1-50                                                          | `200 { items: OwnTrainingPost[] }` all days, newest first | `401`                                                                                                        |
+
+The lock is enforced on the server. A locked feed answers `403` **without any data**, so the app
+shows its locked state on that code. Post images are served only here: `/v1/media/{id}` answers
+`404` for post media. Deleting your only post of today locks the feed again.
+
 ## Not in the prototype (skipped on purpose)
 
 Password reset / change, account deletion, rate limits (throttler), common-password list,
 realtime sockets/push, a separate unmatch blocklist (D31 is kept by turning the like into a skip, see
-"Likes"), match statistics (D33), "partner deleted" state, paging of `GET /v1/me/likes`.
+"Likes"), match statistics (D33), "partner deleted" state, paging of `GET /v1/me/likes`, reactions and
+workout tags on posts, paging cursor for the feed, disciplines in the deck filter.
 
 ## Changelog
 
 - 2026-12-14: first version.
 - 2026-12-15: training goals (`/v1/me/training-goals`, `goals` on deck cards), deck filter
   (`/v1/me/deck-filter`, `NO_ONE_FITS_FILTER`), likes list and withdrawing (`/v1/me/likes`).
+- 2026-12-15: section 7 training posts (community).

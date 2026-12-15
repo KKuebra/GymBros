@@ -41,6 +41,7 @@ model User {
   messages         Message[]
   trainingGoals    TrainingGoal[]
   deckFilter       DeckFilter?
+  trainingPosts    TrainingPost[]
 
   @@map("users")
 }
@@ -139,8 +140,9 @@ model Media {
   height      Int
   createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
 
-  owner   User     @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
+  owner   User          @relation(fields: [ownerUserId], references: [id], onDelete: Cascade)
   profile Profile?
+  post    TrainingPost?
 
   @@index([ownerUserId])
   @@map("media")
@@ -246,4 +248,23 @@ model DeckFilter {
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("deck_filters")
+}
+
+// ---- training posts (BeReal-style community) -------------------------------
+
+model TrainingPost {
+  id        String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  authorId  String   @map("author_id") @db.Uuid
+  mediaId   String   @unique @map("media_id") @db.Uuid
+  caption   String?
+  // Calendar day in Europe/Berlin at posting time; the day lock compares this column.
+  postDay   DateTime @map("post_day") @db.Date
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  author User  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  media  Media @relation(fields: [mediaId], references: [id], onDelete: NoAction)
+
+  @@index([postDay, createdAt(sort: Desc)])
+  @@index([authorId, postDay])
+  @@map("training_posts")
 }

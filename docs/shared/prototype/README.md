@@ -18,7 +18,7 @@ cp apps/mobile/.env.example apps/mobile/.env    # app -> API URL, see step 5
 docker compose up -d --wait postgres            # PostgreSQL 18 on localhost:5432
 npm run db:migrate:deploy -w @gymbro/api
 npm run build -w @gymbro/api                    # also builds packages/shared
-npm run db:seed -w @gymbro/api                  # 3 gyms (2 Wellpass) + 8 demo users (Lena, Emma: Wellpass; Noah: non-Wellpass gym)
+npm run db:seed -w @gymbro/api                  # 3 gyms (2 Wellpass) + 8 demo users (Lena, Emma: Wellpass; Noah: non-Wellpass gym) + demo posts for today
 ```
 
 **Port 5432 already taken?** Use another host port and tell the API:
@@ -112,10 +112,28 @@ TOKEN=$(curl -s localhost:3000/v1/auth/sessions -H 'Content-Type: application/js
 curl -s localhost:3000/v1/matches -H "Authorization: Bearer $TOKEN"
 ```
 
+## 7. Community (training posts)
+
+Tab **Community**: take an instant photo (camera only, not in the iOS simulator: no camera there,
+use a phone with Expo Go), optional caption, post. The photos of the others (today only) unlock
+after your own post today; next day it is locked again. Own old posts: **Profil -> Meine Bilder**.
+Rules and endpoints: [api.md](api.md) section 7.
+
+Demo users get a post for **today** when you run the seed. The feed resets every day, so on the
+next day run (API stopped or running, the script only needs the database):
+
+```bash
+npm run build -w @gymbro/api
+npm run demo:refresh-posts -w @gymbro/api       # idempotent: users who already posted today are skipped
+```
+
+Visibility follows the deck rule: in **Demo Gym Mitte** you see Mia, Jonas, Sophie plus the
+Wellpass users Lena and Emma; Noah (Pulse Studio, no Wellpass gym) only sees his own gym.
+
 ## Behaviour to know
 
 - **Chat is polled** every 3 s (no sockets in the prototype). Not built: password reset,
-  account deletion, photo posts, push.
+  account deletion, push.
 - Tokens live in `expo-secure-store`; a 401 triggers one token refresh and a retry.
 - Uploaded photos: `apps/api/.media/`; mails: `apps/api/.mail-outbox/` (both git-ignored).
 
