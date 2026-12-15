@@ -1,12 +1,13 @@
 import type { Photo, SportLevel } from "./common.js";
 import type { SportId, TrainingLevel } from "./level-catalogue.js";
+import type { ProfileDetails } from "./profile.js";
 import type { TrainingGoal } from "./training-goals.js";
 
 export type SwipeDecisionValue = "like" | "skip";
 export type DeckEmptyReason =
   "NO_ONE_IN_SCOPE" | "ALL_DECIDED" | "NO_ONE_FITS_FILTER";
 
-export interface DeckCard {
+export interface DeckCard extends ProfileDetails {
   readonly userId: string;
   readonly displayName: string;
   readonly gymName: string;
@@ -41,11 +42,15 @@ export interface SwipeResponse {
 /**
  * Saved deck filter. Empty parts restrict nothing: no `sportId` = any sport,
  * no `goals` = any goals. A sport alone matches everyone assessed in it (an
- * open level included). The optional level range needs a sport, is set or
- * `null` as a pair, `levelFrom` <= `levelTo`, and never matches an open level.
+ * open level included). A discipline needs a sport that has disciplines and
+ * narrows the match to assessments of exactly that sport and discipline. The
+ * optional level range needs a sport, is set or `null` as a pair,
+ * `levelFrom` <= `levelTo`, applies to the matched assessment and never matches an open level.
  */
 export interface DeckFilter {
   readonly sportId: SportId | null;
+  /** `null` = all disciplines of the sport. */
+  readonly disciplineId: string | null;
   readonly levelFrom: TrainingLevel | null;
   readonly levelTo: TrainingLevel | null;
   readonly goals: readonly TrainingGoal[];

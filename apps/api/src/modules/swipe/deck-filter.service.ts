@@ -71,6 +71,7 @@ export class DeckFilterService {
 function toFilter(row: DeckFilterRow): DeckFilter {
   return {
     sportId: SPORT_IDS.find((id) => id === row.sportId) ?? null,
+    disciplineId: row.disciplineId,
     levelFrom: TRAINING_LEVELS.find((level) => level === row.levelFrom) ?? null,
     levelTo: TRAINING_LEVELS.find((level) => level === row.levelTo) ?? null,
     goals: sortByGoalOrder(

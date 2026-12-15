@@ -278,6 +278,7 @@ describe("deck filter, training goals and likes (integration)", () => {
       expect(mine.body).toEqual({
         filter: {
           sportId: null,
+          disciplineId: null,
           levelFrom: null,
           levelTo: null,
           goals: ["strength"],

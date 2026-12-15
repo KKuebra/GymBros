@@ -92,6 +92,9 @@ export class MatchService {
         photo: card.photo,
         gymName: card.gymName,
         ratings: card.ratings,
+        strengthText: card.strengthText,
+        seekingFocus: card.seekingFocus,
+        seekingText: card.seekingText,
       },
     };
   }

@@ -152,13 +152,31 @@ model Profile {
   userId       String   @id @map("user_id") @db.Uuid
   displayName  String   @map("display_name")
   photoMediaId String?  @unique @map("photo_media_id") @db.Uuid
+  /// "Darin bin ich stark" (max 80 characters, CHECK in the migration).
+  strengthText String?  @map("strength_text")
+  /// Free text of "Suche Partner für" (max 80 characters).
+  seekingText  String?  @map("seeking_text")
   createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 
-  user  User   @relation(fields: [userId], references: [id], onDelete: Cascade)
-  photo Media? @relation(fields: [photoMediaId], references: [id], onDelete: NoAction)
+  user         User                  @relation(fields: [userId], references: [id], onDelete: Cascade)
+  photo        Media?                @relation(fields: [photoMediaId], references: [id], onDelete: NoAction)
+  seekingFocus ProfileSeekingFocus[]
 
   @@map("profiles")
+}
+
+/// A sport (and discipline) of "Suche Partner für". `disciplineId` is '' for all disciplines / sports without any.
+model ProfileSeekingFocus {
+  userId       String   @map("user_id") @db.Uuid
+  sportId      String   @map("sport_id")
+  disciplineId String   @default("") @map("discipline_id")
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  profile Profile @relation(fields: [userId], references: [userId], onDelete: Cascade)
+
+  @@id([userId, sportId, disciplineId])
+  @@map("profile_seeking_focus")
 }
 
 // ---- swipe ----------------------------------------------------------------
@@ -237,13 +255,15 @@ model TrainingGoal {
 }
 
 model DeckFilter {
-  userId    String   @id @map("user_id") @db.Uuid
-  sportId   String?  @map("sport_id")
-  levelFrom Int?     @map("level_from") @db.SmallInt
-  levelTo   Int?     @map("level_to") @db.SmallInt
-  goals     String[] @default([])
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+  userId       String   @id @map("user_id") @db.Uuid
+  sportId      String?  @map("sport_id")
+  /// NULL = all disciplines of the sport.
+  disciplineId String?  @map("discipline_id")
+  levelFrom    Int?     @map("level_from") @db.SmallInt
+  levelTo      Int?     @map("level_to") @db.SmallInt
+  goals        String[] @default([])
+  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

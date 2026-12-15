@@ -14,7 +14,11 @@ import type { ProfileResponse } from "@gymbro/shared";
 import type { AuthenticatedUser } from "../../common/auth/authenticated-user";
 import { CurrentUser } from "../../common/auth/current-user.decorator";
 import { ValidationFailedError } from "../../common/problem/domain-error";
-import { CreateProfileDto, UpdateDisplayNameDto } from "./dto/profile.dto";
+import {
+  CreateProfileDto,
+  toUpdateRequest,
+  UpdateProfileDto,
+} from "./dto/profile.dto";
 import { PHOTO_UPLOAD_OPTIONS, PhotoTooLargeFilter } from "./photo-upload";
 import type { UploadedPhoto } from "./photo-upload";
 import { ProfileService } from "./profile.service";
@@ -44,9 +48,9 @@ export class ProfileController {
   @Patch()
   update(
     @CurrentUser() user: AuthenticatedUser,
-    @Body() dto: UpdateDisplayNameDto,
+    @Body() dto: UpdateProfileDto,
   ): Promise<ProfileResponse> {
-    return this.profiles.updateDisplayName(user.userId, dto.displayName);
+    return this.profiles.update(user.userId, toUpdateRequest(dto));
   }
 
   @Put("photo")
