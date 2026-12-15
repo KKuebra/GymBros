@@ -11,13 +11,14 @@ services:
     image: caddy:2
     restart: unless-stopped
     environment:
-      API_DOMAIN: ${API_DOMAIN:?set API_DOMAIN in infra/.env}
+      DOMAIN: ${DOMAIN:?set DOMAIN in infra/.env}
     ports:
       - "80:80"
       - "443:443"
       - "443:443/udp"
     volumes:
       - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./site:/srv/site:ro
       - caddy_data:/data
       - caddy_config:/config
     depends_on:
