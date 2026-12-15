@@ -1,4 +1,5 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
+import { OptionChip } from "../atoms/OptionChip";
 import {
   color,
   fontSize,
@@ -19,10 +20,51 @@ type ChoiceGroupProps<T extends string> = {
   readonly options: readonly ChoiceOption<T>[];
   readonly selected: T | undefined;
   readonly onSelect: (value: T) => void;
+  /** list = one row per option (forms); chips = wrapping pills (filter sheet). */
+  readonly layout?: "list" | "chips";
 };
 
 /** Single choice; the selected option shows a check mark and a thick border, not only colour. */
-export function ChoiceGroup<T extends string>({
+export function ChoiceGroup<T extends string>(props: ChoiceGroupProps<T>) {
+  return props.layout === "chips" ? (
+    <ChipChoices {...props} />
+  ) : (
+    <ListChoices {...props} />
+  );
+}
+
+/** Chips: the description of the selected option is shown under the row. */
+function ChipChoices<T extends string>({
+  title,
+  options,
+  selected,
+  onSelect,
+}: ChoiceGroupProps<T>) {
+  const description = options.find(
+    (option) => option.value === selected,
+  )?.description;
+  return (
+    <View accessibilityRole="radiogroup" style={styles.group}>
+      {title !== undefined && <Text style={styles.title}>{title}</Text>}
+      <View style={styles.chips}>
+        {options.map((option) => (
+          <OptionChip
+            key={option.value}
+            label={option.label}
+            role="radio"
+            selected={option.value === selected}
+            onPress={() => onSelect(option.value)}
+          />
+        ))}
+      </View>
+      {description !== undefined && (
+        <Text style={styles.description}>{description}</Text>
+      )}
+    </View>
+  );
+}
+
+function ListChoices<T extends string>({
   title,
   options,
   selected,
@@ -57,6 +99,7 @@ export function ChoiceGroup<T extends string>({
 
 const styles = StyleSheet.create({
   group: { gap: space[2] },
+  chips: { flexDirection: "row", flexWrap: "wrap", gap: space[2] },
   title: {
     color: color.text.primary,
     fontSize: fontSize.title3,

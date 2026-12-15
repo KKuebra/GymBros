@@ -243,7 +243,8 @@
       "removeChip": "Filter {{label}} entfernen",
       "clearAll": "Alle löschen",
       "open": "Filter",
-      "openWithCount": "Filter, {{count}} aktiv"
+      "openWithCount": "Filter, {{count}} aktiv",
+      "close": "Filter schließen"
     },
     "tutorial": {
       "nopeTitle": "NOPE",

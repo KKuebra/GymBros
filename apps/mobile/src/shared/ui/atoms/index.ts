@@ -4,6 +4,7 @@ export type { ButtonVariant } from "./Button";
 export { Heading } from "./Heading";
 export { LevelBars } from "./LevelBars";
 export { Logo } from "./Logo";
+export { OptionChip } from "./OptionChip";
 export { PhotoPreview } from "./PhotoPreview";
 export { PhotoScrim } from "./PhotoScrim";
 export { RoundButton } from "./RoundButton";

@@ -1,13 +1,16 @@
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { StyleSheet, View } from "react-native";
 import { errorMessage } from "@/shared/lib";
+import { color, radius, space } from "@/shared/theme";
 import {
   BodyText,
   Button,
   ErrorView,
   FormError,
   Heading,
+  RoundButton,
   Screen,
   StateView,
 } from "@/shared/ui";
@@ -21,6 +24,23 @@ import {
   isRangeValid,
   restrictsDeck,
 } from "../model/filter-form";
+
+function SheetHead() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  return (
+    <View style={styles.head}>
+      <Heading>{t("swipe.filter.title")}</Heading>
+      <RoundButton
+        icon="close"
+        label={t("swipe.filter.close")}
+        variant="onPhotoDark"
+        size="s"
+        onPress={() => router.back()}
+      />
+    </View>
+  );
+}
 
 function FilterEditor({ stored }: { readonly stored: DeckFilter | null }) {
   const { t } = useTranslation();
@@ -36,24 +56,27 @@ function FilterEditor({ stored }: { readonly stored: DeckFilter | null }) {
     : t("swipe.filter.rangeInvalid");
   return (
     <Screen>
-      <Heading>{t("swipe.filter.title")}</Heading>
+      <SheetHead />
       <BodyText tone="secondary">{t("swipe.filter.intro")}</BodyText>
       <FormError message={error} />
       <SportFilterFields form={form} onChange={setForm} />
       <GoalFilterFields form={form} onChange={setForm} />
-      <Button
-        label={t("swipe.filter.apply")}
-        loading={save.isPending}
-        disabled={!rangeValid}
-        onPress={() => save.mutate(filterFromForm(form))}
-      />
-      <Button
-        label={t("swipe.filter.clear")}
-        variant="secondary"
-        loading={clear.isPending}
-        disabled={stored === null && !restrictsDeck(form)}
-        onPress={() => clear.mutate()}
-      />
+      <View style={styles.foot}>
+        <Button
+          label={t("swipe.filter.clear")}
+          variant="text"
+          loading={clear.isPending}
+          disabled={stored === null && !restrictsDeck(form)}
+          onPress={() => clear.mutate()}
+        />
+        <Button
+          label={t("swipe.filter.apply")}
+          loading={save.isPending}
+          disabled={!rangeValid}
+          onPress={() => save.mutate(filterFromForm(form))}
+          style={styles.apply}
+        />
+      </View>
     </Screen>
   );
 }
@@ -70,3 +93,20 @@ export function DeckFilterScreen() {
     );
   return <FilterEditor stored={filter.data.filter} />;
 }
+
+const styles = StyleSheet.create({
+  head: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+  },
+  foot: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: space[3],
+    paddingTop: space[3],
+    borderTopWidth: 1,
+    borderTopColor: color.border.decorative,
+  },
+  apply: { flex: 1, borderRadius: radius.pill },
+});

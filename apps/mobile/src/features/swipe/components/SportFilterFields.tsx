@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import { sportDisplay } from "@/features/level-form";
 import { SPORTS, TRAINING_LEVELS } from "@/shared/api";
 import type { SportId, TrainingLevel } from "@/shared/api";
 import { BodyText, ChoiceGroup } from "@/shared/ui";
@@ -28,12 +29,14 @@ function LevelRangeFields({ form, onChange }: SportFilterFieldsProps) {
   return (
     <>
       <ChoiceGroup<LevelChoice>
+        layout="chips"
         title={t("swipe.filter.levelFrom")}
         options={levels}
         selected={`${form.levelFrom}`}
         onSelect={(choice) => onChange({ ...form, levelFrom: toLevel(choice) })}
       />
       <ChoiceGroup<LevelChoice>
+        layout="chips"
         title={t("swipe.filter.levelTo")}
         options={levels}
         selected={`${form.levelTo}`}
@@ -57,6 +60,7 @@ function LevelFields({ form, onChange }: SportFilterFieldsProps) {
     <>
       <BodyText tone="secondary">{t("swipe.filter.levelHint")}</BodyText>
       <ChoiceGroup<LevelMode>
+        layout="chips"
         title={t("swipe.filter.level")}
         options={modes}
         selected={form.levelMode}
@@ -75,10 +79,17 @@ function DisciplineFields({ form, onChange }: SportFilterFieldsProps) {
   if (sport?.disciplines === undefined) return null;
   const options: ChoiceOption<string>[] = [
     { value: ANY, label: t("swipe.filter.anyDiscipline") },
-    ...sport.disciplines.map(({ id, label }) => ({ value: id, label })),
+    ...sport.disciplines.map(({ id }) => {
+      const discipline = sportDisplay(sport.id, id);
+      return {
+        value: id,
+        label: `${discipline.emoji} ${discipline.shortName}`,
+      };
+    }),
   ];
   return (
     <ChoiceGroup<string>
+      layout="chips"
       title={t("swipe.filter.discipline")}
       options={options}
       selected={form.disciplineId ?? ANY}
@@ -94,11 +105,15 @@ export function SportFilterFields({ form, onChange }: SportFilterFieldsProps) {
   const { t } = useTranslation();
   const sports: ChoiceOption<SportChoice>[] = [
     { value: ANY, label: t("swipe.filter.anySport") },
-    ...SPORTS.map((sport) => ({ value: sport.id, label: sport.label })),
+    ...SPORTS.map((sport) => {
+      const look = sportDisplay(sport.id, null);
+      return { value: sport.id, label: `${look.emoji} ${look.shortName}` };
+    }),
   ];
   return (
     <>
       <ChoiceGroup<SportChoice>
+        layout="chips"
         title={t("swipe.filter.sport")}
         options={sports}
         selected={form.sportId ?? ANY}

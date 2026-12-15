@@ -24,8 +24,11 @@ function RootNavigator() {
         <Stack.Screen name="edit" />
         <Stack.Screen name="own-posts" />
         <Stack.Screen name="chat/[matchId]" />
-        <Stack.Screen name="match-found" />
-        <Stack.Screen name="deck-filter" />
+        <Stack.Screen
+          name="match-found"
+          options={{ presentation: "fullScreenModal", animation: "fade" }}
+        />
+        <Stack.Screen name="deck-filter" options={{ presentation: "modal" }} />
       </Stack.Protected>
     </Stack>
   );
