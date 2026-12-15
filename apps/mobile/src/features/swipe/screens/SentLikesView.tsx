@@ -1,7 +1,10 @@
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { ErrorView, StateView } from "@/shared/ui";
+import type { LikedPerson } from "../api/likes.api";
 import { LikesList } from "../components/LikesList";
+import { ProfileDetail } from "../components/ProfileDetail";
 import { useConfirmWithdraw } from "../hooks/useConfirmWithdraw";
 import { useLikes, useWithdrawLike } from "../hooks/useLikes";
 
@@ -12,6 +15,7 @@ export function SentLikesView() {
   const likes = useLikes();
   const withdraw = useWithdrawLike();
   const confirmWithdraw = useConfirmWithdraw(withdraw.mutate);
+  const [opened, setOpened] = useState<LikedPerson | undefined>();
 
   if (likes.isPending)
     return <StateView kind="loading" message={t("common.loading")} />;
@@ -30,11 +34,15 @@ export function SentLikesView() {
     );
   }
   return (
-    <LikesList
-      items={likes.data.items}
-      busy={withdraw.isPending}
-      error={withdraw.error}
-      onWithdraw={confirmWithdraw}
-    />
+    <>
+      <LikesList
+        items={likes.data.items}
+        busy={withdraw.isPending}
+        error={withdraw.error}
+        onWithdraw={confirmWithdraw}
+        onOpen={setOpened}
+      />
+      <ProfileDetail card={opened} onClose={() => setOpened(undefined)} />
+    </>
   );
 }

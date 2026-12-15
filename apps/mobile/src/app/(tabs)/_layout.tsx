@@ -1,67 +1,123 @@
 import { Ionicons } from "@expo/vector-icons";
 import { Tabs } from "expo-router";
 import { useTranslation } from "react-i18next";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useChatSummary } from "@/features/match-chat";
-import { color, fontSize } from "@/shared/theme";
+import { useReceivedLikes } from "@/features/swipe";
+import { color, fontSize, fontWeight } from "@/shared/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-/** Tab bar icon renderer; the tint comes from the tokens, not from the tab bar. */
-function tabIcon(name: IconName) {
-  return function TabIcon({
-    focused,
-    size,
-  }: {
-    readonly focused: boolean;
-    readonly size: number;
-  }) {
+const TAB_BAR_HEIGHT = 66;
+const ICON_SIZE = 24;
+const BADGE_MAX = 9;
+
+/** Outline icon, filled when active (state never by colour alone, styleguide §12.3). */
+function tabIcon(outline: IconName, filled: IconName) {
+  return function TabIcon({ focused }: { readonly focused: boolean }) {
     const tint = focused ? color.accent.default : color.text.secondary;
-    return <Ionicons name={name} size={size} color={tint} />;
+    return (
+      <Ionicons
+        name={focused ? filled : outline}
+        size={ICON_SIZE}
+        color={tint}
+      />
+    );
   };
 }
 
-const SCREEN_OPTIONS = {
-  headerShown: false,
-  sceneStyle: { backgroundColor: color.bg.default },
-  tabBarStyle: {
-    backgroundColor: color.surface.raised,
-    borderTopColor: color.border.decorative,
+/** "9+" above nine; nothing at zero. */
+function badge(count: number): string | undefined {
+  if (count <= 0) return undefined;
+  return count > BADGE_MAX ? `${BADGE_MAX}+` : `${count}`;
+}
+
+function screenOptions(bottomInset: number) {
+  return {
+    headerShown: false,
+    sceneStyle: { backgroundColor: color.bg.default },
+    tabBarStyle: {
+      height: TAB_BAR_HEIGHT + bottomInset,
+      paddingTop: 6,
+      backgroundColor: color.surface.default,
+      borderTopColor: color.border.decorative,
+    },
+    tabBarActiveTintColor: color.accent.default,
+    tabBarInactiveTintColor: color.text.secondary,
+    tabBarLabelStyle: { fontSize: fontSize.tab, marginTop: 3 },
+    tabBarBadgeStyle: {
+      backgroundColor: color.accent.default,
+      color: color.text.onAccent,
+      fontSize: fontSize.badge,
+      fontWeight: fontWeight.heavy,
+    },
+  } as const;
+}
+
+type TabName = "swipe" | "community" | "matches" | "likes" | "me";
+
+// Order and icons of styleguide §12.2: Swipen, Community, Chats, Geliked, Profil.
+const TABS: readonly {
+  readonly name: TabName;
+  readonly titleKey: string;
+  readonly outline: IconName;
+  readonly filled: IconName;
+}[] = [
+  {
+    name: "swipe",
+    titleKey: "tabs.swipe",
+    outline: "layers-outline",
+    filled: "layers",
   },
-  tabBarActiveTintColor: color.accent.default,
-  tabBarInactiveTintColor: color.text.secondary,
-  tabBarLabelStyle: { fontSize: fontSize.caption },
-} as const;
+  {
+    name: "community",
+    titleKey: "tabs.community",
+    outline: "people-outline",
+    filled: "people",
+  },
+  {
+    name: "matches",
+    titleKey: "tabs.matches",
+    outline: "chatbubble-ellipses-outline",
+    filled: "chatbubble-ellipses",
+  },
+  {
+    name: "likes",
+    titleKey: "tabs.likes",
+    outline: "heart-outline",
+    filled: "heart",
+  },
+  {
+    name: "me",
+    titleKey: "tabs.profile",
+    outline: "person-outline",
+    filled: "person",
+  },
+];
 
 export default function TabsLayout() {
   const { t } = useTranslation();
+  const insets = useSafeAreaInsets();
   const unread = useChatSummary().data?.matchesWithUnread ?? 0;
+  const likedMe = useReceivedLikes().data?.items.length ?? 0;
+  const counts: Partial<Record<TabName, number>> = {
+    matches: unread,
+    likes: likedMe,
+  };
 
   return (
-    <Tabs screenOptions={SCREEN_OPTIONS}>
-      <Tabs.Screen
-        name="swipe"
-        options={{ title: t("tabs.swipe"), tabBarIcon: tabIcon("flame") }}
-      />
-      <Tabs.Screen
-        name="community"
-        options={{ title: t("tabs.community"), tabBarIcon: tabIcon("people") }}
-      />
-      <Tabs.Screen
-        name="matches"
-        options={{
-          title: t("tabs.matches"),
-          tabBarIcon: tabIcon("chatbubbles"),
-          tabBarBadge: unread > 0 ? unread : undefined,
-        }}
-      />
-      <Tabs.Screen
-        name="likes"
-        options={{ title: t("tabs.likes"), tabBarIcon: tabIcon("heart") }}
-      />
-      <Tabs.Screen
-        name="me"
-        options={{ title: t("tabs.profile"), tabBarIcon: tabIcon("person") }}
-      />
+    <Tabs screenOptions={screenOptions(insets.bottom)}>
+      {TABS.map((tab) => (
+        <Tabs.Screen
+          key={tab.name}
+          name={tab.name}
+          options={{
+            title: t(tab.titleKey),
+            tabBarIcon: tabIcon(tab.outline, tab.filled),
+            tabBarBadge: badge(counts[tab.name] ?? 0),
+          }}
+        />
+      ))}
     </Tabs>
   );
 }

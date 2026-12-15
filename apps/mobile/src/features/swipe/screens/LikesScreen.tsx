@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
-import { StyleSheet, View } from "react-native";
+import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
-import { color, space } from "@/shared/theme";
-import { Heading } from "@/shared/ui";
+import { color, fontSize, fontWeight, space } from "@/shared/theme";
 import { LikesSegments } from "../components/LikesSegments";
 import { ReceivedLikesView } from "./ReceivedLikesView";
 import { SentLikesView } from "./SentLikesView";
@@ -15,16 +14,20 @@ export function LikesScreen() {
   const { t } = useTranslation();
   const [segment, setSegment] = useState<LikesSegment>("received");
   return (
-    <SafeAreaView style={styles.screen}>
-      <Heading>{t("likes.title")}</Heading>
-      <LikesSegments
-        segments={[
-          { id: "received", label: t("likes.received.segment") },
-          { id: "sent", label: t("likes.sent.segment") },
-        ]}
-        selected={segment}
-        onSelect={setSegment}
-      />
+    <SafeAreaView edges={["top"]} style={styles.screen}>
+      <View style={styles.header}>
+        <Text style={styles.title} accessibilityRole="header">
+          {t("likes.title")}
+        </Text>
+        <LikesSegments
+          segments={[
+            { id: "received", label: t("likes.received.segment") },
+            { id: "sent", label: t("likes.sent.segment") },
+          ]}
+          selected={segment}
+          onSelect={setSegment}
+        />
+      </View>
       <View style={styles.content}>
         {segment === "received" ? <ReceivedLikesView /> : <SentLikesView />}
       </View>
@@ -33,11 +36,18 @@ export function LikesScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: {
-    flex: 1,
+  screen: { flex: 1, backgroundColor: color.bg.default },
+  header: {
     gap: space[3],
-    padding: space[4],
-    backgroundColor: color.bg.default,
+    paddingTop: space[1],
+    paddingHorizontal: space[4],
+    paddingBottom: space[3],
+  },
+  title: {
+    color: color.text.primary,
+    fontSize: fontSize.screenTitle,
+    fontWeight: fontWeight.heavy,
+    fontStyle: "italic",
   },
   content: { flex: 1 },
 });

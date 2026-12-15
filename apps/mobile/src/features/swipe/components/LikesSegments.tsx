@@ -44,19 +44,19 @@ const styles = StyleSheet.create({
   row: {
     flexDirection: "row",
     padding: space[1],
-    borderRadius: radius.m,
+    borderRadius: radius.pill,
     backgroundColor: color.surface.raised,
   },
   segment: {
     flex: 1,
     alignItems: "center",
     paddingVertical: space[2],
-    borderRadius: radius.s,
+    borderRadius: radius.pill,
   },
   active: { backgroundColor: color.accent.default },
   label: {
     color: color.text.secondary,
-    fontSize: fontSize.body,
+    fontSize: fontSize.caption,
     fontWeight: fontWeight.semibold,
   },
   activeLabel: { color: color.text.onAccent },
