@@ -20,24 +20,24 @@ function tabIcon(name: IconName) {
   };
 }
 
+const SCREEN_OPTIONS = {
+  headerShown: false,
+  sceneStyle: { backgroundColor: color.bg.default },
+  tabBarStyle: {
+    backgroundColor: color.surface.raised,
+    borderTopColor: color.border.decorative,
+  },
+  tabBarActiveTintColor: color.accent.default,
+  tabBarInactiveTintColor: color.text.secondary,
+  tabBarLabelStyle: { fontSize: fontSize.caption },
+} as const;
+
 export default function TabsLayout() {
   const { t } = useTranslation();
   const unread = useChatSummary().data?.matchesWithUnread ?? 0;
 
   return (
-    <Tabs
-      screenOptions={{
-        headerShown: false,
-        sceneStyle: { backgroundColor: color.bg.default },
-        tabBarStyle: {
-          backgroundColor: color.surface.raised,
-          borderTopColor: color.border.decorative,
-        },
-        tabBarActiveTintColor: color.accent.default,
-        tabBarInactiveTintColor: color.text.secondary,
-        tabBarLabelStyle: { fontSize: fontSize.caption },
-      }}
-    >
+    <Tabs screenOptions={SCREEN_OPTIONS}>
       <Tabs.Screen
         name="swipe"
         options={{ title: t("tabs.swipe"), tabBarIcon: tabIcon("flame") }}
