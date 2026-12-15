@@ -9,6 +9,7 @@ import { SwipeService } from "../../modules/swipe/swipe.service";
 import { VisibilityService } from "../../modules/visibility/visibility.service";
 import { createDemoPhoto } from "./demo-photo";
 import { DEMO_PASSWORD, DEMO_USERS } from "./demo-data";
+import { toRequest } from "./demo-assessment-request";
 import type { DemoUser } from "./demo-data";
 
 interface SeededUser {
@@ -16,7 +17,7 @@ interface SeededUser {
   readonly demo: DemoUser;
 }
 
-/** Gives a demo user a gym (or Wellpass), level ratings and a profile (the three onboarding steps). */
+/** Gives a demo user a gym (or Wellpass), level assessments and a profile (the three onboarding steps). */
 @Injectable()
 export class DemoOnboarding {
   constructor(
@@ -30,7 +31,9 @@ export class DemoOnboarding {
       ...(demo.gym ? { gymId: demo.gym.id } : {}),
       hasWellpass: demo.gym === null,
     });
-    await this.levelForm.put(userId, { ratings: demo.ratings });
+    for (const assessment of demo.assessments) {
+      await this.levelForm.submit(userId, toRequest(assessment));
+    }
     if (await this.profiles.hasProfile(userId)) return;
     const photo = await createDemoPhoto(demo.displayName.charAt(0), demo.color);
     await this.profiles.create(userId, demo.displayName, photo);

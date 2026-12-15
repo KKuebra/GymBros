@@ -1,4 +1,4 @@
-import type { Level, LevelCategory } from "@gymbro/shared";
+import type { SportId, TrainingLevel } from "@gymbro/shared";
 
 // Fake data only: invented gyms and people, no real persons or places.
 
@@ -38,7 +38,16 @@ export interface DemoUser {
   readonly gym: SeedGym | null;
   /** Likes every complete person in the gym (re-run the seed after you finish onboarding). */
   readonly likesEveryone: boolean;
-  readonly ratings: readonly { category: LevelCategory; level: Level }[];
+  readonly assessments: readonly DemoAssessment[];
+}
+
+/** Answers as scores per regular question; the seeder turns them into answer ids. */
+export interface DemoAssessment {
+  readonly sportId: SportId;
+  readonly disciplineId?: string;
+  readonly scores: readonly [TrainingLevel, TrainingLevel, TrainingLevel];
+  /** `null` = follow-up skipped (level stays open). */
+  readonly followUp?: TrainingLevel | null;
 }
 
 /** All demo users share this password (fake, local only). */
@@ -55,9 +64,9 @@ export const DEMO_USERS: readonly DemoUser[] = [
     color: "#e76f51",
     gym: GYM_MITTE,
     likesEveryone: true,
-    ratings: [
-      { category: "strength", level: "intermediate" },
-      { category: "cardio", level: "beginner" },
+    assessments: [
+      { sportId: "powerlifting", scores: [2, 2, 2] },
+      { sportId: "endurance", disciplineId: "running", scores: [1, 1, 2] },
     ],
   },
   {
@@ -66,7 +75,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     color: "#2a9d8f",
     gym: GYM_MITTE,
     likesEveryone: true,
-    ratings: [{ category: "bodybuilding", level: "pro" }],
+    assessments: [{ sportId: "bodybuilding", scores: [3, 3, 3] }],
   },
   {
     email: "lena@demo.gymbros.local",
@@ -74,9 +83,9 @@ export const DEMO_USERS: readonly DemoUser[] = [
     color: "#8d6cc4",
     gym: null,
     likesEveryone: true,
-    ratings: [
-      { category: "boxing", level: "intermediate" },
-      { category: "cardio", level: "pro" },
+    assessments: [
+      { sportId: "martial", disciplineId: "boxing", scores: [2, 2, 2] },
+      { sportId: "endurance", disciplineId: "running", scores: [3, 3, 3] },
     ],
   },
   {
@@ -85,9 +94,9 @@ export const DEMO_USERS: readonly DemoUser[] = [
     color: "#3a86ff",
     gym: GYM_MITTE,
     likesEveryone: true,
-    ratings: [
-      { category: "strength", level: "pro" },
-      { category: "bodybuilding", level: "intermediate" },
+    assessments: [
+      { sportId: "powerlifting", scores: [3, 3, 3] },
+      { sportId: "bodybuilding", scores: [2, 2, 2] },
     ],
   },
   {
@@ -96,7 +105,9 @@ export const DEMO_USERS: readonly DemoUser[] = [
     color: "#d62e79",
     gym: GYM_MITTE,
     likesEveryone: true,
-    ratings: [{ category: "cardio", level: "intermediate" }],
+    assessments: [
+      { sportId: "endurance", disciplineId: "mixed", scores: [2, 2, 2] },
+    ],
   },
   {
     email: "leon@demo.gymbros.local",
@@ -104,9 +115,9 @@ export const DEMO_USERS: readonly DemoUser[] = [
     color: "#f4a261",
     gym: GYM_MITTE,
     likesEveryone: false,
-    ratings: [
-      { category: "boxing", level: "beginner" },
-      { category: "strength", level: "beginner" },
+    assessments: [
+      { sportId: "martial", disciplineId: "boxing", scores: [1, 1, 1] },
+      { sportId: "powerlifting", scores: [1, 1, 2] },
     ],
   },
   {
@@ -115,9 +126,9 @@ export const DEMO_USERS: readonly DemoUser[] = [
     color: "#43aa8b",
     gym: null,
     likesEveryone: false,
-    ratings: [
-      { category: "bodybuilding", level: "beginner" },
-      { category: "cardio", level: "intermediate" },
+    assessments: [
+      { sportId: "bodybuilding", scores: [1, 1, 2] },
+      { sportId: "endurance", disciplineId: "cycling", scores: [2, 2, 3] },
     ],
   },
   {
@@ -126,6 +137,10 @@ export const DEMO_USERS: readonly DemoUser[] = [
     color: "#577590",
     gym: GYM_PULSE,
     likesEveryone: false,
-    ratings: [{ category: "strength", level: "intermediate" }],
+    assessments: [
+      { sportId: "powerlifting", scores: [2, 2, 1] },
+      // Follow-up skipped: the level stays open (null).
+      { sportId: "fitness", scores: [1, 2, 3], followUp: null },
+    ],
   },
 ];

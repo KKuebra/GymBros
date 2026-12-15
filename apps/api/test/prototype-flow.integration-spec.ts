@@ -64,9 +64,12 @@ describe("prototype flow: register to chat (integration)", () => {
       .send({ gymId, hasWellpass: false })
       .expect(200);
     await http()
-      .put("/v1/me/level-ratings")
+      .post("/v1/me/level-assessments")
       .set(auth)
-      .send({ ratings: [{ category: "boxing", level: "beginner" }] })
+      .send({
+        sportId: "fitness",
+        answers: ["fitness.q1.2", "fitness.q2.2", "fitness.q3.2"],
+      })
       .expect(200);
     await http()
       .post("/v1/me/profile")

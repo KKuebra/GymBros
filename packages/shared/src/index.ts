@@ -7,6 +7,7 @@ export const API_VERSION_PREFIX = "/v1";
 export * from "./contracts/common.js";
 export * from "./contracts/account.js";
 export * from "./contracts/gym.js";
+export * from "./contracts/level-catalogue.js";
 export * from "./contracts/level-form.js";
 export * from "./contracts/profile.js";
 export * from "./contracts/swipe.js";

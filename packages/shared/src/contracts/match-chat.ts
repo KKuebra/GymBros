@@ -1,4 +1,4 @@
-import type { LevelRating, Photo } from "./common.js";
+import type { Photo, SportLevel } from "./common.js";
 
 export type MessageAuthor = "me" | "partner";
 
@@ -42,7 +42,7 @@ export interface MatchDetail {
     readonly displayName: string;
     readonly photo: Photo | null;
     readonly gymName: string;
-    readonly ratings: readonly LevelRating[];
+    readonly ratings: readonly SportLevel[];
   };
 }
 

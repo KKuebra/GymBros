@@ -13,7 +13,7 @@
   `{ type, title, status, detail?, instance, code, errors?: [{field, code}], correlationId }`.
   Branch on `code`, never on `title`/`detail`. `401` -> `UNAUTHENTICATED`, `404` -> `NOT_FOUND`,
   validation -> `400 VALIDATION_ERROR` with `errors[]` (`field` is the property name, e.g. `password`,
-  `ratings[1].level`), unexpected -> `500 INTERNAL_ERROR`.
+  `answers[1]`), unexpected -> `500 INTERNAL_ERROR`.
 - **Common field codes:** `REQUIRED`, `INVALID_VALUE`, `INVALID_FORMAT`, `TOO_SHORT`, `TOO_LONG`,
   `UNKNOWN_FIELD` (unknown request properties are rejected).
 - **IDs** are UUIDs. Timestamps ISO 8601 UTC.
@@ -22,8 +22,9 @@
 - The API never returns emails (not even your own), passwords, hashes, codes or other users' ids
   except `userId` inside deck cards (needed to swipe).
 
-Constants (`@gymbro/shared`): categories `bodybuilding | boxing | cardio | strength`, levels
-`beginner | intermediate | pro`, `CURRENT_TERMS_VERSION = "2026-12-draft"`.
+Constants (`@gymbro/shared`): sports, disciplines, questions and answer options of the level
+questionnaire (`SPORTS`, `SPORT_IDS`, `SKIP_ANSWER_ID`), levels `1 | 2 | 3` (`TRAINING_LEVELS`),
+`CURRENT_TERMS_VERSION = "2026-12-draft"`.
 
 ## 1. Account and session
 
@@ -60,12 +61,25 @@ D39: a Wellpass user does **not** choose a gym. Everyone else has exactly one gy
 `membership: null` = the gym step is still open (`nextOnboardingStep: "gym"`). A Wellpass user
 without a gym has finished that step.
 
-## 3. Level form
+## 3. Level questionnaire
 
-| Method | Path                   | Auth   | Request                                                              | Success                                                        | Errors                                                                                                       |
-| ------ | ---------------------- | ------ | -------------------------------------------------------------------- | -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
-| GET    | `/v1/me/level-ratings` | bearer | -                                                                    | `200 { ratings: [{ category, level }] }` (empty array if none) | `401`                                                                                                        |
-| PUT    | `/v1/me/level-ratings` | bearer | `{ ratings: [{ category, level }] }` (1-4 items, each category once) | `200` same shape (replaces the whole set)                      | `400` `ratings` `AT_LEAST_ONE_REQUIRED`/`DUPLICATE_CATEGORY`; `ratings[i].category`/`.level` `INVALID_VALUE` |
+Source of truth for texts and scoring: `docs/shared/reference/level-assessment.html` (+ `.md`). The
+catalogue (stable ids) lives in `@gymbro/shared` (`SPORTS`): sport -> optional discipline (martial
+arts, endurance) -> 3 questions with 3 options each (`<questionId>.<1|2|3>` = score) + 1 follow-up
+question (`sport.extra`). Martial arts disciplines have their own partner question
+(`discipline.questions`). Answer id `"skip"` = "Trifft auf mein Training nicht zu" (missing value).
+Levels: `1` Anfaenger, `2` Mit Trainingserfahrung, `3` Fortgeschritten, `null` = Level offen.
+
+`LevelAssessment = { sportId, disciplineId: string | null, answers: string[], followUp: string | null, level: 1 | 2 | 3 | null }`
+
+| Method | Path                       | Auth   | Request                                                                                                     | Success                                                                                                                                                                                                           | Errors                                                                                                                                                                                        |
+| ------ | -------------------------- | ------ | ----------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GET    | `/v1/me/level-assessments` | bearer | -                                                                                                           | `200 { assessments: LevelAssessment[] }` in sport order (empty array if none)                                                                                                                                     | `401`                                                                                                                                                                                         |
+| POST   | `/v1/me/level-assessments` | bearer | `{ sportId, disciplineId?, answers: [id, id, id], followUp?: id }` (`answers` in question order, exactly 3) | `200 { status: "assessed", assessment }` stored (replaces the result of the same sport + discipline); or `200 { status: "follow-up-required" }`: nothing stored, ask `sport.extra` and send again with `followUp` | `400` `sportId` `INVALID_VALUE`; `disciplineId` `REQUIRED`/`NOT_ALLOWED`/`INVALID_VALUE`; `answers` `INVALID_COUNT`; `answers[i]`/`followUp` `INVALID_VALUE` (not an option of that question) |
+
+The API computes the level (`assess`, port of the HTML sketch); the app does not score. Sending
+`followUp` when it is not needed is ignored. A user has one result per sport; sports with
+disciplines (martial arts, endurance) one per discipline. Re-posting replaces it.
 
 ## 4. Profile
 
@@ -88,7 +102,7 @@ photo `photo` is `null`; render initials.
 
 ## 5. Swipe
 
-Viewer must have gym + level ratings + profile, else `403 ONBOARDING_INCOMPLETE`.
+Viewer must have gym + at least one level assessment (level may be open) + profile, else `403 ONBOARDING_INCOMPLETE`.
 Candidates (D39, symmetric), minus yourself, minus people you already decided on, complete
 profiles only. Stable order per viewer:
 
@@ -100,7 +114,7 @@ profiles only. Stable order per viewer:
 
 `gymName` on cards (deck, match partner) is the gym name, or `"Wellpass"` for a Wellpass user.
 
-`DeckCard = { userId, displayName, gymName, ratings: [{ category, level }], photo: Photo | null }`
+`DeckCard = { userId, displayName, gymName, ratings: [{ sportId, disciplineId, level }], photo: Photo | null }`
 `MatchCreated = { matchId, partner: { displayName, photo: Photo | null } }`
 
 | Method | Path                | Auth   | Request                                              | Success                                                                                                                         | Errors                                                                                                                            |

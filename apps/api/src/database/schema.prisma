@@ -29,16 +29,16 @@ model User {
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
 
-  refreshTokens RefreshToken[]
-  oneTimeCodes  OneTimeCode[]
-  membership    GymMembership?
-  levelRatings  LevelRating[]
-  media         Media[]
-  profile       Profile?
-  decisionsMade SwipeDecision[] @relation("Swiper")
-  decisionsGot  SwipeDecision[] @relation("Target")
-  matchMembers  MatchMember[]
-  messages      Message[]
+  refreshTokens    RefreshToken[]
+  oneTimeCodes     OneTimeCode[]
+  membership       GymMembership?
+  levelAssessments LevelAssessment[]
+  media            Media[]
+  profile          Profile?
+  decisionsMade    SwipeDecision[]   @relation("Swiper")
+  decisionsGot     SwipeDecision[]   @relation("Target")
+  matchMembers     MatchMember[]
+  messages         Message[]
 
   @@map("users")
 }
@@ -109,17 +109,22 @@ model GymMembership {
 
 // ---- level form -----------------------------------------------------------
 
-model LevelRating {
-  userId    String   @map("user_id") @db.Uuid
-  category  String
-  level     String
-  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+/// One questionnaire result per user, sport and discipline. `disciplineId` is '' for sports
+/// without discipline; `level` NULL = "Level offen". CHECK constraints live in the migration.
+model LevelAssessment {
+  userId           String   @map("user_id") @db.Uuid
+  sportId          String   @map("sport_id")
+  disciplineId     String   @default("") @map("discipline_id")
+  answerIds        String[] @map("answer_ids")
+  followUpAnswerId String?  @map("follow_up_answer_id")
+  level            Int?     @db.SmallInt
+  createdAt        DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 
-  @@id([userId, category])
-  @@map("level_ratings")
+  @@id([userId, sportId, disciplineId])
+  @@map("level_assessments")
 }
 
 // ---- media / profile ------------------------------------------------------

@@ -19,7 +19,7 @@ export class OnboardingService {
 
   private async nextStep(userId: string): Promise<OnboardingStep | null> {
     if (!(await this.memberships.hasMembership(userId))) return "gym";
-    if (!(await this.levelForm.hasRatings(userId))) return "levels";
+    if (!(await this.levelForm.hasAssessment(userId))) return "levels";
     if (!(await this.profiles.hasProfile(userId))) return "profile";
     return null;
   }

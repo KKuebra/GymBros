@@ -1,4 +1,4 @@
-import type { LevelRating, Photo } from "./common.js";
+import type { Photo, SportLevel } from "./common.js";
 
 export type SwipeDecisionValue = "like" | "skip";
 export type DeckEmptyReason = "NO_ONE_IN_SCOPE" | "ALL_DECIDED";
@@ -7,7 +7,7 @@ export interface DeckCard {
   readonly userId: string;
   readonly displayName: string;
   readonly gymName: string;
-  readonly ratings: readonly LevelRating[];
+  readonly ratings: readonly SportLevel[];
   readonly photo: Photo | null;
 }
 
