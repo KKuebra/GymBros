@@ -54,6 +54,10 @@ const ALLOWLIST: Record<string, { version: string; basis: Basis }> = {
     version: "9.2.1",
     basis: "explicit approval, 2026-12-15",
   },
+  "expo-linear-gradient": {
+    version: "58.0.4",
+    basis: "explicit approval, 2026-12-15",
+  },
   "@types/react": {
     version: "19.3.3",
     basis: "explicit approval, 2026-12-10",
