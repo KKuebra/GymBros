@@ -8,6 +8,7 @@ import type { DemoUser } from "../src/database/seed/demo-data";
 import { DemoOnboarding, DemoSeeder } from "../src/database/seed/demo-seeder";
 import { PrismaService } from "../src/database/prisma.service";
 import { AuthService } from "../src/modules/auth/auth.service";
+import { ReceivedLikesService } from "../src/modules/swipe/received-likes.service";
 import { SwipeService } from "../src/modules/swipe/swipe.service";
 
 // Runs against the real PostgreSQL from DATABASE_URL.
@@ -36,10 +37,12 @@ describe("demo like-back tooling (integration)", () => {
     await app.close();
   });
 
-  async function onboardNewUser(): Promise<string> {
+  async function onboardNewUser(
+    email = `like-back-${randomUUID().slice(0, 8)}@flow.test`,
+  ): Promise<string> {
     const auth = app.get(AuthService);
     const outcome = await auth.registerUnverified({
-      email: `like-back-${randomUUID().slice(0, 8)}@flow.test`,
+      email,
       password: "Sup3rGeheim!",
       termsVersion: CURRENT_TERMS_VERSION,
     });
@@ -71,4 +74,28 @@ describe("demo like-back tooling (integration)", () => {
     },
     SEED_TIMEOUT_MS,
   );
+
+  it(
+    "likes only the named account and lists the likers as received likes",
+    async () => {
+      await app.get(DemoSeeder).seed();
+      const bystanderId = await onboardNewUser();
+      const email = `like-back-${randomUUID().slice(0, 8)}@flow.test`;
+      const ownId = await onboardNewUser(email);
+
+      await app.get(DemoSeeder).likeBack(email);
+
+      const own = await app.get(ReceivedLikesService).list(ownId);
+      expect(own.items.length).toBeGreaterThanOrEqual(5);
+      const bystander = await app.get(ReceivedLikesService).list(bystanderId);
+      expect(bystander.items).toEqual([]);
+    },
+    SEED_TIMEOUT_MS,
+  );
+
+  it("fails clearly for an unknown e-mail", async () => {
+    await expect(
+      app.get(DemoSeeder).likeBack("nobody@flow.test"),
+    ).rejects.toThrow("No account found");
+  });
 });
