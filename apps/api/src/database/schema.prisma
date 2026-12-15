@@ -256,14 +256,15 @@ model TrainingGoal {
 
 model DeckFilter {
   userId       String   @id @map("user_id") @db.Uuid
-  sportId      String?  @map("sport_id")
-  /// NULL = all disciplines of the sport.
-  disciplineId String?  @map("discipline_id")
-  levelFrom    Int?     @map("level_from") @db.SmallInt
-  levelTo      Int?     @map("level_to") @db.SmallInt
-  goals        String[] @default([])
-  createdAt    DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+  /// Empty = all sports.
+  sportIds      String[] @default([]) @map("sport_ids")
+  /// Empty = all disciplines of every selected sport.
+  disciplineIds String[] @default([]) @map("discipline_ids")
+  levelFrom     Int?     @map("level_from") @db.SmallInt
+  levelTo       Int?     @map("level_to") @db.SmallInt
+  goals         String[] @default([])
+  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
 

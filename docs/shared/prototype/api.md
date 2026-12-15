@@ -158,28 +158,33 @@ liker sees it in `GET /v1/matches`.
 ### Deck filter
 
 Saved per user, applied by `GET /v1/deck` (the saved filter is always used; no query parameters).
-`DeckFilter = { sportId: SportId | null, disciplineId: string | null, levelFrom: 1 | 2 | 3 | null, levelTo: 1 | 2 | 3 | null, goals: TrainingGoal[] }`
+`DeckFilter = { sportIds: SportId[], disciplineIds: string[], levelFrom: 1 | 2 | 3 | null, levelTo: 1 | 2 | 3 | null, goals: TrainingGoal[] }`
 
-- `sportId` (Sportart, ids from `SPORTS` of the level questionnaire): the candidate must have assessed that
-  sport (any discipline, unless `disciplineId` is set). **Any** sport can be chosen (not only the viewer's
-  assessed ones).
-- `disciplineId` (only with a sport that has disciplines: `martial`, `endurance`; `null` = all disciplines):
-  the candidate must have an assessment of exactly that sport **and** discipline.
+- `sportIds` (Sportarten, ids from `SPORTS` of the level questionnaire; empty = all sports): the selected
+  sports are combined with **OR**; the candidate must have assessed at least one of them. **Any** sports
+  can be chosen (not only the viewer's assessed ones). Unique.
+- `disciplineIds` (empty = no discipline narrowing): only disciplines of the **selected** sports (today
+  `martial` and `endurance` have some). Per selected sport: no chosen discipline of it = the whole sport
+  counts; some chosen = only an assessment of exactly those disciplines counts for that sport. Sports
+  without disciplines are never narrowed. Unique; needs `sportIds`.
 - `levelFrom`..`levelTo` (inclusive, 1 Anfänger < 2 Mit Trainingserfahrung < 3 Fortgeschritten) is
-  **optional** with a sport and applies to the candidate's level in **that** sport (with a discipline: the
-  assessment of that discipline; without one, one discipline inside the range is enough). Both ends are set together, and only with a `sportId`.
+  **optional** with at least one sport. It matches if **at least one** of the candidate's assessments that
+  match the sports/disciplines above is inside the range. Both ends are set together.
 - **Open level ("Level noch offen", `level: null`, team decision):** such a person matches a filter with
-  only a sport and/or goals, but **never** a filter with a level range.
-- `goals`: the candidate must share at least one selected goal.
-- Empty parts restrict nothing. A filter with no `sportId` and no `goals` is not stored (`PUT` answers
-  `{ filter: null }`). Deck order stays neutral.
+  only sports and/or goals, but **never** a level range.
+- `goals`: the candidate must share at least one selected goal (unchanged).
+- Empty parts restrict nothing. A filter with no `sportIds` and no `goals` is not stored (`PUT` answers
+  `{ filter: null }`). Deck order stays neutral. Responses return both lists in catalogue order
+  (`SPORT_IDS` order; disciplines in catalogue order of their sport).
+- Example: `PUT { "sportIds": ["martial", "endurance", "bodybuilding"], "disciplineIds": ["boxing"], "levelFrom": 2, "levelTo": 3 }`
+  matches people with an assessment in 2..3 for boxing, any endurance discipline or bodybuilding.
 - Decided people stay out of the deck, filter or not. If people are left but the filter removes all of
   them, `emptyReason` is `NO_ONE_FITS_FILTER` (the app shows a hint to widen the filter).
 
 | Method | Path                  | Auth   | Request                                                    | Success                                              | Errors                                                                                                                                                                                       |
 | ------ | --------------------- | ------ | ---------------------------------------------------------- | ---------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | GET    | `/v1/me/deck-filter`  | bearer | -                                                          | `200 { filter: DeckFilter \| null }`                  | `401`                                                                                                                                                                                        |
-| PUT    | `/v1/me/deck-filter`  | bearer | `DeckFilter` (absent = `null` / `[]`)                      | `200 { filter: DeckFilter \| null }`                  | `400` `sportId`/`disciplineId`/`levelFrom`/`levelTo`/`goals` `INVALID_VALUE`; `disciplineId` `NOT_ALLOWED` (sport without disciplines) or `NOT_ALLOWED_WITHOUT_SPORT`; `goals` `DUPLICATE_GOAL`; `levelFrom`/`levelTo` `REQUIRED` (only one end of the range set) or `NOT_ALLOWED_WITHOUT_SPORT`; `levelTo` `RANGE_INVALID`; unknown fields (e.g. the old `category`) `UNKNOWN_FIELD` |
+| PUT    | `/v1/me/deck-filter`  | bearer | `DeckFilter` (absent = `[]` / `null`)                      | `200 { filter: DeckFilter \| null }`                  | `400` `sportIds`/`disciplineIds`/`levelFrom`/`levelTo`/`goals` `INVALID_VALUE` (`disciplineIds`: unknown id or a discipline of a sport that is not selected); `sportIds`/`disciplineIds` `DUPLICATE_VALUE`; `disciplineIds` `NOT_ALLOWED_WITHOUT_SPORT`; `goals` `DUPLICATE_GOAL`; `levelFrom`/`levelTo` `REQUIRED` (only one end of the range set) or `NOT_ALLOWED_WITHOUT_SPORT`; `levelTo` `RANGE_INVALID`; unknown fields (e.g. the old `sportId`/`disciplineId`/`category`) `UNKNOWN_FIELD` |
 | DELETE | `/v1/me/deck-filter`  | bearer | -                                                          | `204` (also when none was set)                       | `401`                                                                                                                                                                                        |
 
 ### Likes ("Von mir geliked")
@@ -290,3 +295,5 @@ workout tags on posts, paging cursor for the feed.
   range optional with a sport, an open level never fits a level range. Saved filters are migrated.
 - 2026-12-15: deck filter `disciplineId`; profile texts `strengthText`, `seekingFocus`, `seekingText`
   (`PATCH /v1/me/profile` is a partial update now) on profile, deck card and match partner.
+- 2026-12-15: deck filter with several sports and disciplines: `sportId`/`disciplineId` are replaced by
+  `sportIds[]`/`disciplineIds[]` (breaking; saved filters are migrated), OR across sports.

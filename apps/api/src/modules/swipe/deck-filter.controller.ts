@@ -20,8 +20,8 @@ export class DeckFilterController {
     @Body() dto: PutDeckFilterDto,
   ): Promise<DeckFilterResponse> {
     return this.filters.put(user.userId, {
-      sportId: dto.sportId ?? null,
-      disciplineId: dto.disciplineId ?? null,
+      sportIds: dto.sportIds ?? [],
+      disciplineIds: dto.disciplineIds ?? [],
       levelFrom: dto.levelFrom ?? null,
       levelTo: dto.levelTo ?? null,
       goals: dto.goals ?? [],

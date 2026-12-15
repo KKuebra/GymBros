@@ -35,6 +35,8 @@ interface Person {
 interface NewPerson {
   readonly name: string;
   readonly assessment: DemoAssessment;
+  /** Further sports the person assessed. */
+  readonly more?: readonly DemoAssessment[];
   readonly goals: TrainingGoal[];
 }
 
@@ -78,6 +80,13 @@ describe("deck filter, training goals and likes (integration)", () => {
       .set(auth)
       .send(toRequest(person.assessment))
       .expect(200);
+    for (const assessment of person.more ?? []) {
+      await http()
+        .post("/v1/me/level-assessments")
+        .set(auth)
+        .send(toRequest(assessment))
+        .expect(200);
+    }
     await http()
       .put("/v1/me/training-goals")
       .set(auth)
@@ -155,6 +164,16 @@ describe("deck filter, training goals and likes (integration)", () => {
       assessment: { sportId: "bodybuilding", scores: [1, 1, 1] },
       goals: ["muscle_gain"],
     });
+    await register({
+      name: "Rita",
+      assessment: {
+        sportId: "endurance",
+        disciplineId: "running",
+        scores: [2, 2, 2],
+      },
+      more: [{ sportId: "martial", disciplineId: "bjj", scores: [1, 1, 1] }],
+      goals: [],
+    });
     // Follow-up skipped: the bodybuilding level stays open ("Level offen").
     await register({
       name: "Olli",
@@ -224,11 +243,12 @@ describe("deck filter, training goals and likes (integration)", () => {
         "Boxi",
         "Bruno",
         "Olli",
+        "Rita",
       ]);
     });
 
     it("keeps everyone assessed in the chosen sport, an open level included", async () => {
-      await putFilter({ sportId: "bodybuilding" }).expect(200);
+      await putFilter({ sportIds: ["bodybuilding"] }).expect(200);
 
       expect((await deckNames(viewer)).sort()).toEqual([
         "Berta",
@@ -239,7 +259,7 @@ describe("deck filter, training goals and likes (integration)", () => {
 
     it("leaves out an open level once a level range is set", async () => {
       await putFilter({
-        sportId: "bodybuilding",
+        sportIds: ["bodybuilding"],
         levelFrom: 1,
         levelTo: 3,
       }).expect(200);
@@ -249,7 +269,7 @@ describe("deck filter, training goals and likes (integration)", () => {
 
     it("applies the level range to the chosen sport", async () => {
       await putFilter({
-        sportId: "bodybuilding",
+        sportIds: ["bodybuilding"],
         levelFrom: 2,
         levelTo: 3,
       }).expect(200);
@@ -277,8 +297,8 @@ describe("deck filter, training goals and likes (integration)", () => {
 
       expect(mine.body).toEqual({
         filter: {
-          sportId: null,
-          disciplineId: null,
+          sportIds: [],
+          disciplineIds: [],
           levelFrom: null,
           levelTo: null,
           goals: ["strength"],
@@ -288,7 +308,7 @@ describe("deck filter, training goals and likes (integration)", () => {
     });
 
     it("hints that the filter is too narrow when nobody fits", async () => {
-      await putFilter({ sportId: "endurance" }).expect(200);
+      await putFilter({ sportIds: ["calisthenics"] }).expect(200);
 
       const deck = await http().get("/v1/deck").set(viewer.auth).expect(200);
 
@@ -304,13 +324,90 @@ describe("deck filter, training goals and likes (integration)", () => {
       expect(response.body).toEqual({ filter: null });
     });
 
+    it("keeps people who did any of several selected sports", async () => {
+      const response = await putFilter({
+        sportIds: ["martial", "bodybuilding"],
+        goals: [],
+      }).expect(200);
+
+      expect(response.body).toMatchObject({
+        filter: { sportIds: ["bodybuilding", "martial"] },
+      });
+      expect((await deckNames(viewer)).sort()).toEqual([
+        "Berta",
+        "Boxi",
+        "Bruno",
+        "Olli",
+        "Rita",
+      ]);
+    });
+
+    it("counts the whole sport for sports without a chosen discipline", async () => {
+      await putFilter({
+        sportIds: ["martial", "endurance"],
+        disciplineIds: ["boxing"],
+      }).expect(200);
+
+      expect((await deckNames(viewer)).sort()).toEqual(["Boxi", "Rita"]);
+    });
+
+    it("narrows a sport to the chosen disciplines only", async () => {
+      await putFilter({
+        sportIds: ["martial", "bodybuilding"],
+        disciplineIds: ["judo"],
+      }).expect(200);
+
+      expect((await deckNames(viewer)).sort()).toEqual([
+        "Berta",
+        "Bruno",
+        "Olli",
+      ]);
+    });
+
+    it("matches the level range on any of the selected sports", async () => {
+      await putFilter({
+        sportIds: ["martial", "bodybuilding"],
+        levelFrom: 3,
+        levelTo: 3,
+      }).expect(200);
+
+      expect((await deckNames(viewer)).sort()).toEqual(["Boxi", "Bruno"]);
+    });
+
+    it("returns lists in catalogue order", async () => {
+      const response = await putFilter({
+        sportIds: ["endurance", "martial"],
+        disciplineIds: ["running", "boxing"],
+      }).expect(200);
+
+      expect(response.body).toEqual({
+        filter: {
+          sportIds: ["martial", "endurance"],
+          disciplineIds: ["boxing", "running"],
+          levelFrom: null,
+          levelTo: null,
+          goals: [],
+        },
+      });
+    });
+
     it.each([
-      [{ sportId: "martial", levelFrom: 3, levelTo: 1 }, "RANGE_INVALID"],
-      [{ sportId: "martial", levelFrom: 1 }, "REQUIRED"],
+      [{ sportIds: ["martial"], levelFrom: 3, levelTo: 1 }, "RANGE_INVALID"],
+      [{ sportIds: ["martial"], levelFrom: 1 }, "REQUIRED"],
       [{ levelFrom: 1 }, "NOT_ALLOWED_WITHOUT_SPORT"],
-      [{ sportId: "yoga" }, "INVALID_VALUE"],
-      [{ sportId: "martial", levelFrom: 0, levelTo: 4 }, "INVALID_VALUE"],
-      [{ category: "boxing" }, "UNKNOWN_FIELD"],
+      [{ disciplineIds: ["boxing"] }, "NOT_ALLOWED_WITHOUT_SPORT"],
+      [{ sportIds: ["yoga"] }, "INVALID_VALUE"],
+      [{ sportIds: "martial" }, "INVALID_VALUE"],
+      [{ sportIds: ["martial", "martial"] }, "DUPLICATE_VALUE"],
+      [{ sportIds: ["martial"], disciplineIds: ["running"] }, "INVALID_VALUE"],
+      [{ sportIds: ["martial"], disciplineIds: ["parkour"] }, "INVALID_VALUE"],
+      [
+        { sportIds: ["martial"], disciplineIds: ["boxing", "boxing"] },
+        "DUPLICATE_VALUE",
+      ],
+      [{ sportIds: ["martial"], levelFrom: 0, levelTo: 4 }, "INVALID_VALUE"],
+      [{ sportId: "martial" }, "UNKNOWN_FIELD"],
+      [{ disciplineId: "boxing" }, "UNKNOWN_FIELD"],
       [{ goals: ["flying"] }, "INVALID_VALUE"],
       [{ extra: true }, "UNKNOWN_FIELD"],
     ])("rejects %j with %s", async (body, code) => {

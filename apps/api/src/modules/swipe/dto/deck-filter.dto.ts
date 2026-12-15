@@ -11,17 +11,24 @@ import { SPORT_IDS, TRAINING_GOALS, TRAINING_LEVELS } from "@gymbro/shared";
 import type { SportId, TrainingGoal, TrainingLevel } from "@gymbro/shared";
 
 const MAX_ID_LENGTH = 64;
+const MAX_DISCIPLINES = 32;
 
-/** Absent and `null` both mean "not set". */
+/** Absent and `null` both mean "not set"; absent lists mean "no restriction". */
 export class PutDeckFilterDto {
   @IsOptional()
-  @IsIn(SPORT_IDS, { message: "INVALID_VALUE" })
-  readonly sportId?: SportId | null;
+  @IsArray({ message: "INVALID_VALUE" })
+  @ArrayMaxSize(SPORT_IDS.length, { message: "DUPLICATE_VALUE" })
+  @ArrayUnique({ message: "DUPLICATE_VALUE" })
+  @IsIn(SPORT_IDS, { each: true, message: "INVALID_VALUE" })
+  readonly sportIds?: SportId[];
 
   @IsOptional()
-  @IsString({ message: "INVALID_VALUE" })
-  @MaxLength(MAX_ID_LENGTH, { message: "INVALID_VALUE" })
-  readonly disciplineId?: string | null;
+  @IsArray({ message: "INVALID_VALUE" })
+  @ArrayMaxSize(MAX_DISCIPLINES, { message: "INVALID_VALUE" })
+  @ArrayUnique({ message: "DUPLICATE_VALUE" })
+  @IsString({ each: true, message: "INVALID_VALUE" })
+  @MaxLength(MAX_ID_LENGTH, { each: true, message: "INVALID_VALUE" })
+  readonly disciplineIds?: string[];
 
   @IsOptional()
   @IsIn(TRAINING_LEVELS, { message: "INVALID_VALUE" })

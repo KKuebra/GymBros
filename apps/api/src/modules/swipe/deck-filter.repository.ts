@@ -2,8 +2,8 @@ import { Injectable } from "@nestjs/common";
 import { PrismaService } from "../../database/prisma.service";
 
 export interface DeckFilterRow {
-  readonly sportId: string | null;
-  readonly disciplineId: string | null;
+  readonly sportIds: readonly string[];
+  readonly disciplineIds: readonly string[];
   readonly levelFrom: number | null;
   readonly levelTo: number | null;
   readonly goals: readonly string[];
@@ -18,8 +18,8 @@ export class DeckFilterRepository {
     return this.prisma.deckFilter.findUnique({
       where: { userId },
       select: {
-        sportId: true,
-        disciplineId: true,
+        sportIds: true,
+        disciplineIds: true,
         levelFrom: true,
         levelTo: true,
         goals: true,
@@ -28,7 +28,12 @@ export class DeckFilterRepository {
   }
 
   async upsert(userId: string, row: DeckFilterRow): Promise<void> {
-    const data = { ...row, goals: [...row.goals] };
+    const data = {
+      ...row,
+      sportIds: [...row.sportIds],
+      disciplineIds: [...row.disciplineIds],
+      goals: [...row.goals],
+    };
     await this.prisma.deckFilter.upsert({
       where: { userId },
       create: { userId, ...data },

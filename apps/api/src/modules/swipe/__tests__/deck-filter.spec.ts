@@ -6,21 +6,21 @@ import {
 } from "../domain/deck-filter";
 
 const NO_FILTER: DeckFilter = {
-  sportId: null,
-  disciplineId: null,
+  sportIds: [],
+  disciplineIds: [],
   levelFrom: null,
   levelTo: null,
   goals: [],
 };
 const BODYBUILDING_INTERMEDIATE_PRO: DeckFilter = {
   ...NO_FILTER,
-  sportId: "bodybuilding",
+  sportIds: ["bodybuilding"],
   levelFrom: 2,
   levelTo: 3,
 };
 const BODYBUILDING_ANY_LEVEL: DeckFilter = {
   ...NO_FILTER,
-  sportId: "bodybuilding",
+  sportIds: ["bodybuilding"],
 };
 
 function rated(
@@ -85,7 +85,7 @@ describe("matchesDeckFilter", () => {
   it("counts every discipline of the chosen sport", () => {
     const filter: DeckFilter = {
       ...NO_FILTER,
-      sportId: "endurance",
+      sportIds: ["endurance"],
       levelFrom: 3,
       levelTo: 3,
     };
@@ -144,8 +144,8 @@ describe("matchesDeckFilter", () => {
 describe("matchesDeckFilter with a discipline", () => {
   const BOXING: DeckFilter = {
     ...NO_FILTER,
-    sportId: "martial",
-    disciplineId: "boxing",
+    sportIds: ["martial"],
+    disciplineIds: ["boxing"],
   };
 
   it("passes only people who assessed exactly that discipline", () => {
@@ -176,7 +176,7 @@ describe("matchesDeckFilter with a discipline", () => {
   });
 
   it("accepts any discipline of the sport when none is chosen", () => {
-    const filter: DeckFilter = { ...NO_FILTER, sportId: "martial" };
+    const filter: DeckFilter = { ...NO_FILTER, sportIds: ["martial"] };
 
     expect(
       matchesDeckFilter(filter, {
@@ -184,6 +184,117 @@ describe("matchesDeckFilter with a discipline", () => {
         goals: [],
       }),
     ).toBe(true);
+  });
+});
+
+describe("matchesDeckFilter with several sports", () => {
+  const BODYBUILDING_OR_BOXING_OR_RUNNING: DeckFilter = {
+    ...NO_FILTER,
+    sportIds: ["bodybuilding", "martial", "endurance"],
+    disciplineIds: ["boxing"],
+  };
+
+  it("passes someone who did any one of the selected sports", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportIds: ["bodybuilding", "hyrox"],
+    };
+
+    expect([
+      matchesDeckFilter(filter, {
+        ratings: [rated("hyrox", null)],
+        goals: [],
+      }),
+      matchesDeckFilter(filter, {
+        ratings: [rated("bodybuilding", 1)],
+        goals: [],
+      }),
+      matchesDeckFilter(filter, {
+        ratings: [rated("powerlifting", 1)],
+        goals: [],
+      }),
+    ]).toEqual([true, true, false]);
+  });
+
+  it("counts a whole sport when none of its disciplines is chosen", () => {
+    const candidate = (rating: SportLevel) => ({
+      ratings: [rating],
+      goals: [],
+    });
+
+    expect([
+      matchesDeckFilter(
+        BODYBUILDING_OR_BOXING_OR_RUNNING,
+        candidate(rated("endurance", 1, "swimming")),
+      ),
+      matchesDeckFilter(
+        BODYBUILDING_OR_BOXING_OR_RUNNING,
+        candidate(rated("martial", 1, "boxing")),
+      ),
+      matchesDeckFilter(
+        BODYBUILDING_OR_BOXING_OR_RUNNING,
+        candidate(rated("martial", 1, "bjj")),
+      ),
+    ]).toEqual([true, true, false]);
+  });
+
+  it("keeps the discipline choice of one sport from narrowing another", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportIds: ["martial", "endurance"],
+      disciplineIds: ["boxing", "running"],
+    };
+
+    expect([
+      matchesDeckFilter(filter, {
+        ratings: [rated("endurance", 1, "cycling")],
+        goals: [],
+      }),
+      matchesDeckFilter(filter, {
+        ratings: [rated("endurance", 1, "running")],
+        goals: [],
+      }),
+    ]).toEqual([false, true]);
+  });
+
+  it("accepts the level range if any matching assessment is in range", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportIds: ["bodybuilding", "hyrox"],
+      levelFrom: 3,
+      levelTo: 3,
+    };
+    const ratings = [rated("bodybuilding", 1), rated("hyrox", 3)];
+
+    expect(matchesDeckFilter(filter, { ratings, goals: [] })).toBe(true);
+  });
+
+  it("ignores in-range assessments of sports that are not selected", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportIds: ["bodybuilding", "hyrox"],
+      levelFrom: 3,
+      levelTo: 3,
+    };
+    const ratings = [rated("bodybuilding", 1), rated("powerlifting", 3)];
+
+    expect(matchesDeckFilter(filter, { ratings, goals: [] })).toBe(false);
+  });
+
+  it("never matches an open level inside a level range", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportIds: ["bodybuilding", "hyrox"],
+      levelFrom: 1,
+      levelTo: 3,
+    };
+
+    expect(
+      matchesDeckFilter(filter, {
+        ratings: [rated("hyrox", null)],
+        goals: [],
+      }),
+    ).toBe(false);
   });
 });
 
@@ -235,8 +346,8 @@ describe("findFilterErrors for disciplines", () => {
   it("accepts a discipline of the chosen sport", () => {
     const filter: DeckFilter = {
       ...NO_FILTER,
-      sportId: "endurance",
-      disciplineId: "running",
+      sportIds: ["endurance"],
+      disciplineIds: ["running"],
     };
 
     expect(findFilterErrors(filter)).toEqual([]);
@@ -245,36 +356,70 @@ describe("findFilterErrors for disciplines", () => {
   it("rejects a discipline that belongs to another sport", () => {
     const filter: DeckFilter = {
       ...NO_FILTER,
-      sportId: "endurance",
-      disciplineId: "boxing",
+      sportIds: ["endurance"],
+      disciplineIds: ["boxing"],
     };
 
     expect(findFilterErrors(filter)).toEqual([
-      { field: "disciplineId", code: "INVALID_VALUE" },
+      { field: "disciplineIds", code: "INVALID_VALUE" },
     ]);
   });
 
   it("rejects a discipline for a sport without disciplines", () => {
     const filter: DeckFilter = {
       ...NO_FILTER,
-      sportId: "bodybuilding",
-      disciplineId: "boxing",
+      sportIds: ["bodybuilding"],
+      disciplineIds: ["boxing"],
     };
 
     expect(findFilterErrors(filter)).toEqual([
-      { field: "disciplineId", code: "NOT_ALLOWED" },
+      { field: "disciplineIds", code: "INVALID_VALUE" },
+    ]);
+  });
+
+  it("accepts disciplines of several selected sports", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportIds: ["martial", "endurance", "hyrox"],
+      disciplineIds: ["boxing", "running"],
+    };
+
+    expect(findFilterErrors(filter)).toEqual([]);
+  });
+
+  it("rejects a discipline of a sport that is not selected", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportIds: ["martial", "hyrox"],
+      disciplineIds: ["boxing", "running"],
+    };
+
+    expect(findFilterErrors(filter)).toEqual([
+      { field: "disciplineIds", code: "INVALID_VALUE" },
+    ]);
+  });
+
+  it("rejects an unknown discipline", () => {
+    const filter: DeckFilter = {
+      ...NO_FILTER,
+      sportIds: ["martial"],
+      disciplineIds: ["parkour"],
+    };
+
+    expect(findFilterErrors(filter)).toEqual([
+      { field: "disciplineIds", code: "INVALID_VALUE" },
     ]);
   });
 
   it("rejects a discipline without a sport", () => {
-    expect(findFilterErrors({ ...NO_FILTER, disciplineId: "boxing" })).toEqual([
-      { field: "disciplineId", code: "NOT_ALLOWED_WITHOUT_SPORT" },
-    ]);
+    expect(
+      findFilterErrors({ ...NO_FILTER, disciplineIds: ["boxing"] }),
+    ).toEqual([{ field: "disciplineIds", code: "NOT_ALLOWED_WITHOUT_SPORT" }]);
   });
 });
 
 describe("isEmptyFilter", () => {
-  it("is empty without sport and goals", () => {
+  it("is empty without sports and goals", () => {
     expect(isEmptyFilter(NO_FILTER)).toBe(true);
   });
 

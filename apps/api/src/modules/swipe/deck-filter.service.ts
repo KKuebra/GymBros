@@ -12,6 +12,8 @@ import {
   findFilterErrors,
   isEmptyFilter,
   matchesDeckFilter,
+  sortDisciplines,
+  sortSports,
 } from "./domain/deck-filter";
 import { DeckFilterRepository } from "./deck-filter.repository";
 import type { DeckFilterRow } from "./deck-filter.repository";
@@ -38,7 +40,7 @@ export class DeckFilterService {
       await this.repository.delete(userId);
       return { filter: null };
     }
-    const sorted = { ...filter, goals: sortByGoalOrder(filter.goals) };
+    const sorted = toCatalogueOrder(filter);
     await this.repository.upsert(userId, sorted);
     return { filter: sorted };
   }
@@ -67,11 +69,22 @@ export class DeckFilterService {
   }
 }
 
+function toCatalogueOrder(filter: DeckFilter): DeckFilter {
+  const sportIds = sortSports(filter.sportIds);
+  return {
+    ...filter,
+    sportIds,
+    disciplineIds: sortDisciplines(sportIds, filter.disciplineIds),
+    goals: sortByGoalOrder(filter.goals),
+  };
+}
+
 /** Narrows stored text values (CHECK-constrained in the database) to the contract types. */
 function toFilter(row: DeckFilterRow): DeckFilter {
+  const sportIds = SPORT_IDS.filter((id) => row.sportIds.includes(id));
   return {
-    sportId: SPORT_IDS.find((id) => id === row.sportId) ?? null,
-    disciplineId: row.disciplineId,
+    sportIds,
+    disciplineIds: sortDisciplines(sportIds, row.disciplineIds),
     levelFrom: TRAINING_LEVELS.find((level) => level === row.levelFrom) ?? null,
     levelTo: TRAINING_LEVELS.find((level) => level === row.levelTo) ?? null,
     goals: sortByGoalOrder(

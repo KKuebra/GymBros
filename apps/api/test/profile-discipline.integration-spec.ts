@@ -148,23 +148,24 @@ describe("discipline filter and profile texts (integration)", () => {
     });
 
     it("narrows a sport to one discipline", async () => {
-      await putFilter({ sportId: "martial", disciplineId: "boxing" }).expect(
-        200,
-      );
+      await putFilter({
+        sportIds: ["martial"],
+        disciplineIds: ["boxing"],
+      }).expect(200);
 
       expect(await deckNames()).toEqual(["Boxer"]);
     });
 
     it("keeps every discipline of the sport when none is chosen", async () => {
-      await putFilter({ sportId: "martial" }).expect(200);
+      await putFilter({ sportIds: ["martial"] }).expect(200);
 
       expect(await deckNames()).toEqual(["Boxer", "Grappler"]);
     });
 
     it("applies the level range to the assessment of the discipline", async () => {
       await putFilter({
-        sportId: "martial",
-        disciplineId: "bjj",
+        sportIds: ["martial"],
+        disciplineIds: ["bjj"],
         levelFrom: 1,
         levelTo: 2,
       }).expect(200);
@@ -173,9 +174,10 @@ describe("discipline filter and profile texts (integration)", () => {
     });
 
     it("returns the saved discipline", async () => {
-      await putFilter({ sportId: "endurance", disciplineId: "running" }).expect(
-        200,
-      );
+      await putFilter({
+        sportIds: ["endurance"],
+        disciplineIds: ["running"],
+      }).expect(200);
 
       const saved = await http()
         .get("/v1/me/deck-filter")
@@ -183,14 +185,17 @@ describe("discipline filter and profile texts (integration)", () => {
         .expect(200);
 
       expect(saved.body).toMatchObject({
-        filter: { sportId: "endurance", disciplineId: "running" },
+        filter: { sportIds: ["endurance"], disciplineIds: ["running"] },
       });
     });
 
     it.each([
-      [{ sportId: "endurance", disciplineId: "boxing" }, "INVALID_VALUE"],
-      [{ sportId: "bodybuilding", disciplineId: "boxing" }, "NOT_ALLOWED"],
-      [{ disciplineId: "boxing" }, "NOT_ALLOWED_WITHOUT_SPORT"],
+      [{ sportIds: ["endurance"], disciplineIds: ["boxing"] }, "INVALID_VALUE"],
+      [
+        { sportIds: ["bodybuilding"], disciplineIds: ["boxing"] },
+        "INVALID_VALUE",
+      ],
+      [{ disciplineIds: ["boxing"] }, "NOT_ALLOWED_WITHOUT_SPORT"],
     ])("rejects %j with %s", async (body, code) => {
       const response = await putFilter(body).expect(400);
 

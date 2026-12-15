@@ -41,17 +41,21 @@ export interface SwipeResponse {
 }
 
 /**
- * Saved deck filter. Empty parts restrict nothing: no `sportId` = any sport,
- * no `goals` = any goals. A sport alone matches everyone assessed in it (an
- * open level included). A discipline needs a sport that has disciplines and
- * narrows the match to assessments of exactly that sport and discipline. The
- * optional level range needs a sport, is set or `null` as a pair,
- * `levelFrom` <= `levelTo`, applies to the matched assessment and never matches an open level.
+ * Saved deck filter. Empty parts restrict nothing: no `sportIds` = any sport,
+ * no `goals` = any goals. A candidate matches when they assessed ANY selected
+ * sport (an open level included). `disciplineIds` narrows single sports: for a
+ * selected sport with no chosen discipline the whole sport counts, otherwise
+ * only the chosen disciplines of it. Every discipline must belong to a selected
+ * sport. The optional level range needs at least one sport, is set or `null` as
+ * a pair, `levelFrom` <= `levelTo`, and matches when at least one of the
+ * candidate's matching assessments is in range (an open level never is).
+ * Both lists are unique and returned in catalogue order.
  */
 export interface DeckFilter {
-  readonly sportId: SportId | null;
-  /** `null` = all disciplines of the sport. */
-  readonly disciplineId: string | null;
+  /** Empty = all sports. */
+  readonly sportIds: readonly SportId[];
+  /** Empty = all disciplines of every selected sport. */
+  readonly disciplineIds: readonly string[];
   readonly levelFrom: TrainingLevel | null;
   readonly levelTo: TrainingLevel | null;
   readonly goals: readonly TrainingGoal[];
