@@ -18,7 +18,7 @@ cp apps/mobile/.env.example apps/mobile/.env    # app -> API URL, see step 5
 docker compose up -d --wait postgres            # PostgreSQL 18 on localhost:5432
 npm run db:migrate:deploy -w @gymbro/api
 npm run build -w @gymbro/api                    # also builds packages/shared
-npm run db:seed -w @gymbro/api                  # 3 gyms (2 Wellpass) + 8 demo users (Lena, Emma: Wellpass; Noah: non-Wellpass gym) + demo posts for today
+npm run db:seed -w @gymbro/api                  # 3 gyms (2 Wellpass) + 80 demo users + demo posts for today (about 40 s on an empty database, 10 s when run again)
 ```
 
 **Port 5432 already taken?** Use another host port and tell the API:
@@ -80,9 +80,17 @@ sports without answers (strength -> Powerlifting, boxing -> Kampfsport · Boxen,
 Mehrere Ausdauersportarten).
 
 **Swipe filter:** **Swipen** tab -> "Filter ändern": Sportart (the questionnaire sports), then either
-"Jedes Level" or "Level eingrenzen" (von/bis), plus Trainingsziele (at least one shared goal). Disciplines
-are not filtered. People with "Level noch offen" show up for a sport without level range, but not once a
-range is set (team decision). Try Bodybuilding: Jonas (3), Tim (2), Emma (1).
+"Jedes Level" or "Level eingrenzen" (von/bis), plus Trainingsziele (at least one shared goal). For Kampfsport and
+Laufen / Ausdauer a **Disziplin** can be chosen (or "Alle Disziplinen"): then only people who assessed exactly
+that discipline show up, and the level range applies to it. People with "Level noch offen" show up for a sport
+without level range, but not once a range is set (team decision). The active filter is shown as **chips** above
+the cards (e.g. "Kampfsport · Boxen", "Level 2–3", goals): tap a chip to drop it, "Filter ändern" or "Alle
+löschen". Try Kampfsport · Boxen, or Bodybuilding with Level 2–3.
+
+**Profile texts:** onboarding profile step and **Profil** -> "Name, Foto und Texte ändern" (all optional):
+"Darin bin ich stark" (max 80 characters) and "Suche Partner für" (sports/disciplines to pick plus a free text,
+max 80 characters). They appear on the swipe card, in the own profile and for a match partner at the top of the
+chat.
 
 **Likes:** **Geliked** tab ("Von mir geliked"): every like, withdraw with "Zurücknehmen" (ends a match).
 **Goals:** **Profil** tab -> "Trainingsziele ändern"; goals appear on the deck cards.
@@ -138,9 +146,16 @@ Wellpass users Lena and Emma; Noah (Pulse Studio, no Wellpass gym) only sees his
 
 | Command (repo root, after `npm run build -w @gymbro/api`) | What it does | Safe to repeat |
 |---|---|---|
-| `npm run db:seed -w @gymbro/api` | 3 gyms, 8 demo users (level questionnaire, goals, photo), demo posts for today | yes |
-| `npm run demo:like-back -w @gymbro/api` | Mia, Jonas, Lena, Tim, Sophie like every complete person they can see (also you, after onboarding) | yes |
-| `npm run demo:refresh-posts -w @gymbro/api` | demo users post for today (the community feed resets daily) | yes |
+| `npm run db:seed -w @gymbro/api` | 3 gyms, 80 demo users (level questionnaire, goals, profile texts, photo), demo posts for today | yes |
+| `npm run demo:like-back -w @gymbro/api` | the 13 "like everyone" demo users (Mia, Jonas, Lena, Tim, Sophie and 8 generated ones) like every complete person they can see (also you, after onboarding) | yes |
+| `npm run demo:refresh-posts -w @gymbro/api` | 42 demo users (6 core users and every second generated one) post for today (the community feed resets daily) | yes |
+
+The 8 users below are the fixed core. The seed adds **72 generated users** (German first names such as
+Anna, Ben, Clara ...; `<name>@demo.gymbros.local`, same password): 37 in Demo Gym Mitte, 21 Wellpass without
+a gym, 7 in Iron Temple Demo (Wellpass gym), 7 in Pulse Studio Demo (not visible from Mitte). Each has one or two
+assessed sports/disciplines (Boxen, BJJ, Muay Thai, Judo, MMA, Laufen, Radfahren, Schwimmen, HYROX, CrossFit,
+Calisthenics, Powerlifting, Bodybuilding, Fitness) at level 1-3 or "Level noch offen" (9 users), two
+goals and mostly both profile texts. Demo chats between demo users are not seeded.
 
 | Demo user | Studio | Level (questionnaire) | Goals |
 |---|---|---|---|
@@ -161,7 +176,7 @@ Stop the API and Expo (Ctrl+C), then from the repository root:
 
 ```bash
 npm install
-npm run db:migrate:deploy -w @gymbro/api        # level questionnaire, goals + filter, training posts
+npm run db:migrate:deploy -w @gymbro/api        # level questionnaire, goals + filter, training posts, profile texts + discipline filter
 npm run build -w @gymbro/api                    # also builds packages/shared
 npm run db:seed -w @gymbro/api                  # keeps your data, updates demo users, posts for today
 npm run start -w @gymbro/api
