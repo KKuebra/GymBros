@@ -15,6 +15,10 @@ describe("validateEnvironment", () => {
       PORT: "8080",
       DATABASE_URL: VALID_DATABASE_URL,
       ...VALID_SECRETS,
+      MAIL_TRANSPORT: "smtp",
+      SMTP_HOST: "smtp.example.test",
+      SMTP_USER: "login",
+      SMTP_KEY: "key-value",
     });
 
     expect(environment).toMatchObject({
