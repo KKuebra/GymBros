@@ -2,42 +2,57 @@ import { useMutation } from "@tanstack/react-query";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { signUp } from "../api/account.api";
-import { toIsoBirthDate } from "../model/birth-date";
+import { toIsoDate } from "../model/birth-date";
+import type { SignUpLocalError } from "../model/sign-up-validation";
+import { validateSignUp } from "../model/sign-up-validation";
 import { CURRENT_TERMS_VERSION } from "../model/terms";
 
-export type SignUpLocalError = "birthDate" | "terms";
-
-export function useSignUpForm() {
+function useSignUpRequest(email: string, password: string) {
   const router = useRouter();
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [birthDate, setBirthDate] = useState("");
-  const [accepted, setAccepted] = useState(false);
-  const [localError, setLocalError] = useState<SignUpLocalError | undefined>();
-
-  const mutation = useMutation({
-    mutationFn: (isoBirthDate: string) =>
+  return useMutation({
+    mutationFn: (birthDate: Date) =>
       signUp({
         email: email.trim(),
         password,
-        birthDate: isoBirthDate,
+        birthDate: toIsoDate(birthDate),
         acceptedTermsVersion: CURRENT_TERMS_VERSION,
       }),
     onSuccess: () =>
       router.push({ pathname: "/verify", params: { email: email.trim() } }),
   });
+}
+
+export function useSignUpForm() {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [passwordRepeat, setPasswordRepeat] = useState("");
+  const [birthDate, setBirthDate] = useState<Date | undefined>();
+  const [accepted, setAccepted] = useState(false);
+  const [localError, setLocalError] = useState<SignUpLocalError | undefined>();
+
+  const mutation = useSignUpRequest(email, password);
 
   const submit = () => {
-    const iso = toIsoBirthDate(birthDate);
-    if (iso === undefined) return setLocalError("birthDate");
-    if (!accepted) return setLocalError("terms");
-    setLocalError(undefined);
-    mutation.mutate(iso);
+    const problem = validateSignUp({
+      password,
+      passwordRepeat,
+      birthDate,
+      accepted,
+    });
+    setLocalError(problem);
+    if (problem === undefined && birthDate !== undefined)
+      mutation.mutate(birthDate);
   };
 
   return {
-    values: { email, password, birthDate, accepted },
-    setters: { setEmail, setPassword, setBirthDate, setAccepted },
+    values: { email, password, passwordRepeat, birthDate, accepted },
+    setters: {
+      setEmail,
+      setPassword,
+      setPasswordRepeat,
+      setBirthDate,
+      setAccepted,
+    },
     localError,
     mutation,
     submit,

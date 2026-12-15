@@ -1,11 +1,10 @@
-import { Image } from "expo-image";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import type { PickedPhoto } from "@/features/profile";
 import { errorMessage, fieldErrorMessage } from "@/shared/lib";
-import { radius, space } from "@/shared/theme";
-import { BodyText, Button, TextField } from "@/shared/ui";
+import { space } from "@/shared/theme";
+import { BodyText, Button, PhotoPreview, TextField } from "@/shared/ui";
 import { POST_CAPTION_MAX_LENGTH } from "../api/training-posts.api";
 import { useCamera } from "../hooks/useCamera";
 import { useCreatePost } from "../hooks/useCreatePost";
@@ -57,10 +56,10 @@ function Draft({ photo, onRetake, onDiscard }: DraftProps) {
   const captionError = fieldErrorMessage(create.error, "caption", t);
   return (
     <View style={styles.box}>
-      <Image
-        source={{ uri: photo.uri }}
-        contentFit="cover"
-        style={styles.preview}
+      <PhotoPreview
+        uri={photo.uri}
+        label={t("community.photoPreview")}
+        shape="portrait"
       />
       <TextField
         label={t("community.caption")}
@@ -113,5 +112,4 @@ export function PostComposer() {
 
 const styles = StyleSheet.create({
   box: { gap: space[3] },
-  preview: { width: "100%", aspectRatio: 4 / 5, borderRadius: radius.l },
 });

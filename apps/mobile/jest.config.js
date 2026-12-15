@@ -8,6 +8,9 @@ module.exports = {
   preset: "jest-expo",
   roots: ["<rootDir>/src", "<rootDir>/test"],
   moduleNameMapper: {
+    // The monorepo installs a second React at the root; hooks only work when the
+    // renderer and the components share the app's copy.
+    "^react$": "<rootDir>/node_modules/react",
     "^@/(.*)$": "<rootDir>/src/$1",
     "^@assets/(.*)$": "<rootDir>/assets/$1",
     // Test-only helpers in test/ (a relative import from a feature breaks the

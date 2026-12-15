@@ -27,7 +27,8 @@
           "cameraPermission": "GymBros braucht die Kamera für dein Trainingsfoto.",
           "photosPermission": "GymBros braucht Zugriff auf deine Fotos für dein Profilbild."
         }
-      ]
+      ],
+      "@react-native-community/datetimepicker"
     ]
   }
 }
