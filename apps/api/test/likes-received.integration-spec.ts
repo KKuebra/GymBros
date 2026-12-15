@@ -136,6 +136,15 @@ describe("received likes, 'Mich geliked' (integration)", () => {
     await swipe(second, me, "like").expect(201);
 
     expect(await received(me)).toEqual(["Zoe", "Erik"]);
+    const [newest] = (
+      (await http().get("/v1/me/likes-received").set(me.auth).expect(200))
+        .body as ReceivedLikesResponse
+    ).items;
+    expect(newest).toMatchObject({
+      ratings: [{ sportId: "bodybuilding", disciplineId: null, level: 2 }],
+      goals: [],
+      seekingFocus: [],
+    });
     expect(await deckNames(me)).toEqual(
       expect.arrayContaining(["Zoe", "Erik"]),
     );

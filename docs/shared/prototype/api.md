@@ -184,8 +184,10 @@ Saved per user, applied by `GET /v1/deck` (the saved filter is always used; no q
 
 ### Likes ("Von mir geliked")
 
-`LikedPerson = { userId, displayName, gymName, photo: Photo | null, matched: boolean, matchId: string | null, likedAt }`
-(`gymName` is `"Wellpass"` for a Wellpass user.)
+`LikedPerson = DeckCard & { matched: boolean, matchId: string | null, likedAt }`
+(the whole deck card: `userId, displayName, gymName, photo, ratings, goals, strengthText, seekingFocus, seekingText`;
+`gymName` is `"Wellpass"` for a Wellpass user. The card lets the liked grid show the first sport and the
+profile detail open without another request.)
 
 | Method | Path                           | Auth   | Request | Success                                                    | Errors                                                                             |
 | ------ | ------------------------------ | ------ | ------- | ---------------------------------------------------------- | ---------------------------------------------------------------------------------- |
@@ -205,7 +207,7 @@ Rules:
 
 ### Received likes ("Mich geliked")
 
-`ReceivedLike = { userId, displayName, gymName, photo: Photo | null, likedAt }`
+`ReceivedLike = DeckCard & { likedAt }` (the whole deck card, as for `LikedPerson`)
 
 | Method | Path                    | Auth   | Request | Success                                                              | Errors |
 | ------ | ----------------------- | ------ | ------- | -------------------------------------------------------------------- | ------ |

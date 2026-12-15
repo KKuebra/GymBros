@@ -53,10 +53,7 @@ function toLikedPerson(
   matchId: string | null,
 ): LikedPerson {
   return {
-    userId: like.targetId,
-    displayName: card.displayName,
-    gymName: card.gymName,
-    photo: card.photo,
+    ...card,
     matched: matchId !== null,
     matchId,
     likedAt: like.createdAt.toISOString(),

@@ -1,22 +1,22 @@
 import { Injectable } from "@nestjs/common";
-import { PublicCardService } from "../profile/public-card.service";
-import type { PublicCard } from "../profile/public-card.service";
+import type { DeckCard } from "@gymbro/shared";
 import { VisibilityService } from "../visibility/visibility.service";
+import { DeckCardService } from "./deck-card.service";
 import { SwipeRepository } from "./swipe.repository";
 import type { LikeRow } from "./swipe.repository";
 
 export interface LikedPersonParts {
   readonly like: LikeRow;
-  readonly card: PublicCard;
+  readonly card: DeckCard;
 }
 
-/** The viewer's likes joined with the public card of each person still visible. */
+/** The viewer's likes joined with the card of each person still visible. */
 @Injectable()
 export class LikedPeopleService {
   constructor(
     private readonly repository: SwipeRepository,
     private readonly visibility: VisibilityService,
-    private readonly cards: PublicCardService,
+    private readonly cards: DeckCardService,
   ) {}
 
   /** Newest like first; people the viewer may no longer see are left out. */
@@ -27,11 +27,12 @@ export class LikedPeopleService {
     ]);
     const visibleSet = new Set(visible);
     const shown = likes.filter((like) => visibleSet.has(like.targetId));
-    const cards = await this.cards.getPublicCards(
+    const cards = await this.cards.getDeckCards(
       shown.map((like) => like.targetId),
     );
+    const byId = new Map(cards.map((card) => [card.userId, card]));
     return shown.flatMap((like) => {
-      const card = cards.get(like.targetId);
+      const card = byId.get(like.targetId);
       return card ? [{ like, card }] : [];
     });
   }

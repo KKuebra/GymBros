@@ -332,6 +332,10 @@ describe("deck filter, training goals and likes (integration)", () => {
       expect(listed.map((item) => [item.displayName, item.matched])).toEqual([
         ["Boxi", false],
       ]);
+      expect(listed[0]).toMatchObject({
+        ratings: [{ sportId: "martial", disciplineId: "boxing", level: 3 }],
+        goals: ["endurance"],
+      });
       expect(await deckNames(viewer)).not.toContain("Boxi");
 
       await http()

@@ -1,6 +1,6 @@
-import type { PublicCardService } from "../../profile/public-card.service";
-import type { PublicCard } from "../../profile/public-card.service";
+import type { DeckCard } from "@gymbro/shared";
 import type { VisibilityService } from "../../visibility/visibility.service";
+import type { DeckCardService } from "../deck-card.service";
 import { ReceivedLikesService } from "../received-likes.service";
 import type { SwipeRepository } from "../swipe.repository";
 
@@ -11,12 +11,13 @@ const like = (swiperId: string, minute: number) => ({
   createdAt: new Date(Date.UTC(2026, 11, 15, 10, minute)),
 });
 
-const card = (userId: string): PublicCard => ({
+const card = (userId: string): DeckCard => ({
   userId,
   displayName: `Name ${userId}`,
   photo: null,
   gymName: "Studio Nord",
-  ratings: [],
+  ratings: [{ sportId: "hyrox", disciplineId: null, level: 2 }],
+  goals: ["endurance"],
   strengthText: null,
   seekingFocus: [],
   seekingText: null,
@@ -37,14 +38,12 @@ function setup({ received, visible, decided = [] }: Setup) {
     listVisibleUserIds: jest.fn().mockResolvedValue(visible),
   };
   const cards = {
-    getPublicCards: jest.fn((ids: string[]) =>
-      Promise.resolve(new Map(ids.map((id) => [id, card(id)]))),
-    ),
+    getDeckCards: jest.fn((ids: string[]) => Promise.resolve(ids.map(card))),
   };
   return new ReceivedLikesService(
     repository as unknown as SwipeRepository,
     visibility as unknown as VisibilityService,
-    cards as unknown as PublicCardService,
+    cards as unknown as DeckCardService,
   );
 }
 
@@ -62,6 +61,18 @@ describe("ReceivedLikesService.list", () => {
       displayName: "Name a",
       gymName: "Studio Nord",
       likedAt: "2026-12-15T10:05:00.000Z",
+    });
+  });
+
+  it("carries the whole card, so the app can show sports and goals", async () => {
+    const service = setup({ received: [like("a", 5)], visible: ["a"] });
+
+    const { items } = await service.list(VIEWER);
+
+    expect(items[0]).toMatchObject({
+      ratings: [{ sportId: "hyrox", disciplineId: null, level: 2 }],
+      goals: ["endurance"],
+      seekingFocus: [],
     });
   });
 

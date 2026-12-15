@@ -10,6 +10,7 @@ export type DeckEmptyReason =
 export interface DeckCard extends ProfileDetails {
   readonly userId: string;
   readonly displayName: string;
+  /** Gym name, or "Wellpass" for a Wellpass user. */
   readonly gymName: string;
   readonly ratings: readonly SportLevel[];
   readonly goals: readonly TrainingGoal[];
@@ -61,13 +62,11 @@ export interface DeckFilterResponse {
   readonly filter: DeckFilter | null;
 }
 
-/** A person the viewer liked ("Von mir geliked"). */
-export interface LikedPerson {
-  readonly userId: string;
-  readonly displayName: string;
-  /** Gym name, or "Wellpass" for a Wellpass user. */
-  readonly gymName: string;
-  readonly photo: Photo | null;
+/**
+ * A person the viewer liked ("Von mir geliked"). Carries the whole card, so
+ * the app can show sports, goals and texts in the liked grid and profile.
+ */
+export interface LikedPerson extends DeckCard {
   /** `true` while an active match with this person exists. */
   readonly matched: boolean;
   readonly matchId: string | null;
@@ -83,12 +82,7 @@ export interface LikesResponse {
  * ("Mich geliked"). Liking back creates the match, skipping removes the entry;
  * both go through `POST /v1/swipes`.
  */
-export interface ReceivedLike {
-  readonly userId: string;
-  readonly displayName: string;
-  /** Gym name, or "Wellpass" for a Wellpass user. */
-  readonly gymName: string;
-  readonly photo: Photo | null;
+export interface ReceivedLike extends DeckCard {
   readonly likedAt: string;
 }
 
