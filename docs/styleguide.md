@@ -1,7 +1,8 @@
 # Styleguide — GymBros
 
-Status: **APPROVED v1.1 (2026-12-09), approved by Kübra** (decisions in section 9; v1.1 adds the
-layout reference in section 11, sections 1 to 10 unchanged).
+Status: **v1.9 (2026-12-15)**. Base approved by Kübra on 2026-12-09 (decisions in section 9).
+v1.9 sets section 12 to pure design variant A "Fullbleed", chosen by Kübra on 2026-12-15 (no mix with
+variant B), and amends section 4 rule 6.
 Owner: ux-designer. Scope: React Native / Expo app for iOS and Android, German UI.
 Tokens live in `apps/mobile/src/shared/theme` and in the `:root` variables of every feature
 preview; this file is the contract. A new value means a new token here first.
@@ -99,7 +100,7 @@ Calculated by hand, rounded to two decimals. "Pass" is against the threshold nam
 | **Forbidden:** `#FFFFFF` text on accent `#FFE600` | **1.27** | 4.5 | **fail** |
 | `color.border.decorative`, `color.text.disabled` | – | – | exempt (decorative / disabled), see 5 |
 
-Not allowed as a pair: any text on a photo without a backing panel (rule 6 in section 4).
+Not allowed as a pair: any text on a photo without a backing panel or dark gradient (rule 6 in section 4).
 
 ## 4. Rule for yellow (approved by Kübra, 2026-12-09)
 
@@ -116,9 +117,11 @@ Yellow on white is 1.27:1 and fails everywhere. The rule makes this impossible b
 5. **Yellow never carries a status.** Warning is orange and always comes with an icon and text, so
    warning and brand accent are told apart by more than hue. Selected state is yellow fill plus a
    check icon and `accessibilityState.selected`, never colour alone.
-6. **Text over photos** (swipe card name, post caption) always sits on a solid `surface.raised`
-   panel or a black scrim of at least 80 %, never directly on the photo. To be checked in the
-   preview with a bright photo.
+6. **Text over photos** (swipe card, profile hero, liked tiles, post caption) sits either on a solid
+   `surface.raised` panel or on a **dark gradient whose alpha is at least 0.90 everywhere behind the
+   text** (v1.7, variant A, section 12). A gradient is allowed only where the text block lies fully
+   inside the 0.90 zone; the fade-out above that zone must not carry text. Text directly on the
+   bare photo is never allowed. Still to be checked with a bright real photo.
 
 **Light theme: no theme in the MVP (approved by Kübra, 2026-12-09; light theme planned after launch).**
 Reasons: the brand is black-on-yellow; a light theme needs a second, tested colour set; every ticket
@@ -326,6 +329,183 @@ none of these is built because it appears in the draft.
 - If a feature preview needs a pattern that differs from this table, the ux-designer records it in
   the feature's `preview-notes.md` and changes this section with Kübra's approval.
 
+## 12. Variant A "Fullbleed" — deck card, profile detail, sticky filter bar, swipe tutorial, match dialog, liked lists, tab bar
+
+Chosen by Kübra on 2026-12-15: pure variant A, no mixing with other variants (Kübra: "mach einfach alles A ohne zu mixen"; the earlier A+B mix with the stat card is withdrawn). Source of truth for the look: `docs/shared/prototype/design-ideas/index.html` (tab A) and `notes.md`. Everything here uses the dark theme and the tokens of sections 2 and 7;
+only the values below are new. Brand rules stay: yellow is a fill with black text (section 4), one
+yellow action per screen where it is a call to action, the logo always has both swoosh arcs (section 8).
+
+**Decisions of 2026-12-15 (team):**
+1. Text on photos may sit on a dark gradient with alpha ≥ 0.90 behind the text (section 4, rule 6). Used for all info text on the deck card, the profile hero and the liked tiles.
+2. Short level names on cards, chips and tiles; full names in profile detail and filter sheet.
+3. Sport colours only as a small accent (dot), always together with emoji and text.
+4. Swipe buttons are icon-only: round ✕ and ✓ (68). The ⓘ button sits on the card, bottom right. Stamps read "LET'S TRAIN" and "NOPE".
+5. "Geliked" shows everyone who liked me, openly, without blur.
+6. Deck card: at most 2 sport badges; the rest appears in the profile detail.
+
+### 12.1 New tokens
+
+| Token | Value | Use |
+|---|---|---|
+| `color.scrim.zone` | `rgba(0,0,0,0.93)` | solid part of the photo scrim behind text (gradient start 0.96, 0.90 at the end of the text zone): all info text on the deck card, profile hero, liked tiles |
+| `color.onPhoto.text` | `#FFFFFF` | name, goals text and "Stark in" on the scrim |
+| `color.onPhoto.textSoft` | `#E4E4E7` | gym line, level word in badges |
+| `color.onPhoto.glass` | `rgba(255,255,255,0.16)` | fill of sport badges on the deck card and profile hero |
+| `color.onPhoto.glassBorder` | `rgba(255,255,255,0.35)` | 1 px outline of badges |
+| `color.onPhoto.button` | `rgba(255,255,255,0.20)` | info button on the deck card |
+| `color.onPhoto.buttonDark` | `rgba(0,0,0,0.65)` | close button on the profile hero |
+| `color.level.off` | `rgba(255,255,255,0.30)` | unfilled level bars on photos (profile hero, liked tiles); on panels use `border.decorative` |
+| `color.cat.kampf` | `#FF5A5A` | sport dot, category Kampfsport |
+| `color.cat.ausdauer` | `#38BDF8` | sport dot, Ausdauer |
+| `color.cat.kraft` | `#C4B5FD` | sport dot, Kraft (Bodybuilding, Powerlifting) |
+| `color.cat.func` | `#FB923C` | sport dot, Functional (CrossFit, HYROX) |
+| `color.cat.cali` | `#4ADE80` | sport dot, Calisthenics |
+| `color.cat.fit` | `#E5E7EB` | sport dot, Allgemeines Fitnesstraining |
+| `radius.card` | 16 | deck card and profile hero corners |
+| `radius.tile` | 14 | liked grid tiles |
+| `size.btn.round.l / m / s` | 68 / 48 / 44 | ✕ ✓ buttons, profile action row / info button on the card and close button / tile buttons |
+
+`color.cat.*` is an accent for a **dot and edge only** (see 12.3). It never fills a badge, never
+colours text, never replaces emoji and name. These hues are close to `status.error`, `status.success`
+and `status.warning`; that is accepted because a sport dot never carries a status and always sits
+beside the sport name.
+
+New type sizes (system font, weights as listed; all scale with the system font size, section 6):
+
+| Role | Size / weight | Where |
+|---|---|---|
+| Card name | 36 / 800, line 1.05, letter-spacing -0.01 em | deck card, profile hero (on the photo) |
+| Match title | 52 / 900 italic, line 0.95, `color.accent` | match dialog |
+| Stamp | 30 / 900 italic | LET'S TRAIN, NOPE |
+| Screen title | 30 / 800 italic | "Geliked" header |
+| Tutorial headline | 22 / 900 italic | NOPE / LET'S TRAIN halves |
+| Gym line | 15 / 400 | card (on the photo), hero |
+| "Sucht"-pill, badge, goals | 14 / 800, 14 / 700, 14 / 600 | pill, badge and goals text on card and hero |
+| "Stark in" | 15 / 400, line 1.4, max 2 lines, key word 700 in `color.accent` | deck card (max. 2 lines) and profile hero |
+| Profile section label | 13 / 700, `color.accent`, 0.06 em, written in capitals in the string | profile detail |
+| Tab label | 12 / 400 | tab bar (exception to the 14 minimum of section 6) |
+| Count badge | 11 / 800 | tab bar badge (exception, digits only) |
+
+Section labels in capitals are limited to short single words ("ZIELE", "LEVEL") and are typed in capitals
+in the string, never via `textTransform` (section 6).
+
+### 12.2 Icons
+
+One family: **Ionicons** from `@expo/vector-icons` (`import Ionicons from '@expo/vector-icons/Ionicons'`).
+Outline style, 24 px by default; filled variant only for the active tab. Names verified in the
+installed glyph map on 2026-12-15.
+
+| Use | Ionicons name | Size |
+|---|---|---|
+| Nope button | `close` | 32 |
+| Like button | `checkmark` | 32 |
+| Info button on the card | `information-circle-outline` | 24 |
+| Close profile | `chevron-down` | 24 |
+| Filter button | `options-outline` | 20 |
+| Remove filter chip | `close` | 16 |
+| Gym line | `location-outline` | 16 |
+| "Sucht"-pill | `locate-outline` | 18 |
+| "Stark in" (deck card 18, profile 20) | `star-outline` | 18 / 20 |
+| Goals: Muskeln / Kraft / Abnehmen / Ausdauer / Beweglich / Wettkampf / Fitness | `barbell-outline` / `flash-outline` / `flame-outline` / `pulse-outline` / `infinite-outline` / `trophy-outline` / `sparkles-outline` | 18 on the deck card and hero, 24 in profile goal tiles |
+| Tab Swipen | `layers-outline` (active `layers`) | 24 |
+| Tab Community | `people-outline` (active `people`) | 24 |
+| Tab Chats | `chatbubble-ellipses-outline` (active `chatbubble-ellipses`) | 24 |
+| Tab Geliked | `heart-outline` (active `heart`) | 24 |
+| Tab Profil | `person-outline` (active `person`) | 24 |
+| Retry in error state | `refresh` | 20 |
+
+Sports keep their emoji (as in the prototype; one emoji per sport, defined in the sport list of the
+feature). Goal and UI icons are Ionicons; do not mix emoji into UI icons.
+
+### 12.3 Components
+
+**Deck card** (`organism/SwipeCard`, variant A "Fullbleed"). The photo fills the whole card; all info sits on a dark gradient at the bottom.
+Fills the deck area: margin 8 left and right (as the filter bar and tab bar, same grid), between sticky
+filter bar and action row. Corner `radius.card` 16, `overflow: 'hidden'`, fill `surface.default`. The card below the top one:
+`scale 0.94`, `translateY 14`, `opacity 0.55`. Stack, bottom to top: photo, photo dots, scrim, info block, info button, stamps.
+
+- **Photo:** `contentFit="cover"`, `contentPosition="top"`, fills the card. Photo dots (decorative, hidden from screen readers): top 8, left and right 10, gap 4, three segments of height 4, `radius` 2, first `#FFFFFF`, others `rgba(255,255,255,0.40)`.
+- **Scrim:** `PhotoScrim variant="card"` (12.4), the zone sits behind the whole info block. Gradient in the HTML: 72 % of the card height, 0.96 at the bottom, 0.90 at 45 %, 0.55 at 75 %, 0 at the top.
+- **Info block** (bottom, padding 0 64 16 16 so the info button has room; gap 8), top to bottom:
+  1. "Sucht"-pill: fill `color.accent`, text and icon `color.text.onAccent`, 14 / 800, padding 5 12 5 8, `radius.pill`, icon `locate-outline` 18, gap 6, aligned left. Text "Sucht: Hyrox · Laufen" (one line, ellipsis).
+  2. Name 36 / 800 (line 1.05, letter-spacing -0.01 em), one line, ellipsis.
+  3. Gym line: 15, `onPhoto.textSoft`, icon `location-outline` 16, gap 4, pulled up by 4 under the name.
+  4. **Sport badges** (`molecule/SportBadge`): row with wrap, gap 6. Badge: height 34, padding 0 12 0 8, `radius.pill`, fill `onPhoto.glass`, 1 px `onPhoto.glassBorder`, gap 7: emoji 18, short sport name 14 / 700, three level bars (4 wide, 6 / 10 / 14 high, filled `color.accent`, unfilled `color.level.off`, "Offen" = dashed outlines), short level word 14 / 500 `onPhoto.textSoft`. The sport colour dot (`color.cat.*`, 8 px) sits in front of the emoji. At most 2 badges, the rest only in the profile detail (a third element "+n" is not shown).
+  5. **Goals:** row with wrap, gap 4 14, 14 / 600, each Ionicons 18 `color.accent` + goal word, gap 5.
+  6. **"Stark in"**: 15 / 1.4, max 2 lines (`numberOfLines={2}`), label "Stark in:" 700 in `color.accent`, rest `onPhoto.text`.
+- **Info button** (`atom/RoundButton` 44): bottom 16, right 14, fill `onPhoto.button`, 1.5 px `#FFFFFF` border, icon `information-circle-outline` 24, accessible name "Profil öffnen". Tap on the card also opens the profile.
+- **Short and full level names:**
+
+| Level | Short (cards, chips, tiles) | Full (profile detail, filter sheet) |
+|---|---|---|
+| 0 | Offen | Level offen |
+| 1 | Anfänger | Anfänger |
+| 2 | Erfahren | Mit Trainingserfahrung |
+| 3 | Fortgeschritten | Fortgeschritten |
+
+- **Stamps** (over the card): top 34, text 30 / 900 italic, black on a fill, never yellow text on the photo. Like: "LET'S TRAIN", left 18, fill `color.accent`, rotate -14°. Nope: "NOPE", right 18, fill `#FFFFFF`, rotate +14°. Shape: inner View with 3 px black border, radius 10, padding 6 14, inside an outer View with the same fill as 3 px ring (padding 3, radius 13). Opacity = min(1, |dx| / 90) for the matching direction.
+- **Gesture:** card follows the finger: `translateX = dx`, `translateY = dy × 0.3`, `rotate = dx / 14` deg. Release with |dx| > 100 (or fast fling) flies the card out (`translateX ±520`, `translateY 40`, rotate ±28°, 320 ms ease-in, opacity to 0) and decides; otherwise it springs back (250 ms ease-out). Buttons trigger the same fly-out. Reduce motion: fade out instead of flying.
+- **Swipe buttons** (`atom/RoundButton`, no labels, accessible name still set in code): row centred, gap 28, height 88, order ✕, ✓. Nope: 68 circle, fill `surface.default`, 2.5 px `#FFFFFF` border, icon `close` 32 white. Like: 68 circle, fill `color.accent`, icon `checkmark` 32 `text.onAccent`. Pressed: scale 0.92. While the card is dragged toward a side, the matching button scales to 1.12.
+
+**Profile detail** (`organism/ProfileDetail`, full screen over the tab bar, slides up 250 ms).
+Hero: height 470, same photo; info block (on the photo, this is where the text-on-gradient rule applies): "Sucht"-pill (14 / 800, as on the deck card), name, gym line, **sport badges** (row with wrap, gap 6; badge: height 34, padding 0 12 0 8, `radius.pill`, fill `onPhoto.glass`, 1 px `onPhoto.glassBorder`, gap 7: category dot 8, emoji 18, short sport name 14 / 700, three level bars 4-wide 6/10/14 high with `color.level.off`, short level word 14 / 500), goals row (Ionicons 18 `color.accent` + word 14 / 600) and "Stark in" (15, max 2 lines), on the scrim (55 % of the hero), right padding 16. Close button top 12, right 12, 44 circle, fill `onPhoto.buttonDark`,
+icon `chevron-down`. Below: scroll body with sections, padding 16, label style see 12.1:
+"Sucht Partner für" (tags 34 high, fill `surface.raised`, emoji + **full** sport name, then the quote 17 / 1.45),
+"Darin bin ich stark", "ZIELE" (3-column grid, gap 8, tile fill `surface.default`, radius `radius.m`, padding 12 6, Ionicons 24 `color.accent` + word 13 / 600), "LEVEL" (rows: emoji tile 40 × 40 `radius.m`, sport name 16 / 600 with parent sport and **full** level name 13 in `text.secondary`, three-segment meter: 22 × 8, gap 3, radius 4, fill `color.accent`, unfilled `border.decorative`, "Offen" dashed `border.control`).
+Fixed action row at the bottom: ✕ and ✓ round buttons (68, as above), gap 28, padding 16 0 18, on a black bar (12.4), body gets 110 bottom padding.
+
+**Sticky filter bar** (`organism/FilterBar`). Top row height 48, padding 0 16: logo left (height 26, both swoosh arcs), Filter button right. Filter button: height 40, padding 0 14, `radius.pill`, 1.5 px `border.strong`, icon `options-outline` 20, label "Filter" 14 / 600, count badge (min 18 × 18, `radius.pill`, fill `color.accent`, text `text.onAccent` 12) when filters are active. Below: chip row, padding 2 12 10, **wraps to a second line, does not scroll**. Chip: height 34, padding 0 10 0 12, `radius.pill`, fill `color.accent`, text `text.onAccent` 14 / 600, `close` 16 black as remove. Level chip shows the short names ("Erfahren – Fortgeschritten") plus level bars. No filters: text "Keine Filter aktiv" 14 `text.secondary`. The bar is not part of the scrolling deck. The filter sheet keeps section 11 (full level names, live count "5 Leute anzeigen"); its option chips: height 40, padding 0 14, `radius.pill`, 1.5 px `border.control`, selected = `color.accent` fill with check icon.
+
+**Swipe tutorial** (`organism/SwipeTutorial`, first open only, "Verstanden" stores it). Overlay on the deck, fill `rgba(0,0,0,0.86)`, two halves side by side.
+Left half: circle 64 white with `close` 32 black, "NOPE" 22 / 900 italic white, text "Nach links wischen: nächste Person" 15. Right half: circle 64 `color.accent` with `checkmark` black, "LET'S TRAIN" 22 / 900 italic `color.accent`, text "Nach rechts wischen: Du willst mit ihr oder ihm trainieren" 15. Half tint: left white 0.22 to 0.2 black, right yellow 0.30 to 0.2 black (flat fills in RN, see 12.4). Hand emoji 52 sways ±14° (2.4 s loop; static when reduce motion). Bottom (16 padding): hint pill "Tippen: ganzes Profil ansehen" (fill `rgba(0,0,0,0.8)`, 15, icon `information-circle-outline` 20) and the only yellow button "Verstanden" (full width, height 48, `radius.pill`).
+
+**Match dialog** (`organism/MatchDialog`, full screen, modal). Background: the other person's photo blurred and dimmed (12.4). Centre column, gap 18, padding 24: two overlapping circle photos (124 × 124, 4 px `color.accent` ring, second overlaps by -24), "LET'S TRAIN!" (match title, two lines), "Du und **Name** wollt zusammen trainieren." 17 / 1.45, common tags (tag: height 34, `surface.raised`, 14 / 600), primary button "Nachricht schreiben" (yellow, 48, full width, Ionicons `chatbubble-ellipses-outline`), secondary "Weiter swipen" (outline `border.strong`, 48, full width). Shown as a dialog above everything, one yellow action only.
+
+**Liked lists** (`organism/LikedGrid`, tab "Geliked"). Header padding 4 16 12: title "Geliked" 30 / 800 italic, subline 15 `text.secondary` with the count in `color.accent` bold ("3 Leute wollen mit dir trainieren. Like zurück = Match."). **No blur, no lock**: everyone who liked me is shown. Grid: 2 columns, gap 10, padding 0 12 16, tile aspect ratio 3 : 4.3, `radius.tile` 14, photo cover, scrim 65 % of the tile height. On the tile: name 20 / 800 and first sport (emoji, short name, level bars) 13 / 600 at bottom 58; at bottom 8 two 44 round buttons (✕ left, ✓ right, same style as 12.3) with 8 side inset. Tapping the tile opens the profile detail; ✓ creates the match dialog, ✕ hides the person with a toast "Name ausgeblendet" and undo. Empty list: state with icon, text and the action "Zum Swipen".
+
+**Tab bar** (`organism/TabBar`). Height 66 plus safe area, fill `surface.default`, 1 px top border `border.decorative`. Five tabs, equal width: icon 24 above label 12, gap 3. Inactive `text.secondary`, active `color.accent` plus the filled icon (state never by colour alone). Order: Swipen, Community, Chats, Geliked, Profil. Count badge on Geliked: at top 6, left 50 % + 6, min 18 × 18, `radius.pill`, fill `color.accent`, text `text.onAccent` 11 / 800, padding 0 5; show "9+" above 9.
+
+**States** keep the shared pattern: loading = skeleton card (`surface.default`, `surface.raised` bars, shimmer 1.3 s), empty and error = centred icon circle 72 (`surface.raised`), title 22 / 800, text 16 `text.secondary`, max width 270, then one action (`Neu laden`, `Filter ändern`).
+
+### 12.4 React Native implementation
+
+**Approved packages only** (ADR `docs/shared/decisions/2026-12-09-tech-stack.md`):
+`expo-image` (photos, `blurRadius`), `react-native-gesture-handler` + `react-native-reanimated` (swipe, tab and sheet motion), `expo-router`, `react-native-safe-area-context`, React Native core (`View`, `Text`, `Pressable`, `StyleSheet`).
+
+**Icons: `@expo/vector-icons` (Ionicons) is approved by Kübra (2026-12-15).** The ADR addendum is on branch `docs/m2-specs` and not yet merged here; the package is already in `apps/mobile/package.json`. `@react-native-community/datetimepicker` is approved at the same time (not used by this section).
+
+**Gradient: no approved package draws one.** `expo-linear-gradient` is **not approved**, and so is `react-native-svg` (the other usual route). Rules:
+1. Preferred (needs approval): `expo-linear-gradient` for the photo scrim (info block on the deck card, profile hero, liked tiles), profile action bar and tutorial halves.
+2. Until approved (`expo-linear-gradient` and `expo-blur` stay **unapproved**), use the fallback with stacked semi-transparent Views. The fallback is the default. Implement it once in `shared/ui/atoms/PhotoScrim` with a single prop (`variant="card" | "tile" | "hero" | "bar"`); swapping to `expo-linear-gradient` later (approval pending) changes only the `PhotoScrim` component, no screen or other component.
+
+**Fallback `PhotoScrim`** (anchored to the bottom of its parent, `pointerEvents="none"`, absolute):
+- *Zone:* one View, `backgroundColor: color.scrim.zone` (0.93), height = measured info block height (`onLayout`) + 16 top padding + bottom padding. All text lives inside it, so the ≥ 0.90 rule holds regardless of text length or font scale. On the deck card the block is the whole info block (pill to "Stark in", about 190 to 230 px zone plus the 96 px fade).
+- *Fade:* 8 stacked Views directly above the zone, each 12 px high, black, alpha from bottom to top: 0.82, 0.70, 0.58, 0.47, 0.36, 0.26, 0.16, 0.07 (together about 96 px; target curve 0.90 → 0.55 at 40 % → 0).
+- Deck card (`variant="card"`): zone over the whole measured info block. Tile and hero: the zone covers the measured text block (tile: name, sport row and button row), the same fade sits above it.
+- Profile action bar: solid `#000000` bar, plus the same 8-band fade above it.
+- Tutorial halves: flat fills (left `rgba(255,255,255,0.12)`, right `rgba(255,230,0,0.20)`) instead of the horizontal gradient.
+Do not use `opacity` on a parent view for the scrim (it would also fade the text).
+
+**Blur:** `expo-blur` is not approved and `backdrop-filter` does not exist in RN. Sport badges on the deck card and in the profile hero use the flat `onPhoto.glass` fill (no blur; the HTML blurs 6 px) over the scrim; this is the final look, not a fallback. Match background: a second `expo-image` with `blurRadius={20}` and a black View at alpha 0.65 on top (dims like `brightness(.35)`).
+
+**Gesture and layout:**
+- Card drag: `GestureDetector` + `Gesture.Pan()` with Reanimated shared values (`dx`, `dy`); transform `translateX`, `translateY × 0.3`, `rotate dx/14 deg`; stamp opacity and button scale derived from `dx`. Buttons call the same fly-out animation. Both exist (gesture and buttons) because the gesture is never the only way.
+- Deck card layout: card `View` with the photo absolutely filling it, `PhotoScrim` and the info block anchored at the bottom. Drag, stamps and fly-out wrap the whole card.
+- Photos with `expo-image`: `contentFit="cover"`, `transition={150}`, `cachePolicy="memory-disk"`, placeholder = `surface.raised`. Deck keeps only the top two cards mounted and prefetches the next photo.
+- Shadows: none (section 7); depth comes from the scrim and the under-card scale.
+- Safe areas: top bar below the status bar, tab bar and action row above the home indicator (`react-native-safe-area-context`).
+- Fonts: system font; weight 900 italic is `fontWeight: '900'` with `fontStyle: 'italic'`.
+- Filter chips wrap with `flexDirection: 'row'`, `flexWrap: 'wrap'`, not a horizontal `ScrollView`.
+- Tokens: add the 12.1 tokens to `apps/mobile/src/shared/theme` only; no raw hex values in components.
+
+**Component inventory additions (section 10):**
+
+| Level | Component | Status |
+|---|---|---|
+| atom | RoundButton (68 / 48 / 44), LevelBars, SportDot, CountBadge, PhotoScrim | **new**, variant A (LevelBars: the 22 × 8 meter in the profile detail; the 4-wide bars in badges on card and hero and on liked tiles) |
+| molecule | SportBadge, GoalItem, FilterChip, SeekPill, LikedTile | **new**, variant A |
+| organism | SwipeCard, ProfileDetail, FilterBar, SwipeTutorial, MatchDialog, LikedGrid, TabBar | **new**, variant A (feature level first; promote when a second feature needs it) |
+
 ## Changelog
 
 - 2026-12-09 v0.1: colour tokens, contrast pairs, yellow rule, typography direction, icon draft.
@@ -345,3 +525,6 @@ none of these is built because it appears in the draft.
 - 2026-12-10 v1.2: section 11 now points to the local file `docs/shared/reference/jim-bro.html` (claude.ai link kept as origin), records the personal data check, and adds further layout patterns and a list of accessibility conflicts in the draft with accessible alternatives. No token or colour change. Approved 2026-12-10 under backlog decision D15 (team decides Stage A; Kübra only merges PRs). Only section 11 changed; personal data question decided (demo data may stay, see section 11).
 - 2026-12-11 v1.3: section 10 lists the components built in the `account` and `gym-membership` previews (StepHeader and ListRow are new). No token, colour or rule change. Approved under D15.
 - 2026-12-11 v1.4: logo rule (sections 0 and 8, Kübra's feedback): the logo always includes the two swoosh arcs, the tagline is optional; the previews of `account` and `gym-membership` now draw the logo with both arcs. Section 10 lists the components of the `level-form` and `profile` previews (CategoryLevelGroup, LevelSummary, PhotoPicker, PermissionHint, ProfilePhoto, ProfileSummary); ChoiceGroup gets a neutral "selected" variant for the option "Nicht bewertet". Wording rule for forms: questions are inviting and never ask "how good are you". No token or colour change. Approved under D15.
+- 2026-12-15 v1.7: design variant A "Fullbleed" chosen by Kübra (section 12: tokens, type sizes, Ionicons set, deck card, profile detail, sticky filter bar, swipe tutorial, match dialog, liked lists, tab bar, React Native implementation). Section 4 rule 6 changed: text on photos may sit on a dark gradient with alpha >= 0.90 behind the text. Short level names on cards and chips, full names in profile and filter sheet. Sport colours only as dots. Icon-only swipe buttons and stamps "LET'S TRAIN" / "NOPE". "Geliked" shown openly. Logo rule unchanged. Open: `expo-linear-gradient` and `@expo/vector-icons` are not in the tech-stack ADR (fallback and note in 12.4). v1.5 and v1.6 were not recorded here.
+- 2026-12-15 v1.8: Deck card from variant B (Kübra 2026-12-15): photo on top (all remaining height, about 60 %), fixed stat panel below with max. 2 sport rows (emoji tile, short name, level bars, short level word), max. 3 goal tiles with Ionicons, "Stark in" on one line; "Sucht"-pill on the photo; name and gym on a scrim; stamps over the whole card; round ✕ / ✓ (68) with a small round ⓘ (48) between them. Everything else stays variant A. Text-on-gradient rule now only for name and gym on the card, profile hero and liked tiles; sport badges with glass fill only in the hero. `@expo/vector-icons` (Ionicons) and `@react-native-community/datetimepicker` approved by Kübra 2026-12-15 (ADR addendum on branch `docs/m2-specs`); `expo-linear-gradient` and `expo-blur` stay unapproved (stacked-View fallback unchanged).
+- 2026-12-15 v1.9: Back to pure variant A for the deck card (Kübra 2026-12-15, "mach einfach alles A ohne zu mixen"); v1.8 B card withdrawn. Section 12.3 deck card is again the full-bleed card of variant A: photo dots, yellow "Sucht"-pill, name, gym, sport badges with level bars, goal icons, "Stark in" (max. 2 lines) on the gradient, info button on the card (bottom right), stamps "LET'S TRAIN" / "NOPE", round icon-only ✕ / ✓ (68) without a button between them. Text-on-gradient rule scope again card, profile hero and liked tiles; glass badges as in A. StatPanel, SportRow and GoalTile removed from the inventory. Unchanged: `@expo/vector-icons` (Ionicons) and `@react-native-community/datetimepicker` approved; `expo-linear-gradient` (answer pending) and `expo-blur` unapproved, the stacked-View fallback is the default and a later switch to `expo-linear-gradient` changes only `PhotoScrim`.

@@ -1,0 +1,998 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GymBros – Design-Ideen A, B, C (Swipen, Profil, Match, Geliked)</title>
+<style>
+/* =========================================================================
+   Tokens (styleguide v1.4) + proposed additions (marked NEW)
+   ========================================================================= */
+:root{
+  --bg:#000; --surface:#121212; --raised:#1E1E1E;
+  --text:#fff; --text2:#B3B3B3; --on-accent:#000;
+  --accent:#FFE600; --accent-pressed:#E6CF00;
+  --border-control:#6B6B6B; --border-strong:#fff; --border-deco:#2E2E2E;
+  --error:#FF6B6B; --success:#4ADE80; --warning:#FF9F1C;
+  /* NEW (variant C): sport category colours, always as fill with black text */
+  --cat-kampf:#FF5A5A; --cat-ausdauer:#38BDF8; --cat-kraft:#C4B5FD; --cat-func:#FB923C;
+  --cat-cali:#4ADE80; --cat-fit:#E5E7EB;
+  --s1:4px; --s2:8px; --s3:12px; --s4:16px; --s5:24px; --s6:32px;
+  --r-s:8px; --r-m:12px; --r-l:20px; --r-pill:999px;
+  --fast:150ms; --med:250ms;
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", Roboto, "Segoe UI", system-ui, sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:#0b0b0c;color:var(--text);font-family:var(--font)}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0}
+h1,h2,h3,p,ul{margin:0}
+ul{list-style:none;padding:0}
+
+/* =========================================================================
+   Preview tool (not part of the product)
+   ========================================================================= */
+.tool{position:sticky;top:0;z-index:100;background:#18181b;border-bottom:1px solid #333;padding:12px 24px;display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}
+.tool__title{font-size:14px;color:#a1a1aa}
+.tool__title b{color:#fff;font-size:16px;margin-right:8px}
+.tool__tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tool__tab{padding:10px 16px;border-radius:999px;border:1px solid #52525b;font-size:14px;font-weight:600;color:#e4e4e7}
+.tool__tab[aria-selected="true"]{background:var(--accent);color:#000;border-color:var(--accent)}
+.tool__hint{font-size:13px;color:#a1a1aa;margin-left:auto}
+.intro{padding:24px 24px 0;max-width:1100px}
+.intro h1{font-size:28px;font-weight:800;font-style:italic}
+.intro p{color:#d4d4d8;margin-top:8px;line-height:1.5;font-size:15px}
+.intro ul{margin-top:8px;color:#d4d4d8;font-size:14px;line-height:1.6;padding-left:18px;list-style:disc}
+.group{padding:24px}
+.group > h2{font-size:18px;font-weight:700;margin-bottom:16px;color:#e4e4e7}
+.gallery{display:flex;flex-wrap:wrap;gap:32px 28px;align-items:flex-start}
+.shot{margin:0;display:flex;flex-direction:column;gap:10px}
+.shot figcaption{font-size:13px;color:#a1a1aa;font-weight:600;max-width:360px}
+.cmp{display:grid;grid-template-columns:repeat(3,max-content);gap:32px 28px}
+
+/* =========================================================================
+   Phone frame
+   ========================================================================= */
+.phone{position:relative;width:360px;height:760px;border-radius:44px;border:10px solid #27272a;background:#000;overflow:hidden;box-shadow:0 20px 60px rgba(0,0,0,.6);flex:none}
+.app{position:absolute;inset:0;display:flex;flex-direction:column;background:var(--bg);color:var(--text);font-family:var(--font);user-select:none;-webkit-user-select:none}
+.sb{height:34px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 24px;font-size:14px;font-weight:600}
+.sb__i{display:flex;gap:6px;align-items:center}
+.sb__i i{display:block;width:16px;height:9px;border:1.5px solid #fff;border-radius:3px}
+.main{flex:1;position:relative;display:flex;flex-direction:column;min-height:0}
+.ico{width:24px;height:24px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.ico.xs{width:16px;height:16px;stroke-width:2.5}
+.ico.s{width:20px;height:20px}
+.ico.l{width:32px;height:32px;stroke-width:2.6}
+.logo{height:26px;width:auto;display:block}
+
+/* ---------- tab bar (organism/TabBar) ---------- */
+.tabbar{flex:none;height:66px;display:flex;background:var(--surface);border-top:1px solid var(--border-deco);padding-bottom:6px}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:12px;color:var(--text2);position:relative}
+.tab[aria-current="page"]{color:var(--accent)}
+.tab__badge{position:absolute;top:6px;left:calc(50% + 6px);min-width:18px;height:18px;border-radius:9px;background:var(--accent);color:#000;font-size:11px;font-weight:800;display:grid;place-items:center;padding:0 5px}
+
+/* ---------- top bar + sticky filter bar ---------- */
+.top{flex:none;height:48px;display:flex;align-items:center;justify-content:space-between;padding:0 16px}
+.fbtn{display:flex;align-items:center;gap:6px;height:40px;padding:0 14px;border-radius:var(--r-pill);border:1.5px solid var(--border-strong);font-size:14px;font-weight:600}
+.fbtn .cnt{background:var(--accent);color:#000;border-radius:9px;min-width:18px;height:18px;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.fbar{flex:none;display:flex;flex-wrap:wrap;gap:6px;padding:2px 12px 10px}
+.fbar::-webkit-scrollbar{display:none}
+.fchip{flex:none;display:flex;align-items:center;gap:6px;height:34px;padding:0 10px 0 12px;border-radius:var(--r-pill);background:var(--accent);color:#000;font-size:14px;font-weight:600;white-space:nowrap}
+.fchip .ico{stroke:#000}
+.fnone{font-size:14px;color:var(--text2);padding:8px 4px}
+
+/* ---------- deck ---------- */
+.deck{flex:1;position:relative;margin:0 10px;min-height:0}
+.card{position:absolute;inset:0;border-radius:var(--r-l);overflow:hidden;background:var(--surface);touch-action:none;transition:transform var(--med) ease-out, opacity var(--med)}
+.card.is-top{cursor:grab;z-index:2}
+.card.is-under{transform:scale(.94) translateY(14px);opacity:.55;z-index:1}
+.card.dragging{transition:none;cursor:grabbing}
+.card.fly{transition:transform 320ms ease-in, opacity 320ms}
+.ph{position:absolute;inset:0;width:100%;height:100%;display:block}
+.stamp{position:absolute;top:34px;z-index:6;padding:6px 14px;border-radius:10px;font-weight:900;font-style:italic;font-size:30px;letter-spacing:.01em;opacity:0;pointer-events:none;border:3px solid #000;box-shadow:0 0 0 3px currentColor}
+.stamp--like{left:18px;background:var(--accent);color:#000;transform:rotate(-14deg);box-shadow:0 0 0 3px var(--accent)}
+.stamp--nope{right:18px;background:#fff;color:#000;transform:rotate(14deg);box-shadow:0 0 0 3px #fff}
+.actions{flex:none;display:flex;align-items:center;justify-content:center;gap:28px;height:96px}
+.rbtn{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;transition:transform var(--fast)}
+.rbtn:active{transform:scale(.92)}
+.rbtn--nope{background:var(--surface);border:2.5px solid #fff;color:#fff}
+.rbtn--like{background:var(--accent);color:#000}
+.rbtn--info{width:48px;height:48px;background:var(--raised);color:#fff;border:1.5px solid var(--border-control)}
+.rbtn.hot{transform:scale(1.12)}
+.rbtn--sm{width:48px;height:48px}
+.rbtn--sm .ico{width:22px;height:22px}
+
+/* states */
+.state{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:24px;gap:12px}
+.state__ico{width:72px;height:72px;border-radius:50%;background:var(--raised);display:grid;place-items:center;font-size:34px}
+.state h2{font-size:22px;font-weight:800}
+.state p{color:var(--text2);font-size:16px;line-height:1.5;max-width:270px}
+.btn{height:48px;padding:0 22px;border-radius:var(--r-pill);font-weight:700;font-size:16px;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+.btn--pri{background:var(--accent);color:#000}
+.btn--sec{border:1.5px solid var(--border-strong);color:#fff}
+.btn--txt{color:#fff;text-decoration:underline;text-underline-offset:3px}
+.skel{position:absolute;inset:0;border-radius:var(--r-l);background:var(--surface);overflow:hidden}
+.skel i{position:absolute;left:16px;right:16px;height:16px;border-radius:8px;background:var(--raised)}
+.skel::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);animation:sh 1.3s infinite}
+@keyframes sh{from{transform:translateX(-100%)}to{transform:translateX(100%)}}
+.err{color:var(--error)}
+
+/* level meters */
+.lvb{display:inline-flex;align-items:flex-end;gap:2px;height:14px}
+.lvb i{width:4px;border-radius:1px;background:rgba(255,255,255,.3)}
+.lvb i:nth-child(1){height:6px}.lvb i:nth-child(2){height:10px}.lvb i:nth-child(3){height:14px}
+.lvb.l1 i:nth-child(-n+1),.lvb.l2 i:nth-child(-n+2),.lvb.l3 i{background:currentColor}
+.lvb.l0 i{background:none;border:1px dashed currentColor;opacity:.8}
+.meter{display:inline-flex;gap:3px}
+.meter i{width:22px;height:8px;border-radius:4px;background:var(--border-deco)}
+.meter.l1 i:nth-child(-n+1),.meter.l2 i:nth-child(-n+2),.meter.l3 i{background:var(--accent)}
+.meter.l0 i{background:none;border:1.5px dashed var(--border-control)}
+
+/* sheets, overlays, toast */
+.scrim{position:absolute;inset:0;background:rgba(0,0,0,.72);z-index:40}
+.sheet{position:absolute;left:0;right:0;bottom:0;z-index:41;background:var(--surface);border-radius:24px 24px 0 0;max-height:88%;display:flex;flex-direction:column}
+.sheet__grip{width:40px;height:5px;border-radius:3px;background:var(--border-control);margin:8px auto 0}
+.sheet__head{display:flex;justify-content:space-between;align-items:center;padding:8px 16px}
+.sheet__head h2{font-size:22px;font-weight:800}
+.sheet__body{overflow-y:auto;padding:0 16px 8px}
+.sheet__body h3{font-size:15px;font-weight:700;color:var(--text2);margin:16px 0 8px}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opt{height:40px;padding:0 14px;border-radius:var(--r-pill);border:1.5px solid var(--border-control);font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:6px}
+.opt[aria-pressed="true"]{background:var(--accent);color:#000;border-color:var(--accent)}
+.opt[aria-pressed="true"] .ico{stroke:#000}
+.sheet__foot{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px 16px 16px;border-top:1px solid var(--border-deco)}
+.iconbtn{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--raised)}
+.toast{position:absolute;left:12px;right:12px;bottom:12px;z-index:60;background:var(--raised);border:1px solid var(--border-control);border-radius:var(--r-m);padding:10px 12px 10px 16px;display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.toast button{color:var(--accent);font-weight:700;height:40px;padding:0 8px}
+.tut{position:absolute;inset:0;z-index:40}
+.ph-screen{flex:1;display:flex;flex-direction:column}
+.ph-screen header{padding:8px 16px 12px}
+.ph-screen h1{font-size:28px;font-weight:800;font-style:italic}
+
+/* profile shell (organism/ProfileDetail) */
+.prof{position:absolute;inset:0;z-index:20;background:var(--bg);display:flex;flex-direction:column}
+.prof__scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+.prof__scroll::-webkit-scrollbar{display:none}
+.pact{position:absolute;left:0;right:0;bottom:0;z-index:3;display:flex;justify-content:center;gap:28px;padding:16px 0 18px;background:linear-gradient(to top,#000 55%,transparent)}
+.psec{padding:16px}
+.psec h2{font-size:14px;font-weight:700;color:var(--text2);display:flex;align-items:center;gap:8px;margin-bottom:10px;text-transform:none}
+.quote{font-size:17px;line-height:1.45}
+.goalgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.goal{background:var(--surface);border-radius:var(--r-m);padding:12px 6px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;font-weight:600;text-align:center}
+.goal .ico{color:var(--accent)}
+.lvlist li{display:flex;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--border-deco)}
+.lvlist .em{font-size:24px;width:40px;height:40px;border-radius:var(--r-m);background:var(--surface);display:grid;place-items:center;flex:none}
+.lvlist .nm{flex:1;font-size:16px;font-weight:600}
+.lvlist .nm small{display:block;font-size:13px;color:var(--text2);font-weight:500;margin-top:2px}
+.tagrow{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.tag{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:var(--r-pill);background:var(--raised);font-size:14px;font-weight:600}
+
+/* =========================================================================
+   VARIANT A – Fullbleed (Tinder-close)
+   ========================================================================= */
+.v-a .deck{margin:0 8px}
+.v-a .card{border-radius:16px}
+.v-a .actions{height:88px}
+.a-shade{position:absolute;left:0;right:0;bottom:0;height:72%;background:linear-gradient(to top,rgba(0,0,0,.96) 0%,rgba(0,0,0,.9) 45%,rgba(0,0,0,.55) 75%,transparent 100%)}
+.a-info{position:absolute;left:0;right:0;bottom:0;padding:0 16px 16px;display:flex;flex-direction:column;gap:8px}
+.a-seek{align-self:flex-start;display:inline-flex;align-items:center;gap:6px;background:var(--accent);color:#000;font-size:14px;font-weight:800;padding:5px 12px 5px 8px;border-radius:var(--r-pill)}
+.a-seek .ico{stroke:#000;width:18px;height:18px}
+.a-name{font-size:36px;font-weight:800;line-height:1.05;letter-spacing:-.01em}
+.a-gym{font-size:15px;color:#e4e4e7;display:flex;align-items:center;gap:4px;margin-top:-4px}
+.a-gym .ico{width:16px;height:16px}
+.a-badges{display:flex;flex-wrap:wrap;gap:6px}
+.a-badge{display:inline-flex;align-items:center;gap:7px;height:34px;padding:0 12px 0 8px;border-radius:var(--r-pill);background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.35);font-size:14px;font-weight:700;backdrop-filter:blur(6px)}
+.a-badge .em{font-size:18px}
+.a-badge .lvb{color:var(--accent)}
+.a-goals{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:14px;font-weight:600;color:#f4f4f5}
+.a-goals li{display:flex;align-items:center;gap:5px}
+.a-goals .ico{width:18px;height:18px;color:var(--accent)}
+.a-strong{font-size:15px;line-height:1.4;color:#fff;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.a-strong b{color:var(--accent)}
+.a-infobtn{position:absolute;right:14px;bottom:16px;z-index:4;width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.2);border:1.5px solid #fff;display:grid;place-items:center}
+.v-a .a-info{padding-right:64px}
+.a-dots{position:absolute;top:8px;left:10px;right:10px;display:flex;gap:4px;z-index:3}
+.a-dots i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.4)}
+.a-dots i:first-child{background:#fff}
+/* A profile */
+.a-hero{position:relative;height:470px;flex:none}
+.a-hero .a-shade{height:55%}
+.a-hero .a-info{padding-right:16px}
+.a-close{position:absolute;top:12px;right:12px;z-index:4;width:44px;height:44px;border-radius:50%;background:rgba(0,0,0,.65);display:grid;place-items:center}
+.a-body{padding-bottom:110px}
+.a-body .psec h2{color:var(--accent);font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+/* A liked: grid of photo tiles */
+.a-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 12px 16px;overflow-y:auto}
+.a-tile{position:relative;aspect-ratio:3/4.3;border-radius:14px;overflow:hidden;background:var(--surface)}
+.a-tile .a-shade{height:65%}
+.a-tile__txt{position:absolute;left:10px;right:10px;bottom:58px;text-align:left}
+.a-tile__txt b{font-size:20px;font-weight:800;display:block}
+.a-tile__txt span{font-size:13px;display:flex;align-items:center;gap:5px;font-weight:600;margin-top:2px}
+.a-tile__txt .lvb{color:var(--accent)}
+.a-tile__act{position:absolute;left:8px;right:8px;bottom:8px;display:flex;justify-content:space-between}
+.a-tile__act .rbtn{width:44px;height:44px}
+.a-tile__act .rbtn .ico{width:20px;height:20px}
+.a-tile__open{position:absolute;inset:0;z-index:1}
+.a-tile__act{z-index:2}
+.a-likedhead{padding:4px 16px 12px}
+.a-likedhead h1{font-size:30px;font-weight:800;font-style:italic}
+.a-likedhead p{color:var(--text2);font-size:15px;margin-top:4px}
+.a-likedhead p b{color:var(--accent)}
+/* A match */
+.a-match{position:absolute;inset:0;z-index:50;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:24px;text-align:center;overflow:hidden}
+.a-match__bg{position:absolute;inset:-20px;filter:blur(18px) brightness(.35)}
+.a-match > *:not(.a-match__bg){position:relative}
+.a-match__t{font-size:52px;line-height:.95;font-weight:900;font-style:italic;color:var(--accent);letter-spacing:-.02em}
+.a-match__s{font-size:17px;line-height:1.45}
+.a-match__pics{display:flex}
+.a-match__pics span{width:124px;height:124px;border-radius:50%;overflow:hidden;position:relative;border:4px solid var(--accent)}
+.a-match__pics span + span{margin-left:-24px}
+.a-match__common{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.a-match .btn{width:100%}
+/* A tutorial */
+.a-tut{display:grid;grid-template-columns:1fr 1fr;background:rgba(0,0,0,.86)}
+.a-tut__half{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:12px;text-align:center}
+.a-tut__half--l{background:linear-gradient(to right,rgba(255,255,255,.22),rgba(0,0,0,.2))}
+.a-tut__half--r{background:linear-gradient(to left,rgba(255,230,0,.30),rgba(0,0,0,.2))}
+.a-tut__half b{font-size:22px;font-weight:900;font-style:italic}
+.a-tut__half span{font-size:15px;line-height:1.4}
+.a-tut__circle{width:64px;height:64px;border-radius:50%;display:grid;place-items:center}
+.a-tut__foot{position:absolute;left:16px;right:16px;bottom:16px;display:flex;flex-direction:column;gap:12px;align-items:center}
+.a-tut__tap{font-size:15px;background:rgba(0,0,0,.8);padding:8px 14px;border-radius:var(--r-pill);display:flex;gap:8px;align-items:center}
+.a-tut__hand{position:absolute;top:44%;left:50%;font-size:52px;transform:translateX(-50%);animation:hand 2.4s ease-in-out infinite}
+@keyframes hand{0%,100%{transform:translateX(-50%) rotate(0)}25%{transform:translateX(30%) rotate(14deg)}75%{transform:translateX(-130%) rotate(-14deg)}}
+
+/* =========================================================================
+   VARIANT B – Stat card (player card)
+   ========================================================================= */
+.v-b .card{display:flex;flex-direction:column;border:1px solid var(--border-deco)}
+.b-photo{position:relative;flex:1;min-height:0}
+.b-photo__shade{position:absolute;left:0;right:0;bottom:0;height:45%;background:linear-gradient(to top,rgba(0,0,0,.92),transparent)}
+.b-photo__txt{position:absolute;left:14px;right:14px;bottom:10px;display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.b-name{font-size:30px;font-weight:800;line-height:1.05}
+.b-gym{font-size:14px;color:#e4e4e7;display:flex;align-items:center;gap:4px;margin-top:2px}
+.b-gym .ico{width:15px;height:15px}
+.b-seekpill{position:absolute;top:12px;left:12px;background:rgba(0,0,0,.82);border:1.5px solid var(--accent);color:#fff;border-radius:var(--r-pill);padding:5px 12px 5px 8px;font-size:13px;font-weight:700;display:flex;gap:6px;align-items:center}
+.b-seekpill .ico{color:var(--accent);width:18px;height:18px}
+.b-stats{flex:none;background:var(--surface);padding:10px 14px 12px;display:flex;flex-direction:column;gap:8px}
+.b-row{display:flex;align-items:center;gap:10px}
+.b-row .em{width:34px;height:34px;border-radius:10px;background:var(--raised);display:grid;place-items:center;font-size:19px;flex:none}
+.b-row .nm{flex:1;font-size:15px;font-weight:700;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-row .lv{display:flex;flex-direction:column;align-items:flex-end;gap:3px;font-size:12px;color:var(--text2);font-weight:600}
+.b-goals{display:flex;gap:6px;border-top:1px solid var(--border-deco);padding-top:8px}
+.b-goal{flex:1;display:flex;align-items:center;gap:6px;background:var(--raised);border-radius:10px;padding:7px 8px;font-size:13px;font-weight:700;min-width:0}
+.b-goal .ico{color:var(--accent);width:18px;height:18px}
+.b-goal span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b-strong{font-size:14px;line-height:1.35;color:#e4e4e7;display:flex;gap:6px}
+.b-strong .ico{color:var(--accent);width:18px;height:18px;margin-top:1px}
+.b-strong span{display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
+.v-b .actions{gap:22px;height:92px}
+.v-b .fchip{background:var(--raised);color:#fff;border:1.5px solid var(--accent)}
+.v-b .fchip .ico{stroke:#fff}
+.v-b .fchip .lead{color:var(--accent)}
+.v-b .tab[aria-current="page"]::before{content:"";position:absolute;top:8px;width:56px;height:30px;border-radius:15px;background:rgba(255,230,0,.16)}
+/* B profile */
+.b-phead{flex:none;display:flex;align-items:center;gap:8px;height:52px;padding:0 8px}
+.b-phead h1{font-size:18px;font-weight:700}
+.b-pphoto{position:relative;height:340px;margin:0 12px;border-radius:var(--r-l);overflow:hidden}
+.b-pcard{margin:12px;background:var(--surface);border-radius:var(--r-l);padding:14px;display:flex;flex-direction:column;gap:10px}
+.b-pcard .b-row .nm{white-space:normal}
+.b-box{margin:0 12px 12px;background:var(--surface);border-radius:var(--r-l);padding:14px}
+.b-box h2{font-size:13px;font-weight:700;color:var(--text2);display:flex;gap:6px;align-items:center;margin-bottom:8px}
+.b-box h2 .ico{color:var(--accent);width:18px;height:18px}
+/* B liked: list rows */
+.b-list{overflow-y:auto;padding:0 12px 16px;display:flex;flex-direction:column;gap:10px}
+.b-li{display:flex;gap:12px;align-items:center;background:var(--surface);border-radius:var(--r-l);padding:10px}
+.b-li__pic{width:72px;height:88px;border-radius:12px;overflow:hidden;position:relative;flex:none}
+.b-li__body{flex:1;min-width:0;text-align:left;display:flex;flex-direction:column;gap:4px}
+.b-li__body b{font-size:18px}
+.b-li__sport{font-size:13px;color:#e4e4e7;display:flex;gap:6px;align-items:center;font-weight:600}
+.b-li__goals{display:flex;gap:6px;color:var(--accent)}
+.b-li__goals .ico{width:18px;height:18px}
+.b-li__act{display:flex;flex-direction:column;gap:8px}
+.b-li__act .rbtn{width:44px;height:44px}
+.b-li__act .rbtn .ico{width:20px;height:20px}
+.b-likedhead{padding:4px 16px 12px;display:flex;justify-content:space-between;align-items:flex-end}
+.b-likedhead h1{font-size:26px;font-weight:800}
+.b-likedhead p{color:var(--text2);font-size:14px;margin-top:2px}
+.b-count{background:var(--accent);color:#000;font-weight:800;border-radius:12px;padding:4px 10px;font-size:15px}
+/* B match */
+.b-match{position:absolute;inset:0;z-index:50;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.b-match__cards{display:flex;gap:0;margin-bottom:6px}
+.b-mc{width:132px;height:176px;border-radius:16px;overflow:hidden;position:relative;border:3px solid #fff;background:var(--surface)}
+.b-mc:first-child{transform:rotate(-8deg) translateX(10px)}
+.b-mc:last-child{transform:rotate(8deg) translateX(-10px);border-color:var(--accent)}
+.b-mc b{position:absolute;left:0;right:0;bottom:0;padding:18px 8px 6px;background:linear-gradient(to top,#000,transparent);font-size:16px}
+.b-match h2{font-size:34px;font-weight:900;font-style:italic}
+.b-match h2 em{color:var(--accent);font-style:italic}
+.b-common{width:100%;background:var(--surface);border-radius:var(--r-l);padding:12px 14px;text-align:left}
+.b-common h3{font-size:13px;color:var(--text2);margin-bottom:8px}
+.b-common li{display:flex;gap:8px;align-items:center;font-size:15px;font-weight:600;padding:4px 0}
+.b-common li .ico{color:var(--success);width:18px;height:18px}
+.b-match .btn{width:100%}
+/* B tutorial: coach marks */
+.b-tut{background:rgba(0,0,0,.78)}
+.b-tip{position:absolute;left:16px;right:16px;background:var(--surface);border:1.5px solid var(--accent);border-radius:var(--r-l);padding:16px;display:flex;flex-direction:column;gap:10px;z-index:45}
+.b-tip__step{font-size:13px;color:var(--accent);font-weight:800;letter-spacing:.04em}
+.b-tip h2{font-size:20px;font-weight:800}
+.b-tip p{font-size:16px;line-height:1.45;color:#e4e4e7}
+.b-tip__foot{display:flex;justify-content:space-between;align-items:center}
+.b-tip__dots{display:flex;gap:6px}
+.b-tip__dots i{width:8px;height:8px;border-radius:50%;background:var(--border-control)}
+.b-tip__dots i.on{background:var(--accent);width:20px;border-radius:4px}
+.tut-b0 .rbtn--like,.tut-b1 .rbtn--nope{position:relative;z-index:42;box-shadow:0 0 0 4px #000,0 0 0 8px var(--accent)}
+.tut-b2 .card.is-top{z-index:42;box-shadow:0 0 0 4px var(--accent)}
+
+/* =========================================================================
+   VARIANT C – Editorial / poster
+   ========================================================================= */
+.v-c .app{background:#000}
+.v-c .card{border-radius:6px}
+.v-c .deck{margin:0 12px}
+.c-shade{position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(to top,#000 0%,rgba(0,0,0,.92) 40%,rgba(0,0,0,.4) 75%,transparent)}
+.c-chips{position:absolute;top:12px;left:12px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;z-index:3}
+.c-chip{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 10px;color:#000;font-size:14px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.02em;transform:skewX(-8deg);border-radius:3px}
+.c-chip > *{transform:skewX(8deg)}
+.c-chip .lvb{color:#000}
+.c-chip .lvb i{background:rgba(0,0,0,.25)}
+.c-chip .lvb.l1 i:nth-child(-n+1),.c-chip .lvb.l2 i:nth-child(-n+2),.c-chip .lvb.l3 i{background:#000}
+.cat-kampf{background:var(--cat-kampf)}.cat-ausdauer{background:var(--cat-ausdauer)}.cat-kraft{background:var(--cat-kraft)}
+.cat-func{background:var(--cat-func)}.cat-cali{background:var(--cat-cali)}.cat-fit{background:var(--cat-fit)}
+.c-info{position:absolute;left:0;right:0;bottom:0;padding:0 14px 14px;display:flex;flex-direction:column;gap:8px}
+.c-name{font-size:60px;line-height:.86;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.03em}
+.c-gym{font-size:13px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:#d4d4d8}
+.c-band{align-self:flex-start;background:var(--accent);color:#000;font-weight:900;font-style:italic;text-transform:uppercase;font-size:17px;padding:6px 12px;transform:skewX(-8deg);letter-spacing:.01em}
+.c-band > span{display:inline-block;transform:skewX(8deg)}
+.c-goals{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.03em}
+.c-goals li{display:flex;gap:5px;align-items:center}
+.c-goals .ico{width:17px;height:17px;color:var(--accent)}
+.c-strong{font-size:15px;line-height:1.35;border-left:3px solid var(--accent);padding-left:10px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.c-infobtn{position:absolute;top:12px;right:12px;z-index:4;width:44px;height:44px;border-radius:50%;background:#000;border:2px solid #fff;display:grid;place-items:center;font-weight:900;font-style:italic;font-size:20px;font-family:Georgia,serif}
+.c-swoosh{position:absolute;right:-30px;bottom:150px;width:220px;opacity:.95;z-index:2;pointer-events:none}
+.v-c .actions{justify-content:space-between;padding:0 28px;height:100px}
+.v-c .rbtn{width:76px;height:76px}
+.v-c .rbtn--nope{border-width:3px}
+.v-c .actions__mid{font-size:13px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:.08em;color:var(--text2);text-align:center;line-height:1.3}
+.v-c .stamp{font-size:38px;padding:4px 14px;border-radius:2px;transform:skewX(-8deg) rotate(-10deg)}
+.v-c .stamp--nope{transform:skewX(-8deg) rotate(10deg)}
+.v-c .fchip{border-radius:3px;transform:skewX(-8deg);font-weight:900;font-style:italic;text-transform:uppercase;font-size:13px;letter-spacing:.02em;background:#fff}
+.v-c .fchip > *{transform:skewX(8deg)}
+.v-c .fchip.cat-kampf{background:var(--cat-kampf)}.v-c .fchip.cat-ausdauer{background:var(--cat-ausdauer)}.v-c .fchip.cat-kraft{background:var(--cat-kraft)}.v-c .fchip.cat-func{background:var(--cat-func)}.v-c .fchip.cat-cali{background:var(--cat-cali)}
+.v-c .fchip.k-level{background:#000;color:#fff;box-shadow:inset 0 0 0 2px #fff}
+.v-c .fchip.k-level .ico{stroke:#fff}
+.v-c .fbtn{border-radius:3px;font-weight:900;font-style:italic;text-transform:uppercase}
+.v-c .tab{font-weight:800;font-style:italic;text-transform:uppercase;font-size:11px;letter-spacing:.04em}
+.v-c .tab[aria-current="page"]::after{content:"";position:absolute;top:0;left:22%;right:22%;height:4px;background:var(--accent)}
+.v-c .tabbar{background:#000}
+/* C profile */
+.c-phero{position:relative;height:500px;flex:none}
+.c-phero .c-info{padding-bottom:20px}
+.c-close{position:absolute;top:12px;right:12px;z-index:5;height:40px;padding:0 14px;background:#000;border:2px solid #fff;font-weight:900;font-style:italic;text-transform:uppercase;font-size:13px;display:flex;gap:6px;align-items:center}
+.c-sec{padding:18px 16px 6px}
+.c-sec h2{font-size:34px;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.02em;line-height:1;margin-bottom:10px}
+.c-sec h2 em{color:var(--accent);font-style:italic}
+.c-lv{display:flex;flex-direction:column;gap:8px}
+.c-lv li{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.c-lv .lvtxt{font-size:14px;font-weight:800;text-transform:uppercase;font-style:italic;display:flex;gap:8px;align-items:center}
+.c-big{font-size:22px;line-height:1.3;font-weight:700}
+.c-goalwall{display:flex;flex-wrap:wrap;gap:8px}
+.c-goalwall li{display:flex;align-items:center;gap:6px;border:2px solid #fff;padding:6px 10px;font-weight:900;font-style:italic;text-transform:uppercase;font-size:14px}
+.c-goalwall .ico{color:var(--accent);width:18px;height:18px}
+/* C liked: banners */
+.c-likedhead{padding:0 16px 12px}
+.c-likedhead h1{font-size:52px;line-height:.9;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.03em}
+.c-likedhead p{font-size:14px;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--accent);margin-top:6px}
+.c-list{overflow-y:auto;padding:0 12px 16px;display:flex;flex-direction:column;gap:12px}
+.c-ban{position:relative;height:150px;border-radius:6px;overflow:hidden;background:var(--surface)}
+.c-ban .ph{width:55%;left:auto;right:0}
+.c-ban__grad{position:absolute;inset:0;background:linear-gradient(to right,#000 42%,rgba(0,0,0,.7) 60%,transparent 85%)}
+.c-ban__txt{position:absolute;left:12px;top:10px;bottom:10px;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;text-align:left}
+.c-ban__txt b{font-size:34px;line-height:.9;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.02em}
+.c-ban__act{position:absolute;right:10px;bottom:10px;display:flex;gap:8px;z-index:2}
+.c-ban__act .rbtn{width:48px;height:48px}
+.c-ban__act .rbtn .ico{width:22px;height:22px}
+.c-ban__open{position:absolute;inset:0;z-index:1}
+/* C match */
+.c-match{position:absolute;inset:0;z-index:50;background:var(--accent);color:#000;display:flex;flex-direction:column;justify-content:space-between;padding:28px 20px 22px;overflow:hidden}
+.c-match__t{position:relative;z-index:1;font-size:86px;line-height:.82;font-weight:900;font-style:italic;letter-spacing:-.05em;text-transform:uppercase}
+.c-match__s{font-size:18px;font-weight:800;line-height:1.35;margin-top:10px}
+.c-match__pics{display:flex;gap:10px;position:relative}
+.c-match__pics span{flex:1;height:200px;position:relative;overflow:hidden;border:4px solid #000;transform:skewX(-6deg)}
+.c-match__pics span .ph{transform:skewX(6deg) scale(1.1)}
+.c-match__sw{position:absolute;right:-70px;top:250px;width:300px;opacity:.9}
+.c-match .btn--pri{background:#000;color:var(--accent);width:100%;border-radius:4px;text-transform:uppercase;font-style:italic;font-weight:900}
+.c-match .btn--sec{border-color:#000;color:#000;width:100%;border-radius:4px;text-transform:uppercase;font-style:italic;font-weight:900}
+.c-match__btns{display:flex;flex-direction:column;gap:10px}
+.c-match__common{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.c-match__common span{background:#000;color:#fff;font-weight:900;font-style:italic;text-transform:uppercase;font-size:13px;padding:6px 10px}
+/* C tutorial */
+.c-tut{background:rgba(0,0,0,.9);display:flex;flex-direction:column;justify-content:center;padding:20px;gap:18px}
+.c-tut__row{display:flex;align-items:center;gap:14px}
+.c-tut__big{font-size:46px;line-height:.9;font-weight:900;font-style:italic;text-transform:uppercase;letter-spacing:-.03em}
+.c-tut__row p{font-size:15px;line-height:1.4;color:#e4e4e7}
+.c-tut__arrow{font-size:44px;font-weight:900;animation:nudge 1.4s ease-in-out infinite}
+.c-tut__arrow.l{animation-name:nudgel}
+@keyframes nudge{50%{transform:translateX(8px)}}
+@keyframes nudgel{50%{transform:translateX(-8px)}}
+.c-tut .btn{border-radius:4px;text-transform:uppercase;font-style:italic;font-weight:900}
+.c-tut hr{border:0;border-top:2px solid #333;margin:0}
+</style>
+</head>
+<body>
+
+<!-- Preview tool: not part of the product -->
+<div class="tool" role="toolbar" aria-label="Vorschau-Werkzeug">
+  <div class="tool__title"><b>GymBros · Design-Ideen</b>Vorschau-Werkzeug, nicht Teil der App</div>
+  <div class="tool__tabs" id="tabs"></div>
+  <div class="tool__hint">Alle Telefone sind klickbar. Karte ziehen = swipen, Tipp auf Karte = Profil.</div>
+</div>
+
+<div class="intro" id="intro"></div>
+<div id="stage"></div>
+
+<script>
+/* =========================================================================
+   Data (demo content; photos are generated placeholder illustrations)
+   ========================================================================= */
+const LEVEL = {0:'Level offen',1:'Anfänger',2:'Mit Trainingserfahrung',3:'Fortgeschritten'};
+const LEVEL_SHORT = {0:'Level offen',1:'Anfänger',2:'Erfahren',3:'Fortgeschritten'};
+const SPORTS = {
+  fitness:{l:'Allgemeines Fitnesstraining',sh:'Fitness',e:'🎽',cat:'fit'},
+  bodybuilding:{l:'Bodybuilding / Muskelaufbau',sh:'Bodybuilding',e:'💪',cat:'kraft'},
+  powerlifting:{l:'Powerlifting / Maximalkraft',sh:'Powerlifting',e:'🏋️',cat:'kraft'},
+  crossfit:{l:'CrossFit / Functional Fitness',sh:'CrossFit',e:'🔥',cat:'func'},
+  hyrox:{l:'HYROX',sh:'HYROX',e:'🏁',cat:'func'},
+  kampfsport:{l:'Kampfsport',sh:'Kampfsport',e:'🥊',cat:'kampf'},
+  calisthenics:{l:'Calisthenics',sh:'Calisthenics',e:'🤸',cat:'cali'},
+  ausdauer:{l:'Laufen / Ausdauer',sh:'Ausdauer',e:'🏃',cat:'ausdauer'},
+};
+const DISC = {boxen:{l:'Boxen',e:'🥊'},bjj:{l:'BJJ / Grappling',e:'🥋'},running:{l:'Laufen',e:'🏃'},swimming:{l:'Schwimmen',e:'🏊'},cycling:{l:'Radfahren',e:'🚴'}};
+const GOALS = {muskel:'Muskelaufbau',kraft:'Kraft',abnehmen:'Abnehmen',ausdauer:'Ausdauer',beweglich:'Beweglichkeit',wettkampf:'Wettkampfvorbereitung',fitness:'Allgemeine Fitness'};
+const GOAL_SHORT = {muskel:'Muskeln',kraft:'Kraft',abnehmen:'Abnehmen',ausdauer:'Ausdauer',beweglich:'Beweglich',wettkampf:'Wettkampf',fitness:'Fitness'};
+const GOAL_ICON = {muskel:'dumbbell',kraft:'bolt',abnehmen:'flame',ausdauer:'pulse',beweglich:'loop',wettkampf:'trophy',fitness:'spark'};
+
+const P = {
+  deniz:{name:'Deniz',gym:'FitX Köln-Ehrenfeld',likedMe:true,
+    sports:[{s:'kampfsport',d:'boxen',lv:3},{s:'hyrox',lv:2}],goals:['ausdauer','wettkampf'],
+    strong:'Pratzen halten, Rundenintervalle und schnelle Beinarbeit.',
+    seek:{sports:['hyrox','ausdauer:running'],text:'Partner für HYROX-Sims am Samstag – Sled, Wall Balls, 8 × 1 km.'},
+    pic:{bg:['#5b2a17','#0d0605'],prop:'#f97316',skin:'#8d5a3b',hair:'short',hc:'#140b06',shirt:'#111827'}},
+  marco:{name:'Marco',gym:'Wellpass',
+    sports:[{s:'bodybuilding',lv:3},{s:'powerlifting',lv:2}],goals:['muskel','kraft'],
+    strong:'Saubere Technik bei Grundübungen, Push/Pull/Legs-Pläne.',
+    seek:{sports:['bodybuilding'],text:'Spotter für schwere Bankdrück-Tage, Mo/Mi/Fr ab 18 Uhr.'},
+    pic:{bg:['#334155','#050506'],prop:'#94a3b8',skin:'#c58c6a',hair:'buzz',hc:'#2b1d14',shirt:'#0a0a0a'}},
+  lena:{name:'Lena',gym:'McFit Köln-Deutz',
+    sports:[{s:'ausdauer',d:'running',lv:3},{s:'calisthenics',lv:1}],goals:['ausdauer','beweglich'],
+    strong:'Lange Läufe, Pace halten, Intervallpläne schreiben.',
+    seek:{sports:['ausdauer:running','calisthenics'],text:'Tempoläufe am Rhein – und wer bringt mir Klimmzüge bei?'},
+    pic:{bg:['#bae6fd','#2563eb'],prop:'#ffffff',skin:'#f1c7a5',hair:'pony',hc:'#7c4a1e',shirt:'#be185d'}},
+  sven:{name:'Sven',gym:'FitX Köln-Ehrenfeld',
+    sports:[{s:'powerlifting',lv:3},{s:'fitness',lv:0}],goals:['kraft','wettkampf'],
+    strong:'Kreuzheben über 220 kg, Wettkampf-Commands, Gürtel-Technik.',
+    seek:{sports:['powerlifting'],text:'Heavy Singles am Sonntag – gern auch mit Anfängern.'},
+    pic:{bg:['#52525b','#0a0a0a'],prop:'#d4d4d8',skin:'#e8b896',hair:'short',hc:'#a16207',shirt:'#065f46'}},
+  mia:{name:'Mia',gym:'Wellpass',
+    sports:[{s:'ausdauer',d:'swimming',lv:2},{s:'hyrox',lv:1}],goals:['ausdauer','abnehmen'],
+    strong:'Kraulen, Atemrhythmus und Disziplin um 6 Uhr morgens.',
+    seek:{sports:['hyrox'],text:'Mein erster HYROX im März – wer bereitet sich mit mir vor?'},
+    pic:{bg:['#0e7490','#082f49'],prop:'#67e8f9',skin:'#d4a07a',hair:'bun',hc:'#1c1917',shirt:'#7c3aed'}},
+  aylin:{name:'Aylin',gym:'FitX Köln-Ehrenfeld',likedMe:true,
+    sports:[{s:'crossfit',lv:2},{s:'fitness',lv:0}],goals:['abnehmen','fitness'],
+    strong:'Motivation! Ich zieh dich durch jedes WOD.',
+    seek:{sports:['crossfit'],text:'WOD-Buddy für 7 Uhr morgens, drei Mal die Woche.'},
+    pic:{bg:['#9a3412','#1c0a05'],prop:'#fdba74',skin:'#c68a64',hair:'long',hc:'#1c1009',shirt:'#0f766e'}},
+  jonas:{name:'Jonas',gym:'Wellpass',likedMe:true,
+    sports:[{s:'kampfsport',d:'bjj',lv:1},{s:'fitness',lv:2}],goals:['beweglich','fitness'],
+    strong:'Gute Laune und Durchhaltevermögen.',
+    seek:{sports:['kampfsport:bjj'],text:'Drill-Partner, um Techniken nach dem Kurs zu wiederholen.'},
+    pic:{bg:['#312e81','#05050f'],prop:'#a5b4fc',skin:'#f0c39f',hair:'short',hc:'#3f2a14',shirt:'#e5e7eb'}},
+  selin:{name:'Selin',gym:'McFit Köln-Deutz',likedMe:true,
+    sports:[{s:'calisthenics',lv:3}],goals:['kraft','beweglich'],
+    strong:'Handstand, Muscle-up und Mobility-Routinen.',
+    seek:{sports:['calisthenics'],text:'Skill-Session im Park am Wochenende.'},
+    pic:{bg:['#166534','#03130a'],prop:'#86efac',skin:'#b07850',hair:'long',hc:'#0f0a06',shirt:'#111827'}},
+};
+const DECK = ['deniz','marco','lena','sven','mia'];
+const DEFAULT_FILTER = {sport:null,disc:null,lv:[2,3],goals:['ausdauer','kraft']};
+const ME = {name:'Du',pic:{bg:['#3f3f46','#09090b'],prop:'#FFE600',skin:'#d9a982',hair:'short',hc:'#262626',shirt:'#FFE600'}};
+
+/* =========================================================================
+   Icons (inline SVG, one stroke family)
+   ========================================================================= */
+const ICONS = {
+  x:'<path d="M6 6l12 12M18 6L6 18"/>',
+  check:'<path d="M4.5 12.5l5 5L19.5 7"/>',
+  info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+  filter:'<path d="M4 6h16M7 12h10M10 18h4"/>',
+  pin:'<path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  target:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
+  flame:'<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2.5 1.5-4 2.5-5 .3 2 1.5 3 2.5 3 0-3-1-5 0-8z"/>',
+  bolt:'<path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/>',
+  pulse:'<path d="M2 12h4l2.5-5 4 10 2.5-5H22"/>',
+  dumbbell:'<path d="M6 7v10M3 9.5v5M18 7v10M21 9.5v5M6 12h12"/>',
+  loop:'<path d="M7 9a3 3 0 1 0 0 6c3 0 7-6 10-6a3 3 0 1 1 0 6c-3 0-7-6-10-6z"/>',
+  trophy:'<path d="M8 4h8v5a4 4 0 0 1-8 0V4zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/>',
+  spark:'<path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M6 18l2.5-2.5M15.5 8.5L18 6"/>',
+  star:'<path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
+  down:'<path d="M6 9l6 6 6-6"/>',
+  back:'<path d="M15 5l-7 7 7 7"/>',
+  chat:'<path d="M4 5h16v11H9l-5 4z"/>',
+  swipe:'<rect x="8" y="3" width="12" height="16" rx="2.5" transform="rotate(8 14 11)"/><path d="M5 7.5V19a2 2 0 0 0 2 2h8"/>',
+  people:'<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-6 6-6s6 2.7 6 6"/><circle cx="17" cy="9" r="2.5"/><path d="M16.5 14.2c2.8.3 4.5 2.8 4.5 5.8"/>',
+  heart:'<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7a4.3 4.3 0 0 1 7.5 3c0 5.4-7.5 10-7.5 10z"/>',
+  user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/>',
+  refresh:'<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
+};
+const ic = (n, cls='') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`;
+const LOGO = '<svg class="logo" viewBox="170 235 1210 530" role="img" aria-label="GymBros"><g fill="#FFE600"><path d="M605 372C760 318 1040 248 1215 246C1300 245 1348 285 1334 330C1326 352 1296 364 1252 362C1290 338 1292 312 1262 298C1180 262 900 296 605 372Z"/><path transform="rotate(180 820 491)" d="M605 372C760 318 1040 248 1215 246C1300 245 1348 285 1334 330C1326 352 1296 364 1252 362C1290 338 1292 312 1262 298C1180 262 900 296 605 372Z"/></g><g font-family="system-ui,\'Arial Black\',Arial,sans-serif" font-weight="900" font-style="italic" font-size="196"><text x="185" y="528" fill="#FFFFFF" textLength="520" lengthAdjust="spacingAndGlyphs">GYM</text><text x="725" y="528" fill="#FFE600" textLength="635" lengthAdjust="spacingAndGlyphs">BROS</text></g></svg>';
+const SWOOSH = (fill) => `<svg viewBox="600 240 740 130" aria-hidden="true"><path fill="${fill}" d="M605 372C760 318 1040 248 1215 246C1300 245 1348 285 1334 330C1326 352 1296 364 1252 362C1290 338 1292 312 1262 298C1180 262 900 296 605 372Z"/></svg>`;
+
+/* =========================================================================
+   Helpers
+   ========================================================================= */
+let uid = 0;
+/* Placeholder "photo": gym backdrop + faceless figure. Real photos replace this. */
+function photo(p){
+  const k = ++uid, c = p.pic;
+  const hair = {
+    short:`<path d="M104 198C100 150 124 136 150 136C178 136 200 150 196 198C190 172 172 160 150 160C128 160 110 172 104 198Z" fill="${c.hc}"/>`,
+    buzz:`<path d="M106 190C106 156 126 142 150 142C174 142 194 156 194 190C186 170 170 162 150 162C130 162 114 170 106 190Z" fill="${c.hc}" opacity=".85"/>`,
+    long:`<path d="M102 205C96 150 122 132 150 132C180 132 206 150 198 205L206 292C192 300 182 290 186 246C182 192 172 168 150 166C128 168 118 192 114 246C118 290 108 300 94 292Z" fill="${c.hc}"/>`,
+    pony:`<path d="M104 198C100 150 124 136 150 136C178 136 200 150 196 198C190 172 172 160 150 160C128 160 110 172 104 198Z" fill="${c.hc}"/><path d="M190 160C214 170 222 210 212 262C206 240 200 214 186 196Z" fill="${c.hc}"/>`,
+    bun:`<path d="M104 198C100 150 124 136 150 136C178 136 200 150 196 198C190 172 172 160 150 160C128 160 110 172 104 198Z" fill="${c.hc}"/><circle cx="150" cy="124" r="20" fill="${c.hc}"/>`,
+  }[c.hair];
+  return `<svg class="ph" viewBox="0 0 300 400" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+  <defs><linearGradient id="g${k}" x1="0" y1="0" x2=".3" y2="1"><stop offset="0" stop-color="${c.bg[0]}"/><stop offset="1" stop-color="${c.bg[1]}"/></linearGradient>
+  <radialGradient id="r${k}" cx=".78" cy=".12" r=".65"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+  <linearGradient id="b${k}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#000" stop-opacity=".45"/><stop offset=".6" stop-color="#000" stop-opacity="0"/></linearGradient></defs>
+  <rect width="300" height="400" fill="url(#g${k})"/><rect width="300" height="400" fill="url(#r${k})"/>
+  <g fill="${c.prop}" opacity=".28"><rect x="18" y="70" width="12" height="330"/><rect x="270" y="70" width="12" height="330"/><rect x="10" y="150" width="280" height="8"/><circle cx="38" cy="350" r="44"/><circle cx="268" cy="356" r="34"/></g>
+  <g opacity=".35" fill="#fff"><ellipse cx="70" cy="22" rx="40" ry="6"/><ellipse cx="230" cy="22" rx="40" ry="6"/></g>
+  <path d="M26 400C36 316 92 290 150 288C208 290 264 316 274 400Z" fill="${c.shirt}"/>
+  <rect x="131" y="232" width="38" height="64" rx="15" fill="${c.skin}"/>
+  <ellipse cx="150" cy="198" rx="45" ry="55" fill="${c.skin}"/>
+  ${hair}
+  <path d="M26 400C36 316 92 290 150 288C208 290 264 316 274 400Z" fill="url(#b${k})"/>
+  <ellipse cx="150" cy="198" rx="45" ry="55" fill="none" stroke="#fff" stroke-opacity=".22" stroke-width="3"/>
+  </svg>`;
+}
+const sportOf = (s,d) => {
+  const S = SPORTS[s], D = d && DISC[d];
+  return {l: D ? D.l : S.l, sh: D ? D.l : S.sh, e: D ? D.e : S.e, cat:S.cat, parent:S.l};
+};
+const seekSport = key => { const [s,d] = key.split(':'); return sportOf(s,d); };
+const lvb = lv => `<span class="lvb l${lv}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+const meter = lv => `<span class="meter l${lv}" aria-hidden="true"><i></i><i></i><i></i></span>`;
+const seekLine = p => p.seek.sports.map(k => seekSport(k).sh).join(' · ');
+
+function matches(p, f){
+  if (f.sport){
+    const e = p.sports.find(x => x.s === f.sport && (!f.disc || x.d === f.disc));
+    if (!e) return false;
+    if (f.lv.length && !f.lv.includes(e.lv)) return false;
+  } else if (f.lv.length && !p.sports.some(x => f.lv.includes(x.lv))) return false;
+  if (f.goals.length && !p.goals.some(g => f.goals.includes(g))) return false;
+  return true;
+}
+function filterChips(f){
+  const out = [];
+  if (f.sport){ const s = sportOf(f.sport, f.disc); out.push({k:'sport', l:`${s.e} ${f.disc ? SPORTS[f.sport].sh + ' · ' + s.l : SPORTS[f.sport].sh}`, cls:'cat-'+s.cat}); }
+  if (f.lv.length){ const lo = Math.min(...f.lv), hi = Math.max(...f.lv); out.push({k:'level', l: lo===hi ? LEVEL_SHORT[lo] : `${LEVEL_SHORT[lo]} – ${LEVEL_SHORT[hi]}`, cls:'k-level', pre:lvb(hi)}); }
+  f.goals.forEach(g => out.push({k:'goal:'+g, l:GOALS[g], cls:'k-goal', pre:ic(GOAL_ICON[g],'xs')}));
+  return out;
+}
+const clone = o => JSON.parse(JSON.stringify(o));
+
+/* =========================================================================
+   Variant A – Fullbleed
+   ========================================================================= */
+function aInfo(p, full){
+  return `<div class="a-shade"></div>
+  <div class="a-info">
+    <span class="a-seek">${ic('target')}Sucht: ${seekLine(p)}</span>
+    <div><h2 class="a-name">${p.name}</h2></div>
+    <p class="a-gym">${ic('pin')}${p.gym}</p>
+    <ul class="a-badges" data-component="molecule/SportBadge">${p.sports.map(x=>{const s=sportOf(x.s,x.d);return `<li class="a-badge"><span class="em">${s.e}</span>${s.sh}${lvb(x.lv)}<span style="font-weight:500;color:#e4e4e7">${LEVEL_SHORT[x.lv]}</span></li>`}).join('')}</ul>
+    <ul class="a-goals" data-component="molecule/GoalBadge">${p.goals.map(g=>`<li>${ic(GOAL_ICON[g])}${GOALS[g]}</li>`).join('')}</ul>
+    ${full ? '' : `<p class="a-strong"><b>Stark in:</b> ${p.strong}</p>`}
+  </div>`;
+}
+const A = {
+  name:'A · Fullbleed', short:'Fullbleed',
+  idea:'Tinder-nah: das Foto füllt die ganze Karte. Infos liegen als Badge-Reihe auf einem dunklen Verlauf. Ganz oben steht der gelbe „Sucht“-Pill.',
+  infoInBar:false,
+  card:p => `<div class="a-dots"><i></i><i></i><i></i></div>${photo(p)}${aInfo(p)}<button class="a-infobtn" data-act="info" aria-label="Profil öffnen">${ic('info')}</button>`,
+  profile:(p, ph) => `<div class="prof"><div class="prof__scroll">
+    <div class="a-hero">${photo(p)}${aInfo(p,true)}<button class="a-close" data-act="close" aria-label="Zurück">${ic('down')}</button></div>
+    <div class="a-body">
+      <section class="psec"><h2>${ic('target','s')}Sucht Partner für</h2><div class="tagrow">${p.seek.sports.map(k=>{const s=seekSport(k);return `<span class="tag">${s.e} ${s.l}</span>`}).join('')}</div><p class="quote">„${p.seek.text}“</p></section>
+      <section class="psec"><h2>${ic('star','s')}Darin bin ich stark</h2><p class="quote">${p.strong}</p></section>
+      <section class="psec"><h2>Ziele</h2><ul class="goalgrid">${p.goals.map(g=>`<li class="goal">${ic(GOAL_ICON[g])}${GOALS[g]}</li>`).join('')}</ul></section>
+      <section class="psec"><h2>Level</h2><ul class="lvlist">${p.sports.map(x=>{const s=sportOf(x.s,x.d);return `<li><span class="em">${s.e}</span><span class="nm">${s.l}${x.d?`<small>${s.parent}</small>`:''}<small>${LEVEL[x.lv]}</small></span>${meter(x.lv)}</li>`}).join('')}</ul></section>
+    </div></div>${profileActions(ph)}</div>`,
+  match:(p) => `<div class="a-match" role="dialog" aria-label="Match">
+    <div class="a-match__bg">${photo(p)}</div>
+    <div class="a-match__pics"><span>${photo(ME)}</span><span>${photo(p)}</span></div>
+    <p class="a-match__t">LET'S<br>TRAIN!</p>
+    <p class="a-match__s">Du und <b>${p.name}</b> wollt zusammen trainieren.</p>
+    <div class="a-match__common">${commonTags(p).map(t=>`<span class="tag">${t}</span>`).join('')}</div>
+    <button class="btn btn--pri" data-act="chat" data-id="${p.id}">${ic('chat')}Nachricht schreiben</button>
+    <button class="btn btn--sec" data-act="close-match">Weiter swipen</button></div>`,
+  liked:(ph, list) => `<div class="a-likedhead"><h1>Geliked</h1><p><b>${list.length} Leute</b> wollen mit dir trainieren. Like zurück = Match.</p></div>
+    <div class="a-grid">${list.map(id=>{const p=P[id],x=p.sports[0],s=sportOf(x.s,x.d);return `<div class="a-tile">${photo(p)}<div class="a-shade"></div>
+      <button class="a-tile__open" data-act="open" data-id="${id}" aria-label="Profil von ${p.name}"></button>
+      <div class="a-tile__txt"><b>${p.name}</b><span>${s.e} ${s.sh} ${lvb(x.lv)}</span></div>
+      <div class="a-tile__act"><button class="rbtn rbtn--nope" data-act="lb-nope" data-id="${id}" aria-label="Nein">${ic('x')}</button><button class="rbtn rbtn--like" data-act="lb-like" data-id="${id}" aria-label="Zurück-liken">${ic('check')}</button></div></div>`}).join('')}</div>`,
+  tut:() => `<div class="tut a-tut" data-component="organism/SwipeTutorial">
+    <div class="a-tut__half a-tut__half--l"><span class="a-tut__circle" style="background:#fff;color:#000">${ic('x','l')}</span><b>NOPE</b><span>Nach links wischen: nächste Person</span></div>
+    <div class="a-tut__half a-tut__half--r"><span class="a-tut__circle" style="background:var(--accent);color:#000">${ic('check','l')}</span><b style="color:var(--accent)">LET'S TRAIN</b><span>Nach rechts wischen: Du willst mit ihr oder ihm trainieren</span></div>
+    <span class="a-tut__hand" aria-hidden="true">👆</span>
+    <div class="a-tut__foot"><span class="a-tut__tap">${ic('info','s')}Tippen: ganzes Profil ansehen</span><button class="btn btn--pri" data-act="tut-done" style="width:100%">Verstanden</button></div></div>`,
+};
+
+/* =========================================================================
+   Variant B – Stat card
+   ========================================================================= */
+function bStats(p, full){
+  return `<div class="b-stats" data-component="organism/StatPanel">
+    ${p.sports.map(x=>{const s=sportOf(x.s,x.d);return `<div class="b-row"><span class="em">${s.e}</span><span class="nm">${full?s.l:s.sh}</span><span class="lv">${meter(x.lv)}${LEVEL_SHORT[x.lv]}</span></div>`}).join('')}
+    <div class="b-goals">${p.goals.map(g=>`<span class="b-goal">${ic(GOAL_ICON[g])}<span>${GOAL_SHORT[g]}</span></span>`).join('')}</div>
+    ${full?'':`<p class="b-strong">${ic('star')}<span>${p.strong}</span></p>`}
+  </div>`;
+}
+const B = {
+  name:'B · Stat-Card', short:'Stat-Card',
+  idea:'Spielerkarte: oben das Foto, unten ein festes Stat-Panel mit Level-Balken pro Sportart, Ziel-Kacheln und „Stark in“. Jede Karte hat denselben Aufbau, deshalb lassen sich Leute schnell vergleichen.',
+  infoInBar:true,
+  card:p => `<div class="b-photo">${photo(p)}<span class="b-seekpill">${ic('target')}Sucht: ${seekLine(p)}</span><div class="b-photo__shade"></div>
+      <div class="b-photo__txt"><div><h2 class="b-name">${p.name}</h2><p class="b-gym">${ic('pin')}${p.gym}</p></div></div></div>${bStats(p)}`,
+  profile:(p, ph) => `<div class="prof"><header class="b-phead"><button class="iconbtn" data-act="close" aria-label="Zurück">${ic('back')}</button><h1>Profil</h1></header>
+    <div class="prof__scroll" style="padding-bottom:110px">
+      <div class="b-pphoto">${photo(p)}<div class="b-photo__shade"></div><div class="b-photo__txt"><div><h2 class="b-name">${p.name}</h2><p class="b-gym">${ic('pin')}${p.gym}</p></div></div></div>
+      <div class="b-pcard">${bStats(p,true).replace('class="b-stats"','class="b-stats" style="padding:0;background:none"')}</div>
+      <div class="b-box"><h2>${ic('target')}Sucht Partner für</h2><div class="tagrow">${p.seek.sports.map(k=>{const s=seekSport(k);return `<span class="tag">${s.e} ${s.l}</span>`}).join('')}</div><p class="quote">„${p.seek.text}“</p></div>
+      <div class="b-box"><h2>${ic('star')}Darin bin ich stark</h2><p class="quote">${p.strong}</p></div>
+      <div class="b-box"><h2>${ic('spark')}Ziele</h2><ul class="goalgrid">${p.goals.map(g=>`<li class="goal" style="background:var(--raised)">${ic(GOAL_ICON[g])}${GOALS[g]}</li>`).join('')}</ul></div>
+    </div>${profileActions(ph)}</div>`,
+  match:(p) => `<div class="b-match" role="dialog" aria-label="Match">
+    <div class="b-match__cards"><div class="b-mc">${photo(ME)}<b>Du</b></div><div class="b-mc">${photo(p)}<b>${p.name}</b></div></div>
+    <h2>Neuer <em>Trainingspartner!</em></h2>
+    <p style="color:var(--text2);font-size:16px">Du und ${p.name} habt euch gegenseitig geliked.</p>
+    <div class="b-common"><h3>Das passt bei euch</h3><ul>${commonTags(p).map(t=>`<li>${ic('check')}${t}</li>`).join('')}</ul></div>
+    <button class="btn btn--pri" data-act="chat" data-id="${p.id}">${ic('chat')}Nachricht schreiben</button>
+    <button class="btn btn--txt" data-act="close-match">Weiter swipen</button></div>`,
+  liked:(ph, list) => `<div class="b-likedhead"><div><h1>Wer hat mich geliked</h1><p>Like zurück, dann habt ihr ein Match.</p></div><span class="b-count">${list.length}</span></div>
+    <ul class="b-list">${list.map(id=>{const p=P[id];return `<li class="b-li">
+      <button class="b-li__pic" data-act="open" data-id="${id}" aria-label="Profil von ${p.name}">${photo(p)}</button>
+      <button class="b-li__body" data-act="open" data-id="${id}"><b>${p.name}</b>
+        ${p.sports.slice(0,2).map(x=>{const s=sportOf(x.s,x.d);return `<span class="b-li__sport">${s.e} ${s.sh} ${meter(x.lv)}</span>`}).join('')}
+        <span class="b-li__goals">${p.goals.map(g=>ic(GOAL_ICON[g])).join('')}<span style="color:var(--text2);font-size:13px">${p.goals.map(g=>GOAL_SHORT[g]).join(', ')}</span></span></button>
+      <div class="b-li__act"><button class="rbtn rbtn--like" data-act="lb-like" data-id="${id}" aria-label="Zurück-liken">${ic('check')}</button><button class="rbtn rbtn--nope" data-act="lb-nope" data-id="${id}" aria-label="Nein">${ic('x')}</button></div></li>`}).join('')}</ul>`,
+  tut:(ph) => {
+    const st = ph.s.tutStep, steps = [
+      ['Wisch nach rechts','Oder tippe auf ✓: Du willst mit dieser Person trainieren. Liked sie dich auch, habt ihr ein Match.','bottom:110px'],
+      ['Wisch nach links','Oder tippe auf ✕: weiter zur nächsten Person. Sie erfährt davon nichts.','bottom:110px'],
+      ['Tipp auf die Karte','Dann siehst du das ganze Profil: Ziele, Level und wofür jemand einen Partner sucht.','top:90px'],
+    ];
+    const [h,t,pos] = steps[st];
+    return `<div class="tut b-tut" data-component="organism/SwipeCoachMarks"></div><div class="b-tip" style="${pos}">
+      <span class="b-tip__step">SO GEHT'S · ${st+1}/3</span><h2>${h}</h2><p>${t}</p>
+      <div class="b-tip__foot"><span class="b-tip__dots">${[0,1,2].map(i=>`<i class="${i===st?'on':''}"></i>`).join('')}</span>
+      <span style="display:flex;gap:8px">${st<2?`<button class="btn btn--txt" data-act="tut-done">Überspringen</button><button class="btn btn--pri" data-act="tut-next">Weiter</button>`:`<button class="btn btn--pri" data-act="tut-done">Los geht's</button>`}</span></div></div>`;
+  },
+};
+
+/* =========================================================================
+   Variant C – Editorial / poster
+   ========================================================================= */
+function cInfo(p, full){
+  return `<div class="c-shade"></div>
+  <div class="c-chips" data-component="atom/SportChip">${p.sports.map(x=>{const s=sportOf(x.s,x.d);return `<span class="c-chip cat-${s.cat}"><span>${s.e}</span><span>${s.sh}</span>${lvb(x.lv)}</span>`}).join('')}</div>
+  <div class="c-info">
+    <p class="c-gym">${p.gym}</p>
+    <h2 class="c-name">${p.name}</h2>
+    <span class="c-band"><span>Sucht: ${seekLine(p)}</span></span>
+    <ul class="c-goals">${p.goals.map(g=>`<li>${ic(GOAL_ICON[g])}${GOAL_SHORT[g]}</li>`).join('')}</ul>
+    ${full?'':`<p class="c-strong">${p.strong}</p>`}
+  </div>`;
+}
+const C = {
+  name:'C · Editorial', short:'Editorial',
+  idea:'Sportplakat: riesiger kursiver Name in Großbuchstaben, schräges gelbes Band „Sucht …“, farbcodierte Sport-Chips (Kampfsport rot, Ausdauer blau, Kraft lila …) und Swoosh-Bögen aus dem Logo als Deko.',
+  infoInBar:false,
+  card:p => `${photo(p)}${cInfo(p)}<button class="c-infobtn" data-act="info" aria-label="Profil öffnen">i</button>`,
+  profile:(p, ph) => `<div class="prof"><div class="prof__scroll" style="padding-bottom:120px">
+    <div class="c-phero">${photo(p)}${cInfo(p,true)}<button class="c-close" data-act="close">${ic('x','xs')}Schließen</button></div>
+    <section class="c-sec"><h2>Sucht<em>.</em></h2><div class="tagrow">${p.seek.sports.map(k=>{const s=seekSport(k);return `<span class="c-chip cat-${s.cat}"><span>${s.e}</span><span>${s.sh}</span></span>`}).join('')}</div><p class="c-big">„${p.seek.text}“</p></section>
+    <section class="c-sec"><h2>Stark in<em>.</em></h2><p class="c-big">${p.strong}</p></section>
+    <section class="c-sec"><h2>Ziele<em>.</em></h2><ul class="c-goalwall">${p.goals.map(g=>`<li>${ic(GOAL_ICON[g])}${GOALS[g]}</li>`).join('')}</ul></section>
+    <section class="c-sec"><h2>Level<em>.</em></h2><ul class="c-lv">${p.sports.map(x=>{const s=sportOf(x.s,x.d);return `<li><span class="c-chip cat-${s.cat}"><span>${s.e}</span><span>${s.sh}</span></span><span class="lvtxt">${LEVEL[x.lv]} ${meter(x.lv)}</span></li>`}).join('')}</ul></section>
+    </div>${profileActions(ph)}</div>`,
+  match:(p) => `<div class="c-match" role="dialog" aria-label="Match">
+    <div class="c-match__sw">${SWOOSH('#000')}</div>
+    <div><p class="c-match__t">Match.</p><p class="c-match__s">Du und ${p.name} wollt zusammen trainieren.</p>
+      <div class="c-match__common">${commonTags(p).map(t=>`<span>${t}</span>`).join('')}</div></div>
+    <div class="c-match__pics"><span>${photo(ME)}</span><span>${photo(p)}</span></div>
+    <div class="c-match__btns"><button class="btn btn--pri" data-act="chat" data-id="${p.id}">${ic('chat')}Nachricht schreiben</button><button class="btn btn--sec" data-act="close-match">Weiter swipen</button></div></div>`,
+  liked:(ph, list) => `<div class="c-likedhead"><h1>Die wollen<br>mit dir.</h1><p>${list.length} Likes · Like zurück = Match</p></div>
+    <ul class="c-list">${list.map(id=>{const p=P[id];return `<li class="c-ban">${photo(p)}<div class="c-ban__grad"></div>
+      <button class="c-ban__open" data-act="open" data-id="${id}" aria-label="Profil von ${p.name}"></button>
+      <div class="c-ban__txt"><b>${p.name}</b><span style="display:flex;flex-direction:column;gap:5px;align-items:flex-start">${p.sports.slice(0,2).map(x=>{const s=sportOf(x.s,x.d);return `<span class="c-chip cat-${s.cat}" style="height:28px;font-size:12px"><span>${s.e}</span><span>${s.sh}</span>${lvb(x.lv)}</span>`}).join('')}</span></div>
+      <div class="c-ban__act"><button class="rbtn rbtn--nope" data-act="lb-nope" data-id="${id}" aria-label="Nein">${ic('x')}</button><button class="rbtn rbtn--like" data-act="lb-like" data-id="${id}" aria-label="Zurück-liken">${ic('check')}</button></div></li>`}).join('')}</ul>`,
+  tut:() => `<div class="tut c-tut" data-component="organism/SwipeTutorial">
+    <p style="font-size:13px;font-weight:900;letter-spacing:.12em;color:var(--accent)">SO FUNKTIONIERT'S</p>
+    <div class="c-tut__row"><span class="c-tut__arrow" style="color:var(--accent)">→</span><div><p class="c-tut__big" style="color:var(--accent)">Let's train</p><p>Nach rechts wischen oder ✓: Du willst mit ihr oder ihm trainieren.</p></div></div>
+    <hr>
+    <div class="c-tut__row"><span class="c-tut__arrow l">←</span><div><p class="c-tut__big">Nope</p><p>Nach links wischen oder ✕: weiter. Niemand erfährt davon.</p></div></div>
+    <hr>
+    <div class="c-tut__row"><span class="c-tut__arrow" style="font-size:34px;animation:none">👆</span><div><p class="c-tut__big" style="font-size:34px">Tippen</p><p>Ganzes Profil mit Zielen und Level ansehen.</p></div></div>
+    <button class="btn btn--pri" data-act="tut-done">Los geht's</button></div>`,
+};
+const V = {a:A, b:B, c:C};
+Object.keys(P).forEach(id => P[id].id = id);
+
+function commonTags(p){
+  /* what I share with this person (demo: "me" trains HYROX, Laufen, Bodybuilding; goals Ausdauer + Kraft) */
+  const mine = {sports:['hyrox','ausdauer','bodybuilding','crossfit','calisthenics','kampfsport'], goals:['ausdauer','kraft','fitness','beweglich']};
+  const s = p.seek.sports.map(k=>k.split(':')[0]).filter(x=>mine.sports.includes(x)).map(x=>{const k=p.seek.sports.find(y=>y.startsWith(x));const ss=seekSport(k);return `${ss.e} ${ss.sh}`});
+  const g = p.goals.filter(x=>mine.goals.includes(x)).map(x=>`Ziel: ${GOALS[x]}`);
+  return [...s, ...g].slice(0,3);
+}
+function profileActions(ph){
+  return `<div class="pact"><button class="rbtn rbtn--nope" data-act="p-nope" aria-label="Nein">${ic('x','l')}</button><button class="rbtn rbtn--like" data-act="p-like" aria-label="Trainieren">${ic('check','l')}</button></div>`;
+}
+
+/* =========================================================================
+   Phone: one interactive app instance
+   ========================================================================= */
+class Phone{
+  constructor(v, init={}){
+    this.v = v;
+    this.s = Object.assign({screen:'deck', tut:false, tutStep:0, filter:clone(DEFAULT_FILTER), swiped:[], liked:['aylin','jonas','selin'],
+      deckState:'ok', likedState:'ok', profile:null, from:null, match:null, sheet:false, draft:null, drag:0, toast:null, chatWith:null}, clone(init));
+    if (this.s.sheet) this.s.draft = clone(this.s.filter);
+    this.el = document.createElement('div');
+    this.el.className = `phone v-${v}`;
+    this.el.addEventListener('click', e => this.onClick(e));
+    this.el.addEventListener('pointerdown', e => this.onDown(e));
+    this.render();
+  }
+  deck(){ return DECK.filter(id => !this.s.swiped.includes(id) && matches(P[id], this.s.filter)); }
+  set(patch){ Object.assign(this.s, patch); this.render(); }
+
+  render(){
+    const s = this.s, V_ = V[this.v];
+    let main = '';
+    if (s.screen === 'deck') main = this.deckScreen();
+    else if (s.screen === 'liked') main = this.likedScreen();
+    else main = this.placeholder();
+    let over = '';
+    if (s.profile) over += V_.profile(P[s.profile], this);
+    if (s.sheet) over += this.sheet();
+    if (s.match) over += V_.match(P[s.match]);
+    if (s.toast) over += `<div class="toast" role="status"><span>${s.toast.t}</span>${s.toast.undo?`<button data-act="undo">Rückgängig</button>`:''}</div>`;
+    const tutCls = s.screen==='deck' && s.tut && this.v==='b' ? `tut-b${s.tutStep}` : '';
+    const nLiked = s.liked.length;
+    const tab = (id, icon, label, badge) => `<button class="tab" data-act="tab" data-v="${id}" ${s.screen===id?'aria-current="page"':''}>${ic(icon)}<span>${label}</span>${badge?`<b class="tab__badge">${badge}</b>`:''}</button>`;
+    this.el.innerHTML = `<div class="app ${tutCls}">
+      <div class="sb"><span>9:41</span><span class="sb__i">●●● <i></i></span></div>
+      <div class="main">${main}${over}</div>
+      <nav class="tabbar" data-component="organism/TabBar">${tab('deck','swipe','Swipen')}${tab('community','people','Community')}${tab('chats','chat','Chats')}${tab('liked','heart','Geliked', nLiked)}${tab('me','user','Profil')}</nav>
+    </div>`;
+  }
+
+  deckScreen(){
+    const s = this.s, V_ = V[this.v], chips = filterChips(s.filter);
+    const top = `<header class="top">${LOGO}<button class="fbtn" data-act="filter">${ic('filter','s')}Filter${chips.length?`<b class="cnt">${chips.length}</b>`:''}</button></header>`;
+    const bar = `<div class="fbar" data-component="organism/FilterBar">${chips.length ? chips.map(c=>`<button class="fchip ${c.cls}" data-act="chip-x" data-k="${c.k}" aria-label="Filter ${c.l} entfernen">${c.pre?`<span class="lead">${c.pre}</span>`:''}<span>${c.l}</span>${ic('x','xs')}</button>`).join('') : '<span class="fnone">Kein Filter aktiv – du siehst alle aus deinem Gym</span>'}</div>`;
+    let body = '', actions = true;
+    const list = this.deck();
+    if (s.deckState === 'loading'){
+      body = `<div class="skel" aria-busy="true" aria-label="Lädt"><i style="bottom:120px;width:45%;height:30px"></i><i style="bottom:80px;width:70%"></i><i style="bottom:50px;width:55%"></i></div>`;
+      actions = false;
+    } else if (s.deckState === 'error'){
+      body = `<div class="state"><span class="state__ico">⚠️</span><h2>Laden hat nicht geklappt</h2><p>Prüf deine Verbindung. Deine Filter bleiben gespeichert.</p><button class="btn btn--pri" data-act="retry">${ic('refresh','s')}Nochmal versuchen</button></div>`;
+      actions = false;
+    } else if (!list.length){
+      const all = DECK.filter(id => matches(P[id], s.filter)).length > 0;
+      body = all
+        ? `<div class="state"><span class="state__ico">🏁</span><h2>Für heute alle gesehen</h2><p>Neue Leute aus deinem Gym tauchen hier auf. Oder lockere deine Filter.</p><button class="btn btn--pri" data-act="filter">Filter ändern</button><button class="btn btn--txt" data-act="restart">Demo: nochmal von vorn</button></div>`
+        : `<div class="state"><span class="state__ico">🔍</span><h2>Niemand passt zu deinen Filtern</h2><p>Nimm oben einen Filter raus oder ändere das Level.</p><button class="btn btn--pri" data-act="filter">Filter ändern</button><button class="btn btn--txt" data-act="reset-filter">Alle Filter entfernen</button></div>`;
+      actions = false;
+    } else {
+      const [top1, next] = list;
+      const dx = s.drag, st = dx ? `style="transform:translate(${dx}px,${Math.abs(dx)/8}px) rotate(${dx/14}deg)"` : '';
+      const op = (side) => dx && ((side==='like') === (dx>0)) ? Math.min(1, Math.abs(dx)/90) : 0;
+      body = (next ? `<article class="card is-under" data-component="organism/SwipeCard">${V_.card(P[next])}</article>` : '')
+        + `<article class="card is-top" data-id="${top1}" data-component="organism/SwipeCard" ${st}>${V_.card(P[top1])}
+          <span class="stamp stamp--like" style="opacity:${op('like')}">LET'S TRAIN</span><span class="stamp stamp--nope" style="opacity:${op('nope')}">NOPE</span></article>`;
+    }
+    const hot = side => s.drag && ((side==='like')===(s.drag>0)) ? 'hot' : '';
+    const act = actions ? `<div class="actions" data-component="molecule/DecisionButtons">
+      <button class="rbtn rbtn--nope ${hot('nope')}" data-act="nope" aria-label="Nein">${ic('x','l')}</button>
+      ${V_.infoInBar ? `<button class="rbtn rbtn--info" data-act="info" aria-label="Profil öffnen">${ic('info')}</button>` : (this.v==='c' ? `<span class="actions__mid">← Nope<br>Train →</span>` : '')}
+      <button class="rbtn rbtn--like ${hot('like')}" data-act="like" aria-label="Trainieren">${ic('check','l')}</button></div>` : `<div style="height:16px"></div>`;
+    const tut = s.tut && actions ? V_.tut(this) : '';
+    return `${top}${bar}<div class="deck">${body}</div>${act}${tut}`;
+  }
+
+  likedScreen(){
+    const s = this.s;
+    if (s.likedState === 'loading') return `<div class="ph-screen"><header><h1>Geliked</h1></header><div style="padding:0 12px;display:flex;flex-direction:column;gap:10px">${[1,2,3].map(()=>`<div class="skel" style="position:relative;height:110px"><i style="top:20px;width:40%;left:100px"></i><i style="top:50px;width:55%;left:100px"></i></div>`).join('')}</div></div>`;
+    if (!s.liked.length) return `<div class="ph-screen"><header><h1>Geliked</h1></header><div class="state" style="position:relative;flex:1"><span class="state__ico">💛</span><h2>Noch keine Likes</h2><p>Wer dich liked, steht hier. Ein vollständiges Profil mit Zielen und Level bekommt mehr Likes.</p><button class="btn btn--pri" data-act="tab" data-v="deck">Weiter swipen</button><button class="btn btn--txt" data-act="tab" data-v="me">Profil vervollständigen</button></div></div>`;
+    return `<div class="ph-screen" style="min-height:0">${V[this.v].liked(this, s.liked)}</div>`;
+  }
+
+  placeholder(){
+    const s = this.s;
+    if (s.screen === 'chats' && s.chatWith){
+      const p = P[s.chatWith];
+      return `<div class="ph-screen"><header style="display:flex;gap:12px;align-items:center"><span style="width:44px;height:44px;border-radius:50%;overflow:hidden;position:relative;flex:none">${photo(p)}</span><h1 style="font-size:22px">${p.name}</h1></header>
+        <div class="state" style="position:relative;flex:1"><span class="state__ico">💬</span><h2>Ihr habt ein Match</h2><p>Schreib ${p.name}, wann und wo ihr trainieren wollt.</p></div></div>`;
+    }
+    const t = {community:'Community',chats:'Chats',me:'Profil'}[s.screen];
+    return `<div class="ph-screen"><header><h1>${t}</h1></header><div class="state" style="position:relative;flex:1"><p>Dieser Bereich ist nicht Teil der Design-Ideen. Er übernimmt später die gewählte Richtung.</p><button class="btn btn--sec" data-act="tab" data-v="deck">Zum Swipen</button></div></div>`;
+  }
+
+  sheet(){
+    const d = this.s.draft, n = DECK.filter(id => matches(P[id], d)).length;
+    const opt = (act, v, label, on) => `<button class="opt" data-act="${act}" data-v="${v}" aria-pressed="${on}">${on?ic('check','xs'):''}${label}</button>`;
+    const discs = d.sport==='kampfsport' ? ['boxen','bjj'] : d.sport==='ausdauer' ? ['running','swimming','cycling'] : [];
+    return `<div class="scrim" data-act="f-close"></div><div class="sheet" role="dialog" aria-label="Filter" data-component="organism/FilterSheet">
+      <span class="sheet__grip"></span>
+      <div class="sheet__head"><h2>Filter</h2><button class="iconbtn" data-act="f-close" aria-label="Schließen">${ic('x')}</button></div>
+      <div class="sheet__body">
+        <h3>Sportart</h3><div class="opts">${Object.entries(SPORTS).map(([k,s])=>opt('f-sport',k,`${s.e} ${s.sh}`,d.sport===k)).join('')}</div>
+        ${discs.length?`<h3>Disziplin</h3><div class="opts">${discs.map(k=>opt('f-disc',k,`${DISC[k].e} ${DISC[k].l}`,d.disc===k)).join('')}</div>`:''}
+        <h3>Level</h3><div class="opts">${[1,2,3].map(l=>opt('f-lv',l,`${lvb(l)} ${LEVEL[l]}`,d.lv.includes(l))).join('')}</div>
+        <h3>Ziele</h3><div class="opts">${Object.keys(GOALS).map(g=>opt('f-goal',g,`${ic(GOAL_ICON[g],'xs')} ${GOALS[g]}`,d.goals.includes(g))).join('')}</div>
+      </div>
+      <div class="sheet__foot"><button class="btn btn--txt" data-act="f-reset">Zurücksetzen</button><button class="btn btn--pri" data-act="f-apply">${n} ${n===1?'Person':'Leute'} anzeigen</button></div></div>`;
+  }
+
+  /* ---------- interaction ---------- */
+  decide(kind, id){
+    const card = this.el.querySelector('.card.is-top');
+    const p = P[id];
+    const after = () => {
+      const patch = {swiped:[...this.s.swiped, id], drag:0, profile:null, toast:null};
+      if (kind==='like' && p.likedMe) patch.match = id;
+      this.set(patch);
+    };
+    if (card && !this.s.profile){
+      card.classList.remove('dragging'); card.classList.add('fly');
+      const dir = kind==='like' ? 1 : -1;
+      card.style.transform = `translate(${dir*520}px,40px) rotate(${dir*28}deg)`;
+      const stamp = card.querySelector(kind==='like'?'.stamp--like':'.stamp--nope'); if (stamp) stamp.style.opacity = 1;
+      setTimeout(after, 300);
+    } else after();
+  }
+  onClick(e){
+    const t = e.target.closest('[data-act]'); if (!t || !this.el.contains(t)) return;
+    if (this.justDragged){ this.justDragged = false; return; }
+    const s = this.s, a = t.dataset.act, v = t.dataset.v, top = this.deck()[0];
+    switch(a){
+      case 'like': if (top) this.decide('like', top); break;
+      case 'nope': if (top) this.decide('nope', top); break;
+      case 'info': if (top) this.set({profile:top, from:'deck', drag:0}); break;
+      case 'close': this.set({profile:null}); break;
+      case 'p-like': case 'p-nope': {
+        const id = s.profile, like = a==='p-like';
+        if (s.from==='liked'){ this.set({profile:null}); this.likeBack(id, like); }
+        else this.decide(like?'like':'nope', id);
+        break; }
+      case 'open': this.set({profile:t.dataset.id, from:'liked'}); break;
+      case 'lb-like': this.likeBack(t.dataset.id, true); break;
+      case 'lb-nope': this.likeBack(t.dataset.id, false); break;
+      case 'undo': if (s.toast && s.toast.undo) this.set({liked:s.toast.undo, toast:null}); break;
+      case 'close-match': this.set({match:null}); break;
+      case 'chat': this.set({match:null, screen:'chats', chatWith:t.dataset.id, profile:null}); break;
+      case 'tab': this.set({screen:v, profile:null, toast:null, chatWith: v==='chats'?s.chatWith:null}); break;
+      case 'tut-next': this.set({tutStep:s.tutStep+1}); break;
+      case 'tut-done': this.set({tut:false, tutStep:0}); break;
+      case 'filter': this.set({sheet:true, draft:clone(s.filter)}); break;
+      case 'chip-x': {
+        const f = clone(s.filter), k = t.dataset.k;
+        if (k==='sport'){ f.sport=null; f.disc=null; } else if (k==='level') f.lv=[]; else f.goals = f.goals.filter(g=>'goal:'+g!==k);
+        this.set({filter:f, drag:0}); break; }
+      case 'f-close': this.set({sheet:false}); break;
+      case 'f-reset': this.set({draft:{sport:null,disc:null,lv:[],goals:[]}}); break;
+      case 'f-apply': this.set({sheet:false, filter:clone(s.draft), deckState:'loading'}); setTimeout(()=>this.set({deckState:'ok'}), 700); break;
+      case 'f-sport': { const d=s.draft; d.sport = d.sport===v?null:v; d.disc=null; this.render(); break; }
+      case 'f-disc': { const d=s.draft; d.disc = d.disc===v?null:v; this.render(); break; }
+      case 'f-lv': { const d=s.draft, n=+v; d.lv = d.lv.includes(n)?d.lv.filter(x=>x!==n):[...d.lv,n].sort(); this.render(); break; }
+      case 'f-goal': { const d=s.draft; d.goals = d.goals.includes(v)?d.goals.filter(x=>x!==v):[...d.goals,v]; this.render(); break; }
+      case 'retry': this.set({deckState:'loading'}); setTimeout(()=>this.set({deckState:'ok'}), 800); break;
+      case 'restart': this.set({swiped:[]}); break;
+      case 'reset-filter': this.set({filter:{sport:null,disc:null,lv:[],goals:[]}}); break;
+    }
+  }
+  likeBack(id, like){
+    const before = this.s.liked.slice(), rest = before.filter(x=>x!==id);
+    if (like) this.set({liked:rest, match:id, toast:null});
+    else this.set({liked:rest, toast:{t:`${P[id].name} ausgeblendet`, undo:before}});
+  }
+  onDown(e){
+    const card = e.target.closest('.card.is-top');
+    if (!card || e.target.closest('button') || this.s.tut) return;
+    const id = card.dataset.id, x0 = e.clientX, y0 = e.clientY;
+    let dx = 0, moved = false;
+    card.setPointerCapture(e.pointerId);
+    card.classList.add('dragging');
+    const like = card.querySelector('.stamp--like'), nope = card.querySelector('.stamp--nope');
+    const move = ev => {
+      dx = ev.clientX - x0; const dy = ev.clientY - y0;
+      if (Math.abs(dx) > 6 || Math.abs(dy) > 6) moved = true;
+      card.style.transform = `translate(${dx}px,${dy*0.3}px) rotate(${dx/14}deg)`;
+      like.style.opacity = dx>0 ? Math.min(1, dx/90) : 0;
+      nope.style.opacity = dx<0 ? Math.min(1, -dx/90) : 0;
+    };
+    const up = () => {
+      card.removeEventListener('pointermove', move); card.removeEventListener('pointerup', up); card.removeEventListener('pointercancel', up);
+      if (!moved){ card.classList.remove('dragging'); this.set({profile:id, from:'deck', drag:0}); return; }
+      this.justDragged = true; setTimeout(()=>this.justDragged=false, 50);
+      if (Math.abs(dx) > 100) this.decide(dx>0?'like':'nope', id);
+      else { card.classList.remove('dragging'); card.style.transform=''; like.style.opacity=0; nope.style.opacity=0; this.s.drag = 0; }
+    };
+    card.addEventListener('pointermove', move); card.addEventListener('pointerup', up); card.addEventListener('pointercancel', up);
+  }
+}
+
+/* =========================================================================
+   Page: tabs, galleries, comparison
+   ========================================================================= */
+const FRAMES = [
+  ['1 · Erstes Öffnen: Swipen wird erklärt', {tut:true}],
+  ['2 · Swipen mit fester Filterleiste', {}],
+  ['3 · Geste nach rechts: LET\'S TRAIN', {drag:120}],
+  ['4 · Geste nach links: NOPE', {drag:-120}],
+  ['5 · Profil (Tipp auf die Karte)', {profile:'deniz', from:'deck'}],
+  ['6 · Match (Deniz hat dich schon geliked)', {match:'deniz'}],
+  ['7 · Geliked: wer mich geliked hat', {screen:'liked'}],
+  ['8 · Filter ändern', {sheet:true}],
+];
+const STATES = [
+  ['Swipen: lädt', {deckState:'loading'}],
+  ['Swipen: niemand passt zu den Filtern', {filter:{sport:'calisthenics',disc:null,lv:[2,3],goals:[]}}],
+  ['Swipen: alle gesehen', {swiped:DECK.slice()}],
+  ['Swipen: Fehler', {deckState:'error'}],
+  ['Geliked: lädt', {screen:'liked', likedState:'loading'}],
+  ['Geliked: leer', {screen:'liked', liked:[]}],
+  ['Erfolg: Chat nach dem Match', {screen:'chats', chatWith:'deniz'}],
+];
+const TABS = [['a','A · Fullbleed'],['b','B · Stat-Card'],['c','C · Editorial'],['cmp','Vergleich A | B | C']];
+
+function shot(caption, v, init){
+  const f = document.createElement('figure'); f.className = 'shot';
+  f.innerHTML = `<figcaption>${caption}</figcaption>`;
+  f.appendChild(new Phone(v, init).el);
+  return f;
+}
+function group(title, nodes, cls='gallery'){
+  const g = document.createElement('section'); g.className = 'group';
+  g.innerHTML = `<h2>${title}</h2>`;
+  const box = document.createElement('div'); box.className = cls;
+  nodes.forEach(n => box.appendChild(n)); g.appendChild(box); return g;
+}
+function show(tab){
+  document.querySelectorAll('.tool__tab').forEach(b => b.setAttribute('aria-selected', b.dataset.t===tab));
+  const stage = document.getElementById('stage'), intro = document.getElementById('intro');
+  stage.innerHTML = '';
+  if (tab === 'cmp'){
+    intro.innerHTML = `<h1>Vergleich</h1><p>Dieselben Bildschirme in A, B und C nebeneinander. Spalten: A Fullbleed · B Stat-Card · C Editorial.</p>`;
+    [['Swipen',{}],['Profil',{profile:'deniz',from:'deck'}],['Geliked',{screen:'liked'}],['Match',{match:'deniz'}]].forEach(([t,init]) =>
+      stage.appendChild(group(t, ['a','b','c'].map(v => shot(V[v].name, v, init)), 'cmp')));
+  } else {
+    const v = V[tab];
+    intro.innerHTML = `<h1>${v.name}</h1><p>${v.idea}</p><ul><li>Jedes Telefon ist eine eigene, klickbare App: Karte ziehen oder ✕/✓ tippen, Karte antippen für das Profil, Filter-Chips antippen zum Entfernen, Tab-Leiste wechselt Bereiche.</li><li>Deniz hat dich schon geliked: Ein ✓ für Deniz öffnet das Match. Bei „Geliked“ führt jedes ✓ zu einem Match.</li><li>Die Fotos sind generierte Platzhalter. In der App stehen echte Profilfotos.</li></ul>`;
+    stage.appendChild(group('Ablauf', FRAMES.map(([c,init]) => shot(c, tab, init))));
+    stage.appendChild(group('Zustände', STATES.map(([c,init]) => shot(c, tab, init))));
+  }
+  history.replaceState(null, '', '#' + tab);
+}
+const tabs = document.getElementById('tabs');
+TABS.forEach(([t,l]) => { const b = document.createElement('button'); b.className='tool__tab'; b.dataset.t=t; b.textContent=l; b.onclick=()=>show(t); tabs.appendChild(b); });
+show((location.hash.slice(1) in V || location.hash==='#cmp') ? location.hash.slice(1) : 'a');
+</script>
+</body>
+</html>
