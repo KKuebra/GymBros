@@ -1,0 +1,40 @@
+import { useRouter } from "expo-router";
+import { useTranslation } from "react-i18next";
+import { ErrorView, StateView } from "@/shared/ui";
+import { LikesList } from "../components/LikesList";
+import { useConfirmWithdraw } from "../hooks/useConfirmWithdraw";
+import { useLikes, useWithdrawLike } from "../hooks/useLikes";
+
+/** "Von mir geliked": everyone the viewer liked; a like can be withdrawn. */
+export function LikesScreen() {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const likes = useLikes();
+  const withdraw = useWithdrawLike();
+  const confirmWithdraw = useConfirmWithdraw(withdraw.mutate);
+
+  if (likes.isPending)
+    return <StateView kind="loading" message={t("common.loading")} />;
+  if (likes.isError)
+    return (
+      <ErrorView error={likes.error} onRetry={() => void likes.refetch()} />
+    );
+  if (likes.data.items.length === 0) {
+    return (
+      <StateView
+        kind="empty"
+        message={t("likes.empty")}
+        actionLabel={t("likes.toSwipe")}
+        onAction={() => router.navigate("/swipe")}
+      />
+    );
+  }
+  return (
+    <LikesList
+      items={likes.data.items}
+      busy={withdraw.isPending}
+      error={withdraw.error}
+      onWithdraw={confirmWithdraw}
+    />
+  );
+}

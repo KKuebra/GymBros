@@ -23,6 +23,7 @@ function RootNavigator() {
         <Stack.Screen name="edit" />
         <Stack.Screen name="chat/[matchId]" />
         <Stack.Screen name="match-found" />
+        <Stack.Screen name="deck-filter" />
       </Stack.Protected>
     </Stack>
   );

@@ -6,6 +6,7 @@ const card = (userId: string): DeckCard => ({
   displayName: "Lena",
   gymName: "Studio Nord",
   ratings: [],
+  goals: [],
   photo: null,
 });
 

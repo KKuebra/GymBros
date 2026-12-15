@@ -2,6 +2,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { LevelSummary } from "@/features/level-form";
 import { ProfilePhoto } from "@/features/profile";
+import { GoalSummary } from "@/features/training-goals";
 import { color, radius, space } from "@/shared/theme";
 import { BodyText, Heading } from "@/shared/ui";
 import type { DeckCard } from "../api/swipe.api";
@@ -26,6 +27,7 @@ export function DeckCardView({ card }: { readonly card: DeckCard }) {
           {t("swipe.gym", { name: card.gymName })}
         </BodyText>
         <LevelSummary ratings={card.ratings} />
+        <GoalSummary goals={card.goals} />
       </View>
     </View>
   );
