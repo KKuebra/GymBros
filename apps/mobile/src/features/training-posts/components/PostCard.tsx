@@ -56,7 +56,7 @@ export function PostCard({
 const styles = StyleSheet.create({
   card: {
     backgroundColor: color.surface.default,
-    borderRadius: radius.l,
+    borderRadius: radius.card,
     overflow: "hidden",
     paddingBottom: space[2],
   },

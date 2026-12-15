@@ -1,7 +1,14 @@
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Pressable, StyleSheet, Text, View } from "react-native";
-import { color, fontSize, fontWeight, size, space } from "@/shared/theme";
+import {
+  color,
+  fontSize,
+  fontWeight,
+  radius,
+  size,
+  space,
+} from "@/shared/theme";
 import type { MatchListItem } from "../api/match-chat.api";
 import { Avatar } from "./Avatar";
 
@@ -56,7 +63,12 @@ const styles = StyleSheet.create({
   },
   preview: { color: color.text.secondary, fontSize: fontSize.caption },
   unread: {
-    color: color.accent.default,
+    overflow: "hidden",
+    paddingVertical: 2,
+    paddingHorizontal: space[2],
+    borderRadius: radius.pill,
+    backgroundColor: color.accent.default,
+    color: color.text.onAccent,
     fontSize: fontSize.caption,
     fontWeight: fontWeight.heavy,
   },

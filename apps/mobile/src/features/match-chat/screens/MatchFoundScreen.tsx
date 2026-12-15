@@ -138,5 +138,5 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   name: { fontWeight: fontWeight.bold },
-  button: { alignSelf: "stretch", borderRadius: radius.pill },
+  button: { alignSelf: "stretch" },
 });

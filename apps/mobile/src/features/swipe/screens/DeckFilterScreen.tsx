@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { errorMessage } from "@/shared/lib";
-import { color, radius, space } from "@/shared/theme";
+import { color, space } from "@/shared/theme";
 import {
   BodyText,
   Button,
@@ -108,5 +108,5 @@ const styles = StyleSheet.create({
     borderTopWidth: 1,
     borderTopColor: color.border.decorative,
   },
-  apply: { flex: 1, borderRadius: radius.pill },
+  apply: { flex: 1 },
 });

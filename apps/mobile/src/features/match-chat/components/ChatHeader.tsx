@@ -2,7 +2,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import type { Photo } from "@/shared/api";
 import { space } from "@/shared/theme";
-import { Button, Heading } from "@/shared/ui";
+import { Button, Heading, RoundButton } from "@/shared/ui";
 import { Avatar } from "./Avatar";
 
 type ChatHeaderProps = {
@@ -16,7 +16,13 @@ export function ChatHeader({ name, photo, onBack, onEnd }: ChatHeaderProps) {
   const { t } = useTranslation();
   return (
     <View style={styles.header}>
-      <Button label={t("common.back")} variant="text" onPress={onBack} />
+      <RoundButton
+        icon="chevron-back"
+        label={t("common.back")}
+        variant="onPhotoDark"
+        size="s"
+        onPress={onBack}
+      />
       <Avatar name={name} photo={photo} />
       <Heading level={2}>{name}</Heading>
       <Button label={t("match.chat.unmatch")} variant="text" onPress={onEnd} />

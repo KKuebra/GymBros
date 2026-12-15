@@ -30,7 +30,7 @@ export function MatchesScreen() {
     );
   }
   return (
-    <SafeAreaView style={styles.screen}>
+    <SafeAreaView edges={["top"]} style={styles.screen}>
       <Heading>{t("match.list.title")}</Heading>
       <FlatList
         data={matches.data.items}
@@ -47,5 +47,11 @@ export function MatchesScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: color.bg.default, padding: space[4] },
+  screen: {
+    flex: 1,
+    gap: space[3],
+    backgroundColor: color.bg.default,
+    paddingHorizontal: space[4],
+    paddingTop: space[1],
+  },
 });

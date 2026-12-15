@@ -37,11 +37,7 @@ export function SwipeTutorial() {
             />
             <Text style={styles.hintText}>{t("swipe.tutorial.tapHint")}</Text>
           </View>
-          <Button
-            label={t("swipe.tutorial.dismiss")}
-            onPress={dismiss}
-            style={styles.dismiss}
-          />
+          <Button label={t("swipe.tutorial.dismiss")} onPress={dismiss} />
         </View>
       </View>
     </Modal>
@@ -166,5 +162,4 @@ const styles = StyleSheet.create({
     backgroundColor: color.overlay.hint,
   },
   hintText: { color: color.text.primary, fontSize: fontSize.gymLine },
-  dismiss: { borderRadius: radius.pill },
 });
