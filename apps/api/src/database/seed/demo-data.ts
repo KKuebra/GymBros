@@ -1,4 +1,4 @@
-import type { Level, LevelCategory } from "@gymbro/shared";
+import type { Level, LevelCategory, TrainingGoal } from "@gymbro/shared";
 
 // Fake data only: invented gyms and people, no real persons or places.
 
@@ -39,6 +39,7 @@ export interface DemoUser {
   /** Likes every complete person in the gym (re-run the seed after you finish onboarding). */
   readonly likesEveryone: boolean;
   readonly ratings: readonly { category: LevelCategory; level: Level }[];
+  readonly goals: readonly TrainingGoal[];
 }
 
 /** All demo users share this password (fake, local only). */
@@ -59,6 +60,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { category: "strength", level: "intermediate" },
       { category: "cardio", level: "beginner" },
     ],
+    goals: ["general_fitness", "weight_loss"],
   },
   {
     email: "jonas@demo.gymbros.local",
@@ -67,6 +69,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     gym: GYM_MITTE,
     likesEveryone: true,
     ratings: [{ category: "bodybuilding", level: "pro" }],
+    goals: ["muscle_gain", "competition_prep"],
   },
   {
     email: "lena@demo.gymbros.local",
@@ -78,6 +81,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { category: "boxing", level: "intermediate" },
       { category: "cardio", level: "pro" },
     ],
+    goals: ["endurance", "weight_loss"],
   },
   {
     email: "tim@demo.gymbros.local",
@@ -89,6 +93,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { category: "strength", level: "pro" },
       { category: "bodybuilding", level: "intermediate" },
     ],
+    goals: ["muscle_gain", "strength"],
   },
   {
     email: "sophie@demo.gymbros.local",
@@ -97,6 +102,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
     gym: GYM_MITTE,
     likesEveryone: true,
     ratings: [{ category: "cardio", level: "intermediate" }],
+    goals: ["endurance", "mobility"],
   },
   {
     email: "leon@demo.gymbros.local",
@@ -108,6 +114,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { category: "boxing", level: "beginner" },
       { category: "strength", level: "beginner" },
     ],
+    goals: ["general_fitness"],
   },
   {
     email: "emma@demo.gymbros.local",
@@ -119,6 +126,7 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { category: "bodybuilding", level: "beginner" },
       { category: "cardio", level: "intermediate" },
     ],
+    goals: ["muscle_gain", "weight_loss"],
   },
   {
     email: "noah@demo.gymbros.local",
@@ -127,5 +135,6 @@ export const DEMO_USERS: readonly DemoUser[] = [
     gym: GYM_PULSE,
     likesEveryone: false,
     ratings: [{ category: "strength", level: "intermediate" }],
+    goals: ["strength"],
   },
 ];

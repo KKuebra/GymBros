@@ -5,6 +5,7 @@ import { GymMembershipModule } from "../../modules/gym-membership/gym-membership
 import { LevelFormModule } from "../../modules/level-form/level-form.module";
 import { ProfileModule } from "../../modules/profile/profile.module";
 import { SwipeModule } from "../../modules/swipe/swipe.module";
+import { TrainingGoalsModule } from "../../modules/training-goals/training-goals.module";
 import { VisibilityModule } from "../../modules/visibility/visibility.module";
 import { DemoAccounts, DemoOnboarding, DemoSeeder } from "./demo-seeder";
 
@@ -17,6 +18,7 @@ import { DemoAccounts, DemoOnboarding, DemoSeeder } from "./demo-seeder";
     LevelFormModule,
     ProfileModule,
     SwipeModule,
+    TrainingGoalsModule,
     VisibilityModule,
   ],
   providers: [DemoOnboarding, DemoAccounts, DemoSeeder],
