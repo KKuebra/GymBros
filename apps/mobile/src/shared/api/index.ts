@@ -2,11 +2,24 @@ export { ApiError, NETWORK_ERROR_CODE } from "./api-error";
 export type { AuthHandler, RequestOptions } from "./client";
 export { apiOrigin, apiRequest, mediaSource, setAuthHandler } from "./client";
 export type {
-  Category,
-  Level,
+  AnswerChoice,
+  Discipline,
+  LevelAssessment,
+  LevelAssessmentsResponse,
+  LevelQuestion,
   Photo,
   ProblemField,
-  Rating,
+  Sport,
+  SportId,
+  SportLevel,
+  SubmitLevelAssessmentRequest,
+  SubmitLevelAssessmentResponse,
   TokenPair,
+  TrainingLevel,
 } from "./contract";
-export { CATEGORIES, LEVELS } from "./contract";
+export {
+  QUESTION_COUNT,
+  SKIP_ANSWER_ID,
+  SPORTS,
+  TRAINING_LEVELS,
+} from "./contract";

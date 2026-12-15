@@ -1,5 +1,5 @@
 import { Injectable } from "@nestjs/common";
-import type { LevelRating, Photo } from "@gymbro/shared";
+import type { Photo, SportLevel } from "@gymbro/shared";
 import { GymMembershipService } from "../gym-membership/gym-membership.service";
 import { LevelFormService } from "../level-form/level-form.service";
 import { toPhoto } from "../media/domain/photo";
@@ -11,7 +11,7 @@ export interface PublicCard {
   readonly displayName: string;
   readonly photo: Photo | null;
   readonly gymName: string;
-  readonly ratings: readonly LevelRating[];
+  readonly ratings: readonly SportLevel[];
 }
 
 /** Builds the public cards used by the deck and the match screens. */
@@ -30,7 +30,7 @@ export class PublicCardService {
     const [rows, gymLabels, ratings] = await Promise.all([
       this.repository.findMany(userIds),
       this.memberships.getGymLabels(userIds),
-      this.levelForm.getRatingsFor(userIds),
+      this.levelForm.getSportLevelsFor(userIds),
     ]);
     return new Map(
       rows.map((row) => [

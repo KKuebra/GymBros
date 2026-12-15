@@ -21,7 +21,7 @@ export class VisibilityService {
   async isComplete(userId: string): Promise<boolean> {
     const steps = await Promise.all([
       this.memberships.hasMembership(userId),
-      this.levelForm.hasRatings(userId),
+      this.levelForm.hasAssessment(userId),
       this.profiles.hasProfile(userId),
     ]);
     return steps.every(Boolean);
@@ -36,7 +36,7 @@ export class VisibilityService {
       (id) => id !== viewerId,
     );
     const withProfile = await this.profiles.filterUserIdsWithProfile(inScope);
-    return this.levelForm.filterUserIdsWithRatings(withProfile);
+    return this.levelForm.filterUserIdsWithAssessment(withProfile);
   }
 
   /** Set-based; fine at the planned size (hundreds of users). */

@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { StyleSheet, View } from "react-native";
 import { useSession } from "@/features/account";
 import { useMembership } from "@/features/gym-membership";
-import { LevelSummary, useRatings } from "@/features/level-form";
+import { LevelSummary, useAssessments } from "@/features/level-form";
 import { space } from "@/shared/theme";
 import {
   BodyText,
@@ -22,7 +22,7 @@ const PHOTO_SIZE = 120;
 function GymAndLevels() {
   const { t } = useTranslation();
   const membership = useMembership().data?.membership;
-  const ratings = useRatings().data?.ratings ?? [];
+  const assessments = useAssessments().data?.assessments ?? [];
   return (
     <>
       {membership?.hasWellpass === true && (
@@ -32,7 +32,7 @@ function GymAndLevels() {
         <BodyText>{t("profile.gym", { name: membership.gym.name })}</BodyText>
       )}
       <Heading level={2}>{t("profile.levels")}</Heading>
-      <LevelSummary ratings={ratings} />
+      <LevelSummary ratings={assessments} />
     </>
   );
 }

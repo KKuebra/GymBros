@@ -1,19 +1,23 @@
 import type {
-  LevelRatingsResponse,
-  PutLevelRatingsRequest,
+  LevelAssessmentsResponse,
+  SubmitLevelAssessmentRequest,
+  SubmitLevelAssessmentResponse,
 } from "@gymbro/shared";
 import { apiRequest } from "@/shared/api";
-import type { Rating } from "@/shared/api";
 
-export type { LevelRatingsResponse } from "@gymbro/shared";
+export type {
+  LevelAssessmentsResponse,
+  SubmitLevelAssessmentRequest,
+  SubmitLevelAssessmentResponse,
+} from "@gymbro/shared";
 
-export function fetchRatings(): Promise<LevelRatingsResponse> {
-  return apiRequest("/me/level-ratings");
+export function fetchAssessments(): Promise<LevelAssessmentsResponse> {
+  return apiRequest("/me/level-assessments");
 }
 
-export function putRatings(
-  ratings: readonly Rating[],
-): Promise<LevelRatingsResponse> {
-  const body: PutLevelRatingsRequest = { ratings };
-  return apiRequest("/me/level-ratings", { method: "PUT", body });
+/** The API scores the answers; it may ask for the follow-up question before storing. */
+export function submitAssessment(
+  body: SubmitLevelAssessmentRequest,
+): Promise<SubmitLevelAssessmentResponse> {
+  return apiRequest("/me/level-assessments", { method: "POST", body });
 }

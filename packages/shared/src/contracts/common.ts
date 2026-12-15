@@ -1,15 +1,4 @@
-/** Fitness categories of the level form (fixed display order). */
-export const LEVEL_CATEGORIES = [
-  "bodybuilding",
-  "boxing",
-  "cardio",
-  "strength",
-] as const;
-export type LevelCategory = (typeof LEVEL_CATEGORIES)[number];
-
-/** Levels on the ordered scale beginner < intermediate < pro. */
-export const LEVELS = ["beginner", "intermediate", "pro"] as const;
-export type Level = (typeof LEVELS)[number];
+import type { SportId, TrainingLevel } from "./level-catalogue.js";
 
 /** Terms version a sign-up must accept (backlog D16). */
 export const CURRENT_TERMS_VERSION = "2026-12-draft";
@@ -37,7 +26,9 @@ export interface Photo {
   readonly fullPath: string;
 }
 
-export interface LevelRating {
-  readonly category: LevelCategory;
-  readonly level: Level;
+/** Level of one person in one sport (and discipline); `null` = level still open. */
+export interface SportLevel {
+  readonly sportId: SportId;
+  readonly disciplineId: string | null;
+  readonly level: TrainingLevel | null;
 }
