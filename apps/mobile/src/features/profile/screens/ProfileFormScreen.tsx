@@ -12,6 +12,7 @@ import {
 } from "@/shared/ui";
 import type { Profile } from "../api/profile.api";
 import { PhotoPicker } from "../components/PhotoPicker";
+import { ProfileTextFields } from "../components/ProfileTextFields";
 import { useProfile } from "../hooks/useProfile";
 import { useProfileForm } from "../hooks/useProfileForm";
 
@@ -21,9 +22,17 @@ type ProfileFieldsProps = {
   readonly form: ReturnType<typeof useProfileForm>;
   readonly existing: Profile | null;
   readonly nameError: string | undefined;
+  readonly strengthError: string | undefined;
+  readonly seekingError: string | undefined;
 };
 
-function ProfileFields({ form, existing, nameError }: ProfileFieldsProps) {
+function ProfileFields({
+  form,
+  existing,
+  nameError,
+  strengthError,
+  seekingError,
+}: ProfileFieldsProps) {
   const { t } = useTranslation();
   const { picker } = form;
   return (
@@ -42,8 +51,30 @@ function ProfileFields({ form, existing, nameError }: ProfileFieldsProps) {
         maxLength={30}
         error={nameError}
       />
+      <ProfileTextFields
+        draft={form.details}
+        onChange={form.setDetails}
+        strengthError={strengthError}
+        seekingError={seekingError}
+      />
     </>
   );
+}
+
+const FIELDS = ["displayName", "strengthText", "seekingText", "photo"] as const;
+
+/** Field-level texts of the save error; anything not tied to a field goes to `otherError`. */
+function useSaveErrors(error: unknown) {
+  const { t } = useTranslation();
+  const [nameError, strengthError, seekingError, photoError] = FIELDS.map(
+    (field) => fieldErrorMessage(error, field, t),
+  );
+  const hasFieldError = [nameError, strengthError, seekingError].some(Boolean);
+  const otherError =
+    error !== null && error !== undefined && !hasFieldError
+      ? errorMessage(error, t)
+      : undefined;
+  return { nameError, strengthError, seekingError, photoError, otherError };
 }
 
 function ProfileForm({
@@ -59,10 +90,8 @@ function ProfileForm({
     mode === "edit" ? router.back() : router.replace("/onboarding/goals"),
   );
   const { save } = form;
-  const nameError = fieldErrorMessage(save.error, "displayName", t);
-  const photoError = fieldErrorMessage(save.error, "photo", t);
-  const otherError =
-    save.isError && !nameError ? errorMessage(save.error, t) : undefined;
+  const { nameError, strengthError, seekingError, photoError, otherError } =
+    useSaveErrors(save.error);
 
   return (
     <Screen>
@@ -70,7 +99,13 @@ function ProfileForm({
         {t(mode === "edit" ? "profile.editTitle" : "profile.setupTitle")}
       </Heading>
       <FormError message={photoError ?? otherError} />
-      <ProfileFields form={form} existing={existing} nameError={nameError} />
+      <ProfileFields
+        form={form}
+        existing={existing}
+        nameError={nameError}
+        strengthError={strengthError}
+        seekingError={seekingError}
+      />
       <Button
         label={t("common.save")}
         loading={save.isPending}

@@ -1,28 +1,58 @@
 import type { TFunction } from "i18next";
-import { SPORTS } from "@/shared/api";
+import { assessmentTitle } from "@/features/level-form";
 import type { DeckFilter } from "../api/deck-filter.api";
 
-function describeLevelRange(filter: DeckFilter, t: TFunction): string[] {
+/** One active part of a filter; `key` tells `removeChip` what to drop. */
+export type FilterChip = {
+  readonly key: string;
+  readonly label: string;
+};
+
+const SPORT_KEY = "sport";
+const LEVEL_KEY = "level";
+const GOAL_KEY_PREFIX = "goal:";
+
+function describeLevelRange(filter: DeckFilter, t: TFunction): FilterChip[] {
   const { levelFrom, levelTo } = filter;
   if (levelFrom === null || levelTo === null) return [];
-  if (levelFrom === levelTo)
-    return [
-      t("swipe.filter.levelSingle", { level: t(`levels.level.${levelFrom}`) }),
-    ];
-  return [
-    t("swipe.filter.levelRange", {
-      from: t(`levels.level.${levelFrom}`),
-      to: t(`levels.level.${levelTo}`),
-    }),
-  ];
+  const label =
+    levelFrom === levelTo
+      ? t("swipe.filter.chipLevelSingle", { level: levelFrom })
+      : t("swipe.filter.chipLevelRange", { from: levelFrom, to: levelTo });
+  return [{ key: LEVEL_KEY, label }];
 }
 
-/** Readable pieces of a filter: sport with level range, then the goals. */
-export function describeFilter(filter: DeckFilter, t: TFunction): string[] {
-  const sport = SPORTS.find((candidate) => candidate.id === filter.sportId);
-  const sportParts = sport
-    ? [sport.label, ...describeLevelRange(filter, t)]
-    : [];
-  const goalLabels = filter.goals.map((goal) => t(`goals.label.${goal}`));
-  return [...sportParts, ...goalLabels];
+/** The filter as chips: sport (with discipline), level range, then one chip per goal. */
+export function describeFilter(filter: DeckFilter, t: TFunction): FilterChip[] {
+  const sport =
+    filter.sportId === null
+      ? []
+      : [
+          {
+            key: SPORT_KEY,
+            label: assessmentTitle(filter.sportId, filter.disciplineId),
+          },
+        ];
+  const goals = filter.goals.map((goal) => ({
+    key: `${GOAL_KEY_PREFIX}${goal}`,
+    label: t(`goals.label.${goal}`),
+  }));
+  return [...sport, ...describeLevelRange(filter, t), ...goals];
+}
+
+/** The filter without one chip; dropping the sport drops its discipline and level range too. */
+export function removeChip(filter: DeckFilter, key: string): DeckFilter {
+  if (key === SPORT_KEY)
+    return {
+      ...filter,
+      sportId: null,
+      disciplineId: null,
+      levelFrom: null,
+      levelTo: null,
+    };
+  if (key === LEVEL_KEY) return { ...filter, levelFrom: null, levelTo: null };
+  return {
+    ...filter,
+    goals: filter.goals.filter((goal) => `${GOAL_KEY_PREFIX}${goal}` !== key),
+  };
 }

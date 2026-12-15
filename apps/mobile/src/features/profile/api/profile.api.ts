@@ -1,4 +1,4 @@
-import type { ProfileResponse, UpdateDisplayNameRequest } from "@gymbro/shared";
+import type { ProfileResponse, UpdateProfileRequest } from "@gymbro/shared";
 import { apiRequest } from "@/shared/api";
 
 export type { Profile, ProfileResponse } from "@gymbro/shared";
@@ -52,10 +52,10 @@ export async function createProfile(
   return apiRequest("/me/profile", { method: "POST", body: form });
 }
 
-export function updateDisplayName(
-  displayName: string,
+/** Partial update: only the sent fields change. */
+export function updateProfile(
+  body: UpdateProfileRequest,
 ): Promise<ProfileResponse> {
-  const body: UpdateDisplayNameRequest = { displayName };
   return apiRequest("/me/profile", { method: "PATCH", body });
 }
 
