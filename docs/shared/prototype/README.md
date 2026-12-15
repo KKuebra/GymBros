@@ -89,21 +89,28 @@ Mehrere Ausdauersportarten).
 Laufen / Ausdauer a **Disziplin** can be chosen (or "Alle Disziplinen"): then only people who assessed exactly
 that discipline show up, and the level range applies to it. People with "Level noch offen" show up for a sport
 without level range, but not once a range is set (team decision). The active filter is shown as **chips** above
-the cards (e.g. "Kampfsport · Boxen", "Mit Trainingserfahrung – Fortgeschritten", goals; level ranges show the
-level names, not numbers): tap a chip to drop it, "Filter" or "Alle
-löschen". The chip bar stays at the top while you scroll the card; without a filter it reads "Kein Filter". Try Kampfsport · Boxen, or Bodybuilding with level von "Mit Trainingserfahrung" bis "Fortgeschritten".
+the cards (e.g. "🥊 Kampfsport · Boxen", "Erfahren – Fortgeschritten", goals with their icon; chips use the short
+level names, the filter sheet the full ones): tap a chip to drop it, or "Filter" (with the number of active
+filters) to open the filter sheet. The bar never scrolls away; without a filter it reads "Keine Filter aktiv". Try Kampfsport · Boxen, or Bodybuilding with level von "Mit Trainingserfahrung" bis "Fortgeschritten".
 
 **Profile texts:** onboarding profile step and **Profil** -> "Name, Foto und Texte ändern" (all optional):
 "Darin bin ich stark" (max 80 characters) and "Suche Partner für" (sports/disciplines to pick plus a free text,
 max 80 characters). They appear on the swipe card, in the own profile and for a match partner at the top of the
 chat.
 
-**Likes:** **Geliked** tab with two segments. **Mich geliked**: people who liked you and on whom you have not
-decided yet ("Zurück liken" = match and match dialog, "Weiter" = skip); they also stay in your swipe deck.
-**Von mir geliked**: every like, withdraw with "Zurücknehmen" (ends a match).
+**Look (design variant A "Fullbleed", styleguide §12):** the deck card is a full-size photo with the info on a dark
+gradient: yellow "Sucht: …" pill, name, gym, up to two sport badges (level bars + short level name), goal icons and
+"Stark in". Drag shows the stamps "LET'S TRAIN" / "NOPE"; ✕ / ✓ fly the card out the same way. Tap the card or ⓘ
+for the full profile (all sports with full level names, goals, "Sucht Partner für", strengths) with ✕ / ✓ at the
+bottom.
 
-**Swipe tutorial:** the first time the swipe tab opens, an overlay explains the gestures (right / ✓ = "Will mit dir
-trainieren", left / ✕ = "Nein danke"). "Verstanden" stores that in `expo-secure-store` on the device, so it
+**Likes:** **Geliked** tab (count badge on the tab) with two segments, both as a photo grid; tap a tile for the
+full profile. **Mich geliked**: people who liked you and on whom you have not decided yet (✓ = match and match
+dialog, ✕ = skip); they also stay in your swipe deck. **Von mir geliked**: every like, "Match" marks a match,
+✕ withdraws the like (ends a match).
+
+**Swipe tutorial:** the first time the swipe tab opens, an overlay explains the gestures (left half "NOPE", right
+half "LET'S TRAIN", "Tippen: ganzes Profil ansehen"). "Verstanden" stores that in `expo-secure-store` on the device, so it
 shows once per installation (reinstall the app to see it again). The decision buttons are round icons (✕ / ✓).
 **Goals:** **Profil** tab -> "Trainingsziele ändern"; goals appear on the deck cards.
 
@@ -126,7 +133,7 @@ people who are complete (gym + level questionnaire + profile). So after you fini
 npm run demo:like-back -w @gymbro/api           # dev-only script, safe to run again
 ```
 
-Open **Geliked** -> **Mich geliked**: the demo users who like you are listed there; "Zurück liken" matches at once.
+Open **Geliked** -> **Mich geliked**: the demo users who like you are listed there; ✓ on a tile matches at once.
 To test several times with a fresh account, or to limit the script to your account (faster, nobody else gets likes),
 pass your e-mail: `npm run demo:like-back -w @gymbro/api -- you@example.com`. Or swipe right in the app on Mia, Jonas, Lena, Tim or Sophie: it is a match. Leon, Emma and
 Noah do not like back. To answer in the chat, sign in as a demo user (e.g. `lena@...`) on a
