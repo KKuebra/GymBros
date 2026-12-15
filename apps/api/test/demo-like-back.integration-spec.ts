@@ -11,6 +11,9 @@ import { AuthService } from "../src/modules/auth/auth.service";
 import { SwipeService } from "../src/modules/swipe/swipe.service";
 
 // Runs against the real PostgreSQL from DATABASE_URL.
+// The seed creates about 80 users; a first run on an empty database takes a while.
+const SEED_TIMEOUT_MS = 120_000;
+
 describe("demo like-back tooling (integration)", () => {
   let app: INestApplication;
 
@@ -50,18 +53,22 @@ describe("demo like-back tooling (integration)", () => {
     return outcome.userId;
   }
 
-  it("makes the likes-everyone demo users like a user who onboarded after the seed", async () => {
-    await app.get(DemoSeeder).seed();
-    const newcomerId = await onboardNewUser();
+  it(
+    "makes the likes-everyone demo users like a user who onboarded after the seed",
+    async () => {
+      await app.get(DemoSeeder).seed();
+      const newcomerId = await onboardNewUser();
 
-    await app.get(DemoSeeder).likeBack();
+      await app.get(DemoSeeder).likeBack();
 
-    const mia = await app
-      .get(AuthService)
-      .findAccount(DEMO_USERS[0]?.email ?? "");
-    const result = await app
-      .get(SwipeService)
-      .decide(newcomerId, mia?.userId ?? "", "like");
-    expect(result.response.match).not.toBeNull();
-  });
+      const mia = await app
+        .get(AuthService)
+        .findAccount(DEMO_USERS[0]?.email ?? "");
+      const result = await app
+        .get(SwipeService)
+        .decide(newcomerId, mia?.userId ?? "", "like");
+      expect(result.response.match).not.toBeNull();
+    },
+    SEED_TIMEOUT_MS,
+  );
 });

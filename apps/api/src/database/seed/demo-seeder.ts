@@ -35,9 +35,18 @@ export class DemoOnboarding {
     for (const assessment of demo.assessments) {
       await this.levelForm.submit(userId, toRequest(assessment));
     }
-    if (await this.profiles.hasProfile(userId)) return;
-    const photo = await createDemoPhoto(demo.displayName.charAt(0), demo.color);
-    await this.profiles.create(userId, demo.displayName, photo);
+    if (!(await this.profiles.hasProfile(userId))) {
+      const photo = await createDemoPhoto(
+        demo.displayName.charAt(0),
+        demo.color,
+      );
+      await this.profiles.create(userId, demo.displayName, photo);
+    }
+    await this.profiles.update(userId, {
+      strengthText: demo.strengthText,
+      seekingFocus: demo.seekingFocus,
+      seekingText: demo.seekingText,
+    });
   }
 }
 

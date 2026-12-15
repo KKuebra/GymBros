@@ -1,3 +1,5 @@
+import { DEMO_CROWD } from "./demo-data";
+
 // Fake data only: invented captions, generated images.
 
 export interface DemoPost {
@@ -10,7 +12,7 @@ export interface DemoPost {
 }
 
 /** Posted for "today" every time the seed or `demo:refresh-posts` runs. */
-export const DEMO_POSTS: readonly DemoPost[] = [
+const CORE_POSTS: readonly DemoPost[] = [
   {
     email: "mia@demo.gymbros.local",
     headline: "LEG DAY",
@@ -47,4 +49,9 @@ export const DEMO_POSTS: readonly DemoPost[] = [
     caption: "Brusttag im Pulse Studio.",
     color: "#577590",
   },
+];
+
+export const DEMO_POSTS: readonly DemoPost[] = [
+  ...CORE_POSTS,
+  ...DEMO_CROWD.posts,
 ];

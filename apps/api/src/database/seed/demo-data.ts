@@ -1,4 +1,10 @@
-import type { SportId, TrainingGoal, TrainingLevel } from "@gymbro/shared";
+import type {
+  SeekingFocus,
+  SportId,
+  TrainingGoal,
+  TrainingLevel,
+} from "@gymbro/shared";
+import { buildCrowd } from "./demo-crowd";
 
 // Fake data only: invented gyms and people, no real persons or places.
 
@@ -40,6 +46,9 @@ export interface DemoUser {
   readonly likesEveryone: boolean;
   readonly assessments: readonly DemoAssessment[];
   readonly goals: readonly TrainingGoal[];
+  readonly strengthText: string | null;
+  readonly seekingFocus: readonly SeekingFocus[];
+  readonly seekingText: string | null;
 }
 
 /** Answers as scores per regular question; the seeder turns them into answer ids. */
@@ -58,7 +67,7 @@ const GYM_MITTE = SEED_GYMS[0] as SeedGym;
 /** The one demo gym that is not part of Wellpass. */
 const GYM_PULSE = SEED_GYMS[2] as SeedGym;
 
-export const DEMO_USERS: readonly DemoUser[] = [
+const CORE_USERS: readonly DemoUser[] = [
   {
     email: "mia@demo.gymbros.local",
     displayName: "Mia",
@@ -70,6 +79,9 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { sportId: "endurance", disciplineId: "running", scores: [1, 1, 2] },
     ],
     goals: ["general_fitness", "weight_loss"],
+    strengthText: "Kniebeugen, Grundlagen",
+    seekingFocus: [{ sportId: "endurance", disciplineId: "running" }],
+    seekingText: "Lauf-Partner für entspannte Runden",
   },
   {
     email: "jonas@demo.gymbros.local",
@@ -79,6 +91,9 @@ export const DEMO_USERS: readonly DemoUser[] = [
     likesEveryone: true,
     assessments: [{ sportId: "bodybuilding", scores: [3, 3, 3] }],
     goals: ["muscle_gain", "competition_prep"],
+    strengthText: "Hypertrophie, Ernährung",
+    seekingFocus: [{ sportId: "bodybuilding", disciplineId: null }],
+    seekingText: "Spotter für schwere Brusttage",
   },
   {
     email: "lena@demo.gymbros.local",
@@ -91,6 +106,9 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { sportId: "endurance", disciplineId: "running", scores: [3, 3, 3] },
     ],
     goals: ["endurance", "weight_loss"],
+    strengthText: "Boxen, Technik",
+    seekingFocus: [{ sportId: "endurance", disciplineId: null }],
+    seekingText: "Ich kann boxen, brauche dich für Ausdauer",
   },
   {
     email: "tim@demo.gymbros.local",
@@ -103,6 +121,9 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { sportId: "bodybuilding", scores: [2, 2, 2] },
     ],
     goals: ["muscle_gain", "strength"],
+    strengthText: null,
+    seekingFocus: [{ sportId: "powerlifting", disciplineId: null }],
+    seekingText: null,
   },
   {
     email: "sophie@demo.gymbros.local",
@@ -114,6 +135,9 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { sportId: "endurance", disciplineId: "mixed", scores: [2, 2, 2] },
     ],
     goals: ["endurance", "mobility"],
+    strengthText: "Ausdauer, Beweglichkeit",
+    seekingFocus: [],
+    seekingText: "Gemeinsam locker trainieren",
   },
   {
     email: "leon@demo.gymbros.local",
@@ -126,6 +150,9 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { sportId: "powerlifting", scores: [1, 1, 2] },
     ],
     goals: ["general_fitness"],
+    strengthText: null,
+    seekingFocus: [{ sportId: "martial", disciplineId: "boxing" }],
+    seekingText: "Sparring mit Kopfschutz, gern Anfänger",
   },
   {
     email: "emma@demo.gymbros.local",
@@ -138,6 +165,12 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { sportId: "endurance", disciplineId: "cycling", scores: [2, 2, 3] },
     ],
     goals: ["muscle_gain", "weight_loss"],
+    strengthText: "Radfahren, Intervalle",
+    seekingFocus: [
+      { sportId: "bodybuilding", disciplineId: null },
+      { sportId: "hyrox", disciplineId: null },
+    ],
+    seekingText: "Hyrox-Vorbereitung zu zweit",
   },
   {
     email: "noah@demo.gymbros.local",
@@ -151,5 +184,16 @@ export const DEMO_USERS: readonly DemoUser[] = [
       { sportId: "fitness", scores: [1, 2, 3], followUp: null },
     ],
     goals: ["strength"],
+    strengthText: "Bankdrücken",
+    seekingFocus: [],
+    seekingText: null,
   },
+];
+
+/** The generated demo users (about 70, varied sports, levels and texts) and their posts. */
+export const DEMO_CROWD = buildCrowd(SEED_GYMS);
+
+export const DEMO_USERS: readonly DemoUser[] = [
+  ...CORE_USERS,
+  ...DEMO_CROWD.users,
 ];

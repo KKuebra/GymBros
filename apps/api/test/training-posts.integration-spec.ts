@@ -72,6 +72,9 @@ describe("training posts: day lock, visibility, image access (integration)", () 
         { sportId: "martial", disciplineId: "boxing", scores: [1, 1, 1] },
       ],
       goals: [],
+      strengthText: null,
+      seekingFocus: [],
+      seekingText: null,
     };
     await app.get(DemoOnboarding).complete(outcome.userId, demo);
     const session = await http()
