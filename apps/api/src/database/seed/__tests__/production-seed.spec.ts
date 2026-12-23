@@ -37,6 +37,11 @@ describe("production gyms", () => {
     expect(new Set(keys).size).toBe(keys.length);
   });
 
+  it("passes the production guard with the real list", () => {
+    expect(PRODUCTION_GYMS.length).toBeGreaterThan(0);
+    expect(() => assertNoPlaceholder(PRODUCTION_GYMS)).not.toThrow();
+  });
+
   it("is refused in production while the placeholder is still in the list", () => {
     const gyms = [
       { name: PLACEHOLDER_GYM_NAME, locationLabel: "x", isWellpass: false },
