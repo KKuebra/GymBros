@@ -27,8 +27,8 @@ const { expo } = JSON.parse(
 ) as { expo: ExpoConfig };
 
 describe("app.json", () => {
-  it("AC-16 names the app GymBros with slug gymbro", () => {
-    expect(expo.name).toBe("GymBros");
+  it("AC-16 names the app GymBro with slug gymbro", () => {
+    expect(expo.name).toBe("GymBro");
     expect(expo.slug).toBe("gymbro");
   });
 

@@ -24,7 +24,7 @@ describe("app configuration, tester checks", () => {
     const { exp } = getConfig(appRoot, { skipSDKVersionRequirement: true });
 
     expect(exp).toMatchObject({
-      name: "GymBros",
+      name: "GymBro",
       slug: "gymbro",
       userInterfaceStyle: "dark",
       platforms: ["ios", "android"],

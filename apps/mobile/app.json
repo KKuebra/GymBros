@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "GymBros",
+    "name": "GymBro",
     "slug": "gymbro",
     "scheme": "gymbro",
     "version": "0.1.0",
@@ -28,7 +28,8 @@
         "expo-image-picker",
         {
           "cameraPermission": "GymBros braucht die Kamera, damit du ein Trainingsfoto aufnehmen kannst.",
-          "photosPermission": "GymBros braucht Zugriff auf deine Fotos, damit du ein Profilbild und Trainingsfotos auswählen kannst."
+          "photosPermission": "GymBros braucht Zugriff auf deine Fotos, damit du ein Profilbild und Trainingsfotos auswählen kannst.",
+          "microphonePermission": false
         }
       ],
       "@react-native-community/datetimepicker"

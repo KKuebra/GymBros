@@ -83,10 +83,11 @@ Checked against [eas.json](https://docs.expo.dev/eas/json/) and the installed SD
   `apps/mobile/app.config.ts` receives it as `config` and adds `ios.bundleIdentifier` and
   `android.package` from one constant `APP_IDENTIFIER`. It is listed in `tsconfig.json`
   `include`, otherwise typed ESLint fails with "not found by the project service".
-- **Placeholders (replace before the first build):** `APP_IDENTIFIER` in `app.config.ts`
-  (`de.replacewithname.gymbros`; permanent after the first upload) and
-  `build.production.env.EXPO_PUBLIC_API_BASE_URL` in `eas.json`
-  (`https://api.REPLACE-WITH-DOMAIN.de`). Both pass validation, so nothing fails if forgotten.
+- **Identifiers (decided 2026-12-23):** `APP_IDENTIFIER` in `app.config.ts` is
+  `de.korkmazapps.gymbro` (permanent after the first upload; Kübra can veto before it) and
+  `build.production.env.EXPO_PUBLIC_API_BASE_URL` in `eas.json` is `https://api.gymbro.korkmaz-apps.de`.
+  Display name is the working title "GymBro" (`app.json`, pinned in `test/app-config*.test.ts`); user-visible
+  copy in i18n and permission texts still says "GymBros".
 - **API URL per profile:** `preview` extends `production`, so it inherits the https URL
   (release JS has `__DEV__ = false`, which rejects http). `development` sets none: a dev-client
   build loads its JS from Metro, which reads the local `.env` (LAN http URL, `__DEV__ = true`).
@@ -101,9 +102,9 @@ Checked against [eas.json](https://docs.expo.dev/eas/json/) and the installed SD
   The splash still uses `logo.jpeg` (pinned by `test/app-config.test.ts`).
 - **Not done:** `expo-dev-client` is not installed, so the `development` profile cannot yet build
   a dev client (needs approval). `eas init` (writes `owner`, `extra.eas.projectId`) and
-  `submit.production` details are left to Kübra. `expo-image-picker` adds the Android
-  `RECORD_AUDIO` permission by default (visible in `expo config`); the app records no audio,
-  so `microphonePermission: false` in the plugin options would drop it (not changed here).
+  `submit.production` details are left to Kübra.
+- **RECORD_AUDIO:** `expo-image-picker` option `microphonePermission: false` turns the permission into a
+  manifest `tools:node="remove"` entry (checked with `npx expo config --type introspect`; `--json` no longer lists it).
 
 ## Routing gaps to know
 
