@@ -2,17 +2,16 @@
 # Shared helpers for the GymBro server scripts. Sourced, never executed.
 # Nothing here prints secret values.
 
-readonly GYMBRO_DIR="${GYMBRO_DIR:-/opt/gymbro}"
+readonly GYMBRO_DIR="${GYMBRO_DIR:-$HOME/apps/gymbro}"
 readonly GYMBRO_PROJECT="${GYMBRO_PROJECT:-gymbro}"
+# The shared reverse proxy of the host (compose project `proxy`, never edited by GymBro).
+# shellcheck disable=SC2034  # used by the scripts that source this file
+readonly PUBLISH_SITE="${GYMBRO_PUBLISH_SITE:-/opt/proxy/bin/publish-site}"
 readonly COMPOSE_LABEL_PROJECT="com.docker.compose.project"
 readonly COMPOSE_LABEL_SERVICE="com.docker.compose.service"
 
 log() { printf '%s\n' "$*"; }
 fail() { printf 'ERROR: %s\n' "$*" >&2; exit 1; }
-
-require_root() {
-  [ "$(id -u)" -eq 0 ] || fail "run as root (or with sudo)."
-}
 
 # Prints the value of KEY from an env file without its surrounding single quotes.
 env_get() {
@@ -56,4 +55,10 @@ find_container() {
 newest_file() {
   local dir="$1" pattern="$2"
   find "$dir" -maxdepth 1 -type f -name "$pattern" | sort | tail -n 1
+}
+
+# Name of the external proxy network: PROXY_NETWORK from the environment or .env, default "proxy".
+proxy_network_name() {
+  local name="${PROXY_NETWORK:-$(env_get "$GYMBRO_DIR/.env" PROXY_NETWORK)}"
+  printf '%s' "${name:-proxy}"
 }

@@ -1,13 +1,15 @@
-# Production on one Hetzner Cloud server (docs/architecture.md §5).
+# Production on the existing netcup server (docs/architecture.md §5).
 # Not deployed yet. No registry: the image is built on the Mac, shipped with
 # `docker save | ssh docker load` and tagged with the git SHA (API_IMAGE).
-# Release: docker compose -f docker-compose.prod.yml up -d
-# Values come from infra/.env (copy of .env.example, never committed).
+# Release: docker compose -p gymbro -f docker-compose.prod.yml up -d
+# Values come from .env next to this file (copy of .env.example, never committed).
 #
-# Networks: `edge` (Caddy <-> API, outbound access for SMTP) and `backend`
-# (internal: no route to the internet; API, migrate, PostgreSQL).
-# Only Caddy publishes ports. The API must stay unpublished: it trusts exactly
-# one proxy hop for X-Forwarded-For.
+# TLS and routing belong to the shared Caddy of the host (compose project `proxy`).
+# GymBro runs no Caddy and publishes NO ports: the API joins the external `proxy`
+# network under the alias `gymbro-api` and is published through
+# infra/proxy/site.caddy (see infra/README.md). The shared Caddy is the single
+# proxy hop the API trusts for X-Forwarded-For. PostgreSQL is only on the
+# internal `backend` network.
 
 x-logging: &logging
   driver: json-file
@@ -20,60 +22,35 @@ x-logging: &logging
 x-api-environment: &api-environment
   NODE_ENV: production
   PORT: 3000
-  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in infra/.env}
-  CODE_HMAC_SECRET: ${CODE_HMAC_SECRET:?set CODE_HMAC_SECRET in infra/.env}
+  JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+  CODE_HMAC_SECRET: ${CODE_HMAC_SECRET:?set CODE_HMAC_SECRET in .env}
   MAIL_TRANSPORT: smtp
-  SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST in infra/.env}
+  SMTP_HOST: ${SMTP_HOST:?set SMTP_HOST in .env}
   SMTP_PORT: ${SMTP_PORT:-587}
-  SMTP_USER: ${SMTP_USER:?set SMTP_USER in infra/.env}
-  SMTP_KEY: ${SMTP_KEY:?set SMTP_KEY in infra/.env}
+  SMTP_USER: ${SMTP_USER:?set SMTP_USER in .env}
+  SMTP_KEY: ${SMTP_KEY:?set SMTP_KEY in .env}
   MAIL_FROM: ${MAIL_FROM:-GymBros <no-reply@${DOMAIN}>}
   MEDIA_ROOT: /data/media
   AUTH_RATE_LIMIT: ${AUTH_RATE_LIMIT:-10}
   AUTH_RATE_WINDOW_SECONDS: ${AUTH_RATE_WINDOW_SECONDS:-60}
 
 services:
-  caddy:
-    image: caddy:2
-    restart: unless-stopped
-    logging: *logging
-    environment:
-      DOMAIN: ${DOMAIN:?set DOMAIN in infra/.env}
-    ports:
-      - "80:80"
-      - "443:443"
-      - "443:443/udp"
-    volumes:
-      - ./Caddyfile:/etc/caddy/Caddyfile:ro
-      - ./site:/srv/site:ro
-      - caddy_data:/data
-      - caddy_config:/config
-    networks: [edge]
-    healthcheck:
-      # Caddy's admin API listens on 127.0.0.1 inside the container only.
-      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2019/config/"]
-      interval: 30s
-      timeout: 5s
-      retries: 3
-      start_period: 10s
-    depends_on:
-      api:
-        condition: service_healthy
-
   api:
-    image: ${API_IMAGE:?set API_IMAGE in infra/.env}
+    image: ${API_IMAGE:?set API_IMAGE in .env}
     pull_policy: never
     restart: unless-stopped
     logging: *logging
     environment:
       <<: *api-environment
       # The restricted role from postgres-init: no DDL, no superuser.
-      DATABASE_URL: postgresql://${APP_DB_USER:-gymbro_app}:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in infra/.env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in infra/.env}
-    expose:
-      - "3000"
+      DATABASE_URL: postgresql://${APP_DB_USER:-gymbro_app}:${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}
     volumes:
       - media:/data/media
-    networks: [edge, backend]
+    networks:
+      proxy:
+        # Unique name on the shared network: other projects must not collide with it.
+        aliases: [gymbro-api]
+      backend:
     healthcheck:
       test:
         [
@@ -94,13 +71,13 @@ services:
   # the database owner. The seed refuses to run while the placeholder gym is
   # still in apps/api/src/database/seed/gyms.production.ts.
   migrate:
-    image: ${API_IMAGE:?set API_IMAGE in infra/.env}
+    image: ${API_IMAGE:?set API_IMAGE in .env}
     pull_policy: never
     restart: "no"
     logging: *logging
     environment:
       <<: *api-environment
-      DATABASE_URL: postgresql://${POSTGRES_USER:?set POSTGRES_USER in infra/.env}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in infra/.env}
+      DATABASE_URL: postgresql://${POSTGRES_USER:?set POSTGRES_USER in .env}:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/${POSTGRES_DB:?set POSTGRES_DB in .env}
     command: ["sh", "-c", "npm run db:migrate:deploy && npm run db:seed:gyms"]
     networks: [backend]
     depends_on:
@@ -112,12 +89,12 @@ services:
     restart: unless-stopped
     logging: *logging
     environment:
-      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in infra/.env}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in infra/.env}
-      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in infra/.env}
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:?set POSTGRES_DB in .env}
       # Used by postgres-init/10-app-role.sh on the first start only.
       APP_DB_USER: ${APP_DB_USER:-gymbro_app}
-      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in infra/.env}
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?set APP_DB_PASSWORD in .env}
     volumes:
       # PostgreSQL 18 images keep data below /var/lib/postgresql/18/docker.
       - pgdata:/var/lib/postgresql
@@ -129,14 +106,42 @@ services:
       timeout: 5s
       retries: 10
 
+  # Nightly pg_dump and media archive into ./backups (bind mount, owned by the
+  # SSH user so the files can be copied off the server without root). Runs as
+  # that user (BACKUP_UID/BACKUP_GID from .env). A systemd timer or cron job
+  # would need root or a missing package on this host.
+  backup:
+    image: postgres:18
+    restart: unless-stopped
+    logging: *logging
+    user: "${BACKUP_UID:?set BACKUP_UID in .env}:${BACKUP_GID:?set BACKUP_GID in .env}"
+    entrypoint: ["/scripts/backup-loop.sh"]
+    environment:
+      GYMBRO_DIR: /gymbro
+      GYMBRO_BACKUP_DIR: /backups
+      GYMBRO_MEDIA_DIR: /media
+      PGHOST: postgres
+      PGUSER: ${POSTGRES_USER:?set POSTGRES_USER in .env}
+      PGPASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+      PGDATABASE: ${POSTGRES_DB:?set POSTGRES_DB in .env}
+    volumes:
+      - ./scripts:/scripts:ro
+      - ./backups:/backups
+      - media:/media:ro
+    networks: [backend]
+    depends_on:
+      postgres:
+        condition: service_healthy
+
 networks:
-  edge:
+  # Created and owned by the shared proxy stack; GymBro only joins it.
+  proxy:
+    name: ${PROXY_NETWORK:-proxy}
+    external: true
   backend:
     # No route to the outside; PostgreSQL is only reachable from API and migrate.
     internal: true
 
 volumes:
-  caddy_data:
-  caddy_config:
   pgdata:
   media:

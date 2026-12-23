@@ -7,6 +7,29 @@
 > **for the test group only**. Written by the software-architect on 2026-12-15; prices and store
 > rules checked that day (sources at the end). Team work runs as fast prototype work outside clan.
 
+**Status 2026-12-20:** Apple Developer access granted (2.1 account part done), team start approved. T1, T2, T3, T4,
+T5, T6, T9, T10 are done (committed on `feat/prototype`). Open: T7, T8, T11 (nice-to-have) and the placeholders
+(domain, app ID, gyms, privacy page data).
+
+**Status 2026-12-23:** T7 and T8 are implemented (`infra/scripts/`, runbook in [infra/README.md](../../../infra/README.md)),
+validated locally only (shellcheck, `compose config`, smoke run behind a throwaway Caddy, backup and restore check); not yet run
+on the server.
+**Decision 2026-12-23 (Kübra):** server is her existing netcup VPS (instead of Hetzner CPX12; no cloud firewall, no
+automatic backups), `DOMAIN=gymbro.korkmaz-apps.de`, API at `api.gymbro.korkmaz-apps.de`, mail sender domain
+`korkmaz-apps.de`. The server already runs a shared Caddy (compose project `proxy`) for several projects, and the SSH user
+`kuebra` has no root or sudo. This changes T5, T7 and T8 (details in `infra/README.md`):
+- **T5:** no own Caddy and no published ports. The API joins the external Docker network `proxy` (alias `gymbro-api`), the
+  site config `infra/proxy/site.caddy` is published with `/opt/proxy/bin/publish-site gymbro <dir>`; the `Caddyfile` is gone.
+- **T7:** everything runs as `kuebra` in `~/apps/gymbro`; no Docker install, no ufw change, no SSH or OS hardening. Target is
+  the SSH alias `netcup`.
+- **T8:** no systemd timer (needs root). A `backup` container in the compose project runs the dump daily at 03:30 UTC into
+  `~/apps/gymbro/backups`; copies must still be pulled off the server by hand.
+- Preconditions for Kübra: DNS `A` records, removing the netcup "Mail Block" (SMTP), real gyms in the seed file.
+
+**Decision 2026-12-20 (Kübra):** the display name for the test group is the working title "GymBro". The final public
+name is open and can change later (store name and display name change with the next build). Exact spelling (GymBro vs
+GymBros) is not confirmed yet; this document and the code still use "GymBros" in places.
+
 Fixed by Kübra: Hetzner CPX12 Helsinki, Docker Compose with Caddy + API + PostgreSQL 18; Brevo free
 plan with an own `.de` domain; EAS Build free plan + TestFlight + Play testing track; at most
 20 EUR/month gross; no libraries beyond the [stack ADR](../decisions/2026-12-09-tech-stack.md);
@@ -24,7 +47,7 @@ accessibility is not a requirement.
 | G6 | CORS | `configure-app.ts` does not enable CORS. The native app sends no `Origin`, so no CORS is needed; browsers stay blocked. | no change |
 | G7 | Demo seed in production | `npm run db:seed` (`database/seed/seed.ts`) seeds 3 demo gyms **and** 80 demo users with the shared password `Demo-Passwort-1`, plus demo posts. `demo:like-back` and `demo:refresh-posts` are in the image too. Nothing stops them under `NODE_ENV=production`. Real gyms are not seeded anywhere. | **must** (gym-only seed, demo scripts refuse production) |
 | G8 | Migrations on deploy | The one-shot `migrate` service in `infra/docker-compose.prod.yml` runs `npm run db:migrate:deploy` before the API. Fine; it must also run the gym seed and be verified in the built image (Prisma 7 reads `prisma.config.ts`). | must (verify only) |
-| G9 | Caddy routes | `infra/Caddyfile` proxies only `/v1/*`. Images are served under `/v1/media/{id}` and `/v1/training-posts/{id}/image` (`modules/media/domain/photo.ts`), so they are covered. `/docs` is off in production (`main.ts`). Missing: a page for the privacy notice (needed by both stores, see 2.6). | must (privacy page) |
+| G9 | Caddy routes | `infra/proxy/site.caddy` (formerly `infra/Caddyfile`) proxies only `/v1/*`. Images are served under `/v1/media/{id}` and `/v1/training-posts/{id}/image` (`modules/media/domain/photo.ts`), so they are covered. `/docs` is off in production (`main.ts`). Missing: a page for the privacy notice (needed by both stores, see 2.6). | must (privacy page) |
 | G10 | Rate limits | No throttler in the prototype (`api.md` "Not in the prototype"). Public endpoints `POST /v1/accounts`, `/v1/accounts/email-verification[/code]`, `/v1/auth/sessions` are open on the internet: anyone can burn Brevo's 300 mails/day or load the 2 vCPUs with Argon2 hashes. `@nestjs/throttler` is approved in the ADR. Behind Caddy the API also needs `trust proxy` to see the client IP. | **must** |
 | G11 | Backup | Nothing exists. Minimum: Hetzner Backups (daily, 7 slots; covers database volume and photos) plus a nightly `pg_dump` for a consistent database copy. | **must** (restore test: nice-to-have) |
 | G12 | Firewall and server hardening | Nothing exists. Docker-published ports bypass `ufw`, so use the Hetzner Cloud Firewall (inbound 22, 80, 443 TCP, 443 UDP). SSH keys only, automatic security updates. | **must** |
@@ -62,6 +85,15 @@ Start 2.1 and 2.2 first: identity checks have the longest lead time.
   data safety, content rating, target audience 18+).
 
 ### 2.3 Domain and DNS
+- **A domain is required even for the test group:** iOS App Transport Security needs HTTPS for the API (Caddy gets
+  the Let's Encrypt certificate only for a domain), Brevo needs domain authentication for reliable delivery, and
+  TestFlight external testing asks for a privacy policy URL.
+- **Domain and server may come from different providers** (e.g. domain at INWX or Strato, server at Hetzner). Connect
+  them with A-records for `@` and `api` plus Brevo's DNS records. Buying the domain at Hetzner works but has no real
+  advantage.
+- **Choose neutral values:** the domain and the bundle ID / package name are practically permanent and independent of
+  the app name. Use a domain based on the owner's name and an ID like `de.<ownername>.gymbro`, so a later rename of the
+  app does not touch either.
 - Register one `.de` domain (about 5 EUR/year at common registrars, e.g.
   [INWX](https://www.inwx.de/en/de-domain); check the renewal price, not only the first year).
   Use the registrar's DNS.
@@ -74,6 +106,11 @@ Start 2.1 and 2.2 first: identity checks have the longest lead time.
 | `@` | TXT | `brevo-code:…` (from Brevo) |
 | `brevo1._domainkey`, `brevo2._domainkey` | CNAME | DKIM values from Brevo |
 | `_dmarc` | TXT | DMARC value Brevo suggests (e.g. `v=DMARC1; p=none; rua=mailto:<your address>`) |
+
+### 2.2a Things that need neither name nor domain
+App Store Connect agreements (Business), Google Play Console account (identity check can take days), Expo account,
+Hetzner account and server (needs only the IP), Brevo account, gym list, tester emails (Apple IDs / Gmail), personal
+data for the privacy page.
 
 ### 2.4 Hetzner account and server
 - Create an account; create one server: **CPX12, location Helsinki (HEL1)**, 9.99 EUR net
@@ -114,7 +151,7 @@ Start 2.1 and 2.2 first: identity checks have the longest lead time.
 | Server IP, domain, bundle IDs, gym list (name, city, Wellpass yes/no) | in chat or the doc, not secret |
 | SSH access | your own key on the server (2.4); agents run on your Mac. Any human helper sends you their **public** key; you add it. Never share a private key. |
 | Database password, `JWT_SECRET`, `CODE_HMAC_SECRET` | generated **on the server** by the bootstrap script (T7); they never leave it |
-| Brevo SMTP key | you run `ssh root@<ip>` and `/opt/gymbro/set-secret.sh SMTP_KEY` (T7; reads the value hidden, writes `infra/.env`, mode 600). If someone must receive it: a one-time, expiring share of your password manager, never chat |
+| Brevo SMTP key | you run `ssh -t netcup apps/gymbro/scripts/set-secret.sh SMTP_KEY` (T7; reads the value hidden, writes `~/apps/gymbro/.env`, mode 600). If someone must receive it: a one-time, expiring share of your password manager, never chat |
 | Apple signing | stays in EAS (2.7) |
 | Google upload | first `.aab` uploaded by you in Play Console (download from the EAS build page); no service-account key needed for the test group |
 
@@ -128,10 +165,10 @@ Size: XS < 1 h, S ≈ half a day, M ≈ one day. "Kübra" in Depends = input fro
 | T2 | backend | **Production seed.** `db:seed:gyms` upserts only gyms from a data file (`apps/api/src/database/seed/gyms.production.ts`, real gyms from Kübra; matched by name + city, no ids). `db:seed`, `demo:like-back`, `demo:refresh-posts` exit non-zero under `NODE_ENV=production`; so does `db:seed:gyms` while the placeholder entry is still in the file. Test for the guard. Done 2026-12-15. | data file: Kübra (2.8) | S |
 | T3 | backend | **Rate limits.** `@nestjs/throttler` (approved, in-memory) per IP on the public account and session endpoints; `429` as RFC 9457 problem with `Retry-After`; `app.set("trust proxy", 1)` for Caddy. Integration test: 429 after the limit. | – | S |
 | T4 | infra | **Dockerfile fix.** Copy `packages/shared/package.json` and `dist/` into the runtime stage; `mkdir -p /data/media && chown node:node`; build with `--platform linux/amd64`; smoke run with the local compose (health, migrate, photo upload). | – | S |
-| T5 | infra | **Prod compose and env.** API env `JWT_SECRET`, `CODE_HMAC_SECRET`, `MAIL_TRANSPORT=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_KEY`, `MAIL_FROM=GymBros <no-reply@<domain>>`, `MEDIA_ROOT=/data/media`; named volume `media` at `/data/media`; `migrate` runs `db:migrate:deploy` then `db:seed:gyms`; `pull_policy: never` with a local image tag; log rotation (`max-size: 10m`, `max-file: 3`); update `.env.example` and `infra/README.md` (no registry). | T1, T2, T4 | S |
+| T5 | infra | **Prod compose and env.** (netcup update 2026-12-23: no own Caddy, joins the shared `proxy` network, see status above.) API env `JWT_SECRET`, `CODE_HMAC_SECRET`, `MAIL_TRANSPORT=smtp`, `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_KEY`, `MAIL_FROM=GymBros <no-reply@<domain>>`, `MEDIA_ROOT=/data/media`; named volume `media` at `/data/media`; `migrate` runs `db:migrate:deploy` then `db:seed:gyms`; `pull_policy: never` with a local image tag; log rotation (`max-size: 10m`, `max-file: 3`); update `.env.example` and `infra/README.md` (no registry). | T1, T2, T4 | S |
 | T6 | infra | **Caddy + privacy page.** Keep `api.<domain>` → `/v1/*`; apex `<domain>` serves static `infra/site/` (privacy notice in German, deletion contact). Draft the text for Kübra (2.6). | – | S |
-| T7 | infra | **Server bootstrap and deploy scripts.** `infra/scripts/bootstrap.sh` (run once over SSH: SSH password login off, `unattended-upgrades`, Docker check, `/opt/gymbro`, generate DB password and app secrets into `.env` if missing, install `set-secret.sh`); `deploy.sh` on the Mac (build amd64 image tagged with the git SHA, `docker save \| ssh docker load`, copy compose/Caddyfile/site, `docker compose up -d`, wait for `https://api.<domain>/v1/health`). | T5, T6, server (2.4) | M |
-| T8 | infra | **Backup.** Nightly cron `pg_dump -Fc` into `/opt/gymbro/backups`, keep 7, timed before the Hetzner backup window; one restore check into a throw-away `postgres:18` container with row counts. | T7 | S |
+| T7 | infra | **Server bootstrap and deploy scripts.** (netcup update 2026-12-23: runs as the SSH user in `~/apps/gymbro`, no root, publishes the site via the shared proxy's `publish-site`; no SSH hardening.) `infra/scripts/bootstrap.sh` (run once over SSH: SSH password login off, `unattended-upgrades`, Docker check, `/opt/gymbro`, generate DB password and app secrets into `.env` if missing, install `set-secret.sh`); `deploy.sh` on the Mac (build amd64 image tagged with the git SHA, `docker save \| ssh docker load`, copy compose/Caddyfile/site, `docker compose up -d`, wait for `https://api.<domain>/v1/health`). | T5, T6, server (2.4) | M |
+| T8 | infra | **Backup.** (netcup update 2026-12-23: a `backup` container instead of cron or a systemd timer, no root.) Nightly cron `pg_dump -Fc` into `/opt/gymbro/backups`, keep 7, timed before the Hetzner backup window; one restore check into a throw-away `postgres:18` container with row counts. | T7 | S |
 | T9 | frontend | **EAS and app config.** `eas.json` with profile `production` (`distribution: store`, `env.EXPO_PUBLIC_API_BASE_URL=https://api.<domain>`, `autoIncrement`, `cli.appVersionSource: remote`) and a `submit.production` profile; `app.json`: `ios.bundleIdentifier`, `android.package`, `version` `0.1.0`, `ios.config.usesNonExemptEncryption: false`, `icon` (1024 px PNG, no transparency) and Android `adaptiveIcon` made from `assets/logo.jpeg`; `eas init` writes `owner` and `projectId`. `eas-cli` via `npx`, not added to `package.json`. | Kübra: 2.7, bundle IDs, domain | S |
 | T10 | backend | **Delete-user script** (nice-to-have, but needed once the first tester asks): `ops:delete-user -- <email>` removes the account, its rows and media files; refuses without `--confirm`. Covers GDPR deletion requests and "forgot password" (delete, register again). | T2 | S |
 | T11 | frontend | Link to the privacy page and a feedback mail address on the profile screen (nice-to-have). | T6 | XS |
@@ -240,14 +277,19 @@ throw-away restore-test server: cents.
 
 ## 7. Open decisions for Kübra
 
-1. **Domain name** (`<name>.de`) and **bundle ID / package name** (recommended: reverse domain, e.g.
-   `de.<name>.gymbros`; cannot be changed after the first upload).
+1. **Domain name** (`<name>.de`) and **bundle ID / package name** (recommended: neutral, owner-based reverse domain, e.g.
+   `de.<ownername>.gymbro`; cannot be changed after the first upload). Also open: display spelling GymBro vs GymBros.
 2. **Gym list** for the seed: which gym(s), city, Wellpass yes/no.
 3. **Android track:** internal testing only (fast, recommended for the group) or also start the closed
    test now to prepare a later launch (recommended only if a public launch is planned in Q1).
 4. **Test data at launch:** wipe the database before a public launch (recommended) or keep tester accounts.
 5. **D25 follow-up:** update `docs/architecture.md` §5 and the backlog to record that the test group is
    hosted before M5 (recommended, small doc task after this plan is approved).
+
+## 8. Name check before a final public name (not legal advice)
+
+Check: domain (denic.de); trademarks in DPMAregister and TMview, filtered to DE/EU, status registered or filed, Nice
+classes 9, 42, 45 and possibly 41; app stores. The Unternehmensregister does not show trademarks.
 
 ## Sources (checked 2026-12-15)
 

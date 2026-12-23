@@ -1,0 +1,54 @@
+# GymBro site for the shared Caddy (compose project `proxy`), published with
+# /opt/proxy/bin/publish-site gymbro <dir> by scripts/publish-site.sh.
+# __DOMAIN__ is replaced by that script (the shared Caddy has no DOMAIN variable).
+# The published directory also carries site/ (the static privacy notice).
+# Snippet names are global in the shared Caddy, so they carry the gymbro_ prefix.
+
+(gymbro_security_headers) {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Frame-Options "DENY"
+		-Server
+	}
+}
+
+(gymbro_log) {
+	log {
+		output file /data/gymbro-access.log {
+			roll_size 10MiB
+			roll_keep 5
+			roll_keep_for 168h
+		}
+	}
+}
+
+# Static site: privacy notice for the test group. No external resources.
+__DOMAIN__ {
+	encode zstd gzip
+	import gymbro_security_headers
+	import gymbro_log
+	header Content-Security-Policy "default-src 'none'; style-src 'self' 'unsafe-inline'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'"
+
+	root * /etc/caddy/sites/gymbro/site
+	try_files {path} {path}.html
+	file_server
+}
+
+# Only the versioned API is public (this includes the image routes under /v1);
+# /docs is disabled in production anyway. `gymbro-api` is the alias of the API
+# container on the shared `proxy` network (docker-compose.prod.yml), port 3000.
+api.__DOMAIN__ {
+	encode zstd gzip
+	import gymbro_security_headers
+	import gymbro_log
+
+	handle /v1/* {
+		reverse_proxy gymbro-api:3000
+	}
+
+	handle {
+		respond 404
+	}
+}

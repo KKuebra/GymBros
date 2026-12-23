@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Sets one value (e.g. SMTP_KEY) in the server .env. The value is read with hidden
 # input, never from argv or a pipe, so it stays out of history and process lists.
-# Usage on the server: /opt/gymbro/scripts/set-secret.sh SMTP_KEY
-#        from the Mac: ssh -t root@<host> /opt/gymbro/scripts/set-secret.sh SMTP_KEY
+# Usage on the server: ~/apps/gymbro/scripts/set-secret.sh SMTP_KEY
+#        from the Mac: ssh -t netcup apps/gymbro/scripts/set-secret.sh SMTP_KEY
 set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=lib/common.sh

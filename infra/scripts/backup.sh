@@ -1,34 +1,31 @@
 #!/usr/bin/env bash
-# Nightly backup on the server: PostgreSQL dump (custom format, as the database owner)
-# and a tar of the media volume, into $GYMBRO_DIR/backups. Keeps the newest 7 of each.
-# Started by the gymbro-backup systemd timer; safe to run by hand.
+# PostgreSQL dump (custom format, as the database owner) and a tar of the media volume,
+# into the backup directory. Keeps the newest 7 of each.
+# Runs inside the `backup` compose service (started daily by backup-loop.sh); run it by
+# hand with: docker exec gymbro-backup-1 /scripts/backup.sh
+# Connection settings come from the PG* variables of that service.
 set -euo pipefail
 SCRIPT_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)
 # shellcheck source=lib/common.sh
 . "$SCRIPT_DIR/lib/common.sh"
 
 readonly BACKUP_DIR="${GYMBRO_BACKUP_DIR:-$GYMBRO_DIR/backups}"
+readonly MEDIA_DIR="${GYMBRO_MEDIA_DIR:-/media}"
 readonly KEEP="${GYMBRO_BACKUP_KEEP:-7}"
-readonly MEDIA_VOLUME="${GYMBRO_PROJECT}_media"
 STAMP=$(date +%Y%m%d-%H%M%S)
 readonly STAMP
 
 dump_database() {
-  local postgres out="$BACKUP_DIR/db-$STAMP.dump"
-  postgres=$(find_container postgres)
-  [ -n "$postgres" ] || fail "no postgres container in project '$GYMBRO_PROJECT'. Is GymBro deployed?"
-  # The owner role and database come from the container's own environment.
-  docker exec "$postgres" sh -c 'pg_dump -Fc -U "$POSTGRES_USER" -d "$POSTGRES_DB"' >"$out.partial"
+  local out="$BACKUP_DIR/db-$STAMP.dump"
+  pg_dump -Fc >"$out.partial"
   mv "$out.partial" "$out"
   log "database dump: $(basename "$out")"
 }
 
 archive_media() {
-  local image out="$BACKUP_DIR/media-$STAMP.tar.gz"
-  docker volume inspect "$MEDIA_VOLUME" >/dev/null 2>&1 || { log "no media volume yet, skipping media."; return 0; }
-  image=$(docker inspect -f '{{.Config.Image}}' "$(find_container postgres)")
-  docker run --rm --network none -v "$MEDIA_VOLUME:/media:ro" -v "$BACKUP_DIR:/out" \
-    --entrypoint tar "$image" -czf "/out/media-$STAMP.tar.gz.partial" -C /media .
+  local out="$BACKUP_DIR/media-$STAMP.tar.gz"
+  [ -d "$MEDIA_DIR" ] || { log "no media directory, skipping media."; return 0; }
+  tar -czf "$out.partial" -C "$MEDIA_DIR" .
   mv "$out.partial" "$out"
   log "media archive: $(basename "$out")"
 }
@@ -40,10 +37,14 @@ rotate() {
   done
 }
 
+remove_partial_files() {
+  find "$BACKUP_DIR" -maxdepth 1 -type f -name '*.partial' -delete
+}
+
 main() {
   mkdir -p "$BACKUP_DIR"
-  chmod 700 "$BACKUP_DIR"
   umask 077
+  trap remove_partial_files EXIT
   dump_database
   archive_media
   rotate 'db-*.dump'
