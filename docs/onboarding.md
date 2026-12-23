@@ -44,6 +44,40 @@ NestJS packages). Running Jest outside them (`npx jest`, IDE runner) needs that 
 prefer `npm test -w @gymbro/api -- <pattern>`. Error messages and fixes:
 [`shared/knowledge/api-jest-esm-nestjs.md`](shared/knowledge/api-jest-esm-nestjs.md).
 
+### Restart local dev after pulling new changes
+
+Assumes the first-time setup above is done. Root `.env` sets `COMPOSE_PROJECT_NAME=proto-mobile`
+and `POSTGRES_PORT=5433`.
+
+```sh
+cd ~/orca/projects/GymBro                       # repo root
+docker start proto-mobile-postgres-1            # dev database
+npm install                                     # picks up new packages (e.g. @nestjs/throttler, nodemailer)
+npm run build -w @gymbro/api                    # prebuild also builds @gymbro/shared
+npm run db:migrate:deploy -w @gymbro/api        # safe; "No pending migrations" is fine
+npm run start:dev -w @gymbro/api                # node --watch dist/main.js; keep this terminal open
+```
+
+`start:dev` restarts on changes in `dist/`, so rebuild after code changes. Never delete the
+volume `proto-mobile_gymbro_pgdata` (it holds the dev data).
+
+In a new terminal, update the LAN IP when the Wi-Fi changed, then start the app and scan the QR
+code with Expo Go:
+
+```sh
+NEW_IP=$(ipconfig getifaddr en0); sed -i '' -E "s#//[0-9.]+:#//$NEW_IP:#" apps/mobile/.env
+cd apps/mobile && npx expo start -c
+```
+
+Troubleshooting:
+
+- `EADDRINUSE :::3000` on API start: an older API instance (old code) is still running. Check
+  `lsof -i :3000`. If the process is `node`, stop it with Ctrl+C in its terminal or
+  `kill <PID>`, then start again. Do not kill processes you do not recognise.
+- `npm warn EBADENGINE required node >=26, current v24`: the project targets Node 26. Node 24 has
+  worked locally so far; install Node 26 when convenient.
+- Prisma "Update available 7.x -> 8.0.0-rc" banner: ignore it. Upgrades only via ADR.
+
 ## 3. Find your way in the code (10 min)
 
 | You want to … | Look at |
