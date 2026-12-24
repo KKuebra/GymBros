@@ -100,6 +100,14 @@ Checked against [eas.json](https://docs.expo.dev/eas/json/) and the installed SD
 - **Icons:** `assets/icon.png` (1024 px, opaque, no alpha) and `assets/adaptive-icon.png`
   (transparent, on black `backgroundColor`) are cropped from `assets/logo.jpeg`, not new artwork.
   The splash still uses `logo.jpeg` (pinned by `test/app-config.test.ts`).
+- **Shared package in the cloud build (2026-12-24):** `packages/shared` exports only `dist/`
+  (gitignored), so the EAS builder has no `@gymbro/shared` and Metro fails with "Unable to resolve
+  `@gymbro/shared`". `apps/mobile/package.json` therefore has the
+  [npm hook](https://docs.expo.dev/build-reference/npm-hooks/) `eas-build-post-install`
+  (`npm run build:shared --prefix ../..`), which runs after install/prebuild/pods and before
+  "Bundle JavaScript". The Expo docs do not state the hook's working directory; it is read from
+  the app's `package.json`, so the script goes to the repo root with `--prefix ../..`.
+  (The monorepo guide suggests `postinstall` instead; the EAS-only hook avoids rebuilding on every local install.)
 - **Not done:** `expo-dev-client` is not installed, so the `development` profile cannot yet build
   a dev client (needs approval). `eas init` (writes `owner`, `extra.eas.projectId`) and
   `submit.production` details are left to Kübra.

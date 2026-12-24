@@ -8,7 +8,8 @@
     "lint": "eslint . && tsc --noEmit",
     "typecheck": "tsc --noEmit",
     "test": "jest",
-    "build": "expo export --platform ios --platform android"
+    "build": "expo export --platform ios --platform android",
+    "eas-build-post-install": "npm run build:shared --prefix ../.."
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
