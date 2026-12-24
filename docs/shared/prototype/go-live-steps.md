@@ -5,8 +5,10 @@
 
 **Stand:** Apple-Developer-Zugang ist freigeschaltet (Schritt 1), Team-Start ist freigegeben (Schritt 2).
 Code-Aufgaben T1, T2, T3, T4, T5, T6, T9, T10 sind fertig (committed auf `feat/prototype`).
-T7 (Bootstrap/Deploy-Skripte) und T8 (Backups) sind seit 2026-12-23 als Skripte fertig (Server: dein netcup-VPS mit dem gemeinsamen Caddy, Domain `gymbro.korkmaz-apps.de`; lokal geprüft, noch nicht auf dem Server gelaufen). Offen: T11 (Datenschutz-Link in der App, nice-to-have) und die Platzhalter
+T7 (Bootstrap/Deploy-Skripte) und T8 (Backups) sind seit 2026-12-23 als Skripte fertig (Server: dein netcup-VPS mit dem gemeinsamen Caddy, Domain `gymbro.korkmaz-apps.de`; lokal geprüft, noch nicht auf dem Server gelaufen). **Stand 2026-12-24:** Server ist seit 2026-12-23 deployt (Health OK); der erste iOS-Build ist am 2026-12-24 in App Store Connect hochgeladen. Offen: T11 (Datenschutz-Link in der App, nice-to-have) und die Platzhalter
 (Domain, App-ID, Gyms, Daten der Datenschutzseite).
+
+**Entscheidung 2026-12-24 (Kübra):** iOS-Testgruppe über TestFlight **externes Testen mit öffentlichem Link** (Freunde sollen ihn weiterleiten). Das ersetzt die frühere Regel „kein öffentlicher Link, nur Personen, die Kübra kennt“. Der Link bekommt ein Tester-Limit (Empfehlung 100) und lässt sich jederzeit deaktivieren. Folge: es gibt noch keine Melden-/Blockieren-Funktion; ein Nutzer wird per `ops:delete-user` entfernt.
 
 **Entscheidung 2026-12-20:** Anzeigename der App für die Testgruppe ist der Arbeitstitel „GymBro“. Der endgültige
 öffentliche Name ist offen und kann sich später ändern (Store-Name und Anzeigename wechseln mit dem nächsten Build).
@@ -100,4 +102,4 @@ Danach wöchentlich die Backups auf den Mac ziehen: `rsync -av --delete netcup:a
 
 ## Danach
 
-Testerinnen und Tester einladen: iOS per E-Mail über TestFlight, Android per E-Mail-Liste und Opt-in-Link, nur Personen, die Kübra persönlich kennt (kein öffentlicher Link).
+Testerinnen und Tester einladen: iOS über TestFlight mit öffentlichem Link (Tester-Limit 100, Link abschaltbar; Entscheidung 2026-12-24), Android per E-Mail-Liste und Opt-in-Link.

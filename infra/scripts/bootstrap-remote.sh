@@ -7,6 +7,8 @@ set -euo pipefail
 
 INFRA_DIR=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 readonly INFRA_DIR
+# shellcheck source=lib/local-tar.sh
+. "$INFRA_DIR/scripts/lib/local-tar.sh"
 readonly DOMAIN_NAME="${1:-${DOMAIN:-}}"
 readonly TARGET="${2:-${GYMBRO_SSH:-netcup}}"
 
@@ -15,7 +17,7 @@ readonly TARGET="${2:-${GYMBRO_SSH:-netcup}}"
 [[ "${MAIL_FROM:-}" != *\'* ]] || { echo "ERROR: MAIL_FROM must not contain a single quote." >&2; exit 1; }
 
 remote_dir=$(ssh "$TARGET" 'mktemp -d')
-COPYFILE_DISABLE=1 tar -C "$INFRA_DIR" -czf - scripts .env.example | ssh "$TARGET" "tar -xzf - -C '$remote_dir'"
+tar_create -C "$INFRA_DIR" scripts .env.example | ssh "$TARGET" "tar -xzf - -C '$remote_dir'"
 
 mail_from_arg=""
 [ -z "${MAIL_FROM:-}" ] || mail_from_arg="MAIL_FROM='${MAIL_FROM}'"

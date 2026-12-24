@@ -10,6 +10,8 @@
 set -euo pipefail
 
 REPO_ROOT=$(git rev-parse --show-toplevel)
+# shellcheck source=lib/local-tar.sh
+. "$REPO_ROOT/infra/scripts/lib/local-tar.sh"
 readonly REPO_ROOT
 readonly TARGET="${1:-${GYMBRO_SSH:-netcup}}"
 readonly PROJECT=gymbro
@@ -57,7 +59,7 @@ copy_files() {
   echo "Copying compose file, site and scripts..."
   # Only directories of this project are replaced; .env and backups stay.
   remote "rm -rf '$REMOTE_DIR/site' '$REMOTE_DIR/proxy'"
-  COPYFILE_DISABLE=1 tar -C "$REPO_ROOT/infra" -czf - \
+  tar_create -C "$REPO_ROOT/infra" \
     docker-compose.prod.yml .env.example proxy site postgres-init scripts \
     | remote "tar -xzf - --no-same-owner -C '$REMOTE_DIR'"
   remote "chmod 755 '$REMOTE_DIR'/postgres-init/*.sh '$REMOTE_DIR'/scripts/*.sh"

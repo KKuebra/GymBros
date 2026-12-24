@@ -14,6 +14,14 @@ T5, T6, T9, T10 are done (committed on `feat/prototype`). Open: T7, T8, T11 (nic
 **Status 2026-12-23:** T7 and T8 are implemented (`infra/scripts/`, runbook in [infra/README.md](../../../infra/README.md)),
 validated locally only (shellcheck, `compose config`, smoke run behind a throwaway Caddy, backup and restore check); not yet run
 on the server.
+
+**Status 2026-12-24:** server deployed on 2026-12-23 (health check OK); first iOS build uploaded to App Store Connect on 2026-12-24.
+**Decision 2026-12-24 (Kübra):** iOS test group via TestFlight **external testing with a public link** (friends forward it).
+This replaces the earlier rule "testers by email only, no public link, only people Kübra knows" (section 4 step 7 and section 6).
+Limits: tester limit on the link (recommended: 100) and the link can be disabled in App Store Connect at any time.
+Consequence: there is no report or block feature yet, so strangers can reach the app; the measure is the tester limit, disabling
+the link if needed, and removing a user by hand with `ops:delete-user` (T10). Privacy page filled with the operator data on the
+same day (netcup, Brevo, TestFlight, retention 7 days for backups and proxy access logs).
 **Decision 2026-12-23 (Kübra):** server is her existing netcup VPS (instead of Hetzner CPX12; no cloud firewall, no
 automatic backups), `DOMAIN=gymbro.korkmaz-apps.de`, API at `api.gymbro.korkmaz-apps.de`, mail sender domain
 `korkmaz-apps.de`. The server already runs a shared Caddy (compose project `proxy`) for several projects, and the SSH user
@@ -228,7 +236,7 @@ the API port must not be published to the internet, otherwise `X-Forwarded-For` 
    `eas submit -p ios`. In App Store Connect → TestFlight: create an **internal group** (Kübra) and test;
    then an **external group**, fill in test information (beta app description, feedback email,
    contact, sign-in data of the review account, privacy URL) and submit the build to
-   **Beta App Review**. After approval, add testers **by email** (no public link). Testers install the
+   **Beta App Review**. After approval, enable a **public link** with a tester limit (recommended 100; decision 2026-12-24; the link can be disabled again) or add testers by email. Testers install the
    **TestFlight** app and accept the invitation from the email.
    ([Apple: invite external testers](https://developer.apple.com/help/app-store-connect/test-a-beta-version/invite-external-testers))
 8. **Android:** team runs `eas build -p android --profile production`; Kübra uploads the `.aab` in Play
@@ -266,7 +274,7 @@ throw-away restore-test server: cents.
 |---|---|---|
 | **Apple Beta App Review** for external testers: the first build of a version gets a full review; Apple may reject for missing account deletion (5.1.1(v)), UGC without report/block (1.2) or an empty app | review risk accepted | complete review account, people in the deck (Kübra + 1–2 testers onboarded first), review note "closed, invite-only test group of one gym"; if rejected: add a deletion request path (mail) and answer the reviewer; TestFlight builds expire after 90 days (general Apple rule, not re-checked on 2026-12-15; rebuild in time) |
 | **Google closed-test rule** (12 testers × 14 days) | yes: internal testing is enough for the group | start the closed track in parallel only if a public launch is planned; only Android testers with a Google account count |
-| **No moderation** (report, block, auto-hide) | **yes**, only with invite-only distribution (TestFlight by email, Play email list), testers known personally, Kübra removes content/accounts on request (T10) | **not** acceptable: public TestFlight link, open Play track, strangers, any public promotion |
+| **No moderation** (report, block, auto-hide) | **accepted by Kübra on 2026-12-24 for the TestFlight public link** with a tester limit (100); Android stays an email list; Kübra removes accounts on request with `ops:delete-user` (T10) | disable the link if strangers show up; **not** acceptable: open Play track, any public promotion |
 | **No legal texts** (terms draft, no imprint) | yes, with a short privacy notice (T6) and a tester info that this is a test and data is deleted afterwards | **not** acceptable for a public launch: B-15/B-17 stay Must |
 | **No password reset, no in-app deletion** | yes, by hand: delete the account (T10), tester registers again | document in the tester info |
 | Open sign-up API on the internet | yes with T3 rate limits and only the real gym seeded | watch Brevo's daily count |
