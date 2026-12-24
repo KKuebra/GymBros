@@ -4,7 +4,10 @@
     "slug": "gymbro",
     "scheme": "gymbro",
     "version": "0.1.0",
-    "platforms": ["ios", "android"],
+    "platforms": [
+      "ios",
+      "android"
+    ],
     "orientation": "default",
     "userInterfaceStyle": "dark",
     "splash": {
@@ -39,6 +42,16 @@
       "adaptiveIcon": {
         "foregroundImage": "./assets/adaptive-icon.png",
         "backgroundColor": "#000000"
+      }
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "projectId": "4e615688-a901-4895-a932-c591573bed87"
       }
     }
   }
