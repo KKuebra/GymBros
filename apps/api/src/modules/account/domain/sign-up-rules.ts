@@ -1,5 +1,7 @@
-import { CURRENT_TERMS_VERSION } from "@gymbro/shared";
 import type { FieldError } from "@gymbro/shared";
+import { checkTermsVersion } from "./terms-rules";
+
+export { checkTermsVersion };
 
 const MINIMUM_AGE_YEARS = 18;
 const ISO_DATE = /^(\d{4})-(\d{2})-(\d{2})$/;
@@ -40,16 +42,6 @@ export function checkBirthDate(
   // ISO dates compare as text; the 18th birthday is the same month/day 18 years later.
   const eighteenthBirthday = `${String(birth.year + MINIMUM_AGE_YEARS).padStart(4, "0")}-${String(birth.month).padStart(2, "0")}-${String(birth.day).padStart(2, "0")}`;
   return eighteenthBirthday <= today ? undefined : "UNDERAGE";
-}
-
-/** Error code for the accepted terms version, or `undefined` when it is current. */
-export function checkTermsVersion(
-  version: string,
-): FieldError["code"] | undefined {
-  if (version === CURRENT_TERMS_VERSION) return undefined;
-  return version.trim() === ""
-    ? "TERMS_NOT_ACCEPTED"
-    : "TERMS_VERSION_OUTDATED";
 }
 
 export interface SignUpFacts {

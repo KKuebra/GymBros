@@ -1,3 +1,4 @@
+import { CURRENT_TERMS_VERSION } from "@gymbro/shared";
 import {
   checkBirthDate,
   checkSignUpRules,
@@ -33,15 +34,22 @@ describe("checkBirthDate", () => {
 
 describe("checkTermsVersion", () => {
   it("accepts the current version", () => {
+    expect(checkTermsVersion(CURRENT_TERMS_VERSION)).toBeUndefined();
+  });
+
+  it("accepts the legacy version of the TestFlight build", () => {
     expect(checkTermsVersion("2026-12-draft")).toBeUndefined();
   });
 
-  it("reports an old version as outdated", () => {
-    expect(checkTermsVersion("2025-01")).toBe("TERMS_VERSION_OUTDATED");
-  });
+  it.each(["2025-01", "abc", "2027-02"])(
+    "reports %p as outdated",
+    (version) => {
+      expect(checkTermsVersion(version)).toBe("TERMS_VERSION_OUTDATED");
+    },
+  );
 
-  it("reports an empty value as not accepted", () => {
-    expect(checkTermsVersion("  ")).toBe("TERMS_NOT_ACCEPTED");
+  it.each(["", "  "])("reports %p as not accepted", (version) => {
+    expect(checkTermsVersion(version)).toBe("TERMS_NOT_ACCEPTED");
   });
 });
 

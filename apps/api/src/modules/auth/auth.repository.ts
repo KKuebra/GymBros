@@ -75,6 +75,30 @@ export class AuthRepository {
     });
   }
 
+  async findTermsVersion(userId: string): Promise<string | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { termsVersion: true },
+    });
+    return user?.termsVersion ?? null;
+  }
+
+  /**
+   * Stores the accepted version and time in one statement; `false` when the
+   * row already holds `version` (the time then stays, also under concurrency).
+   */
+  async recordTermsAcceptance(
+    userId: string,
+    version: string,
+    now: Date,
+  ): Promise<boolean> {
+    const result = await this.prisma.user.updateMany({
+      where: { id: userId, termsVersion: { not: version } },
+      data: { termsVersion: version, termsAcceptedAt: now },
+    });
+    return result.count === 1;
+  }
+
   async insertRefreshToken(token: NewRefreshToken): Promise<void> {
     await this.prisma.refreshToken.create({ data: token });
   }

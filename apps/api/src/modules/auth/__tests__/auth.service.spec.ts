@@ -88,3 +88,38 @@ describe("AuthService.refresh", () => {
     expect(repository.revokeFamily).toHaveBeenCalledWith("family-1", NOW);
   });
 });
+
+describe("AuthService.recordTermsAcceptance", () => {
+  function setupTerms(changed: boolean) {
+    const repository = {
+      recordTermsAcceptance: jest.fn().mockResolvedValue(changed),
+    };
+    const service = new AuthService(
+      repository as unknown as AuthRepository,
+      {} as TokenService,
+      new FixedClock(),
+    );
+    return { service, repository };
+  }
+
+  it("writes the version with the clock's time when it differs", async () => {
+    const { service, repository } = setupTerms(true);
+
+    await expect(
+      service.recordTermsAcceptance("user-1", "terms-v2"),
+    ).resolves.toBe(true);
+    expect(repository.recordTermsAcceptance).toHaveBeenCalledWith(
+      "user-1",
+      "terms-v2",
+      NOW,
+    );
+  });
+
+  it("reports no change when the version is already stored", async () => {
+    const { service } = setupTerms(false);
+
+    await expect(
+      service.recordTermsAcceptance("user-1", "terms-v2"),
+    ).resolves.toBe(false);
+  });
+});

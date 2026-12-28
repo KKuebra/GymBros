@@ -7,6 +7,7 @@ import { AccountRepository } from "./account.repository";
 import { AccountService } from "./account.service";
 import { OnboardingService } from "./onboarding.service";
 import { SignUpPolicy } from "./sign-up-policy";
+import { TermsService } from "./terms.service";
 import { CodeStore } from "./code-store";
 import { VerificationService } from "./verification.service";
 import { MeController } from "./me.controller";
@@ -20,6 +21,7 @@ import { MeController } from "./me.controller";
     CodeStore,
     OnboardingService,
     SignUpPolicy,
+    TermsService,
     VerificationService,
   ],
 })

@@ -130,6 +130,20 @@ export class AuthService {
     return this.repository.markEmailVerified(userId, this.clock.now());
   }
 
+  /** Stored terms version of the user, `null` when the user does not exist. */
+  getTermsVersion(userId: string): Promise<string | null> {
+    return this.repository.findTermsVersion(userId);
+  }
+
+  /** Records the accepted terms version now; `false` when it was already stored. */
+  recordTermsAcceptance(userId: string, version: string): Promise<boolean> {
+    return this.repository.recordTermsAcceptance(
+      userId,
+      version,
+      this.clock.now(),
+    );
+  }
+
   startSession(userId: string): Promise<TokenPair> {
     return this.tokens.startSession(userId);
   }
