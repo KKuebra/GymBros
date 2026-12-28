@@ -1,6 +1,6 @@
 # Styleguide — GymBros
 
-Status: **v1.11 (2026-12-15)**. Base approved by Kübra on 2026-12-09 (decisions in section 9).
+Status: **v1.12 (2026-12-28)**. Base approved by Kübra on 2026-12-09 (decisions in section 9).
 v1.9 sets section 12 to pure design variant A "Fullbleed", chosen by Kübra on 2026-12-15 (no mix with
 variant B), and amends section 4 rule 6. v1.11 aligns section 12 with the prototype (scrolling deck card,
 `expo-linear-gradient` approved, own chat bubbles yellow).
@@ -421,7 +421,7 @@ installed glyph map on 2026-12-15.
 | Tab Swipen | `layers-outline` (active `layers`) | 24 |
 | Tab Community | `people-outline` (active `people`) | 24 |
 | Tab Chats | `chatbubble-ellipses-outline` (active `chatbubble-ellipses`) | 24 |
-| Tab Geliked | `heart-outline` (active `heart`) | 24 |
+| Tab Anfragen (was Geliked) | `barbell-outline` (active `barbell`), **no heart**; do not use `fitness`, its glyph is a heart with a pulse line (v1.12) | 24 |
 | Tab Profil | `person-outline` (active `person`) | 24 |
 | Retry in error state | `refresh` | 20 |
 
@@ -516,6 +516,22 @@ Do not use `opacity` on a parent view for the scrim (it would also fade the text
 | molecule | SportBadge, GoalItem, FilterChip, SeekPill, LikedTile | **new**, variant A |
 | organism | SwipeCard, ProfileDetail, FilterBar, SwipeTutorial, MatchDialog, LikedGrid, TabBar | **new**, variant A (feature level first; promote when a second feature needs it) |
 
+### 12.5 App-Store-release additions (v1.12, preview `docs/features/app-store-release/preview/`)
+
+Wording and positioning (discovery "Positioning"): the product name is **GymBro** (not GymBros) in every
+screen text; the tab "Geliked" becomes **"Anfragen" / "Requests"** with a non-heart icon (12.2) and the count badge of
+open requests; the words "like", "match" and "Geliked" are not used in UI text. All values below use existing tokens, **no new colour or token**.
+
+| Component | Rule |
+|---|---|
+| Swipe button captions | the round ✕ and ✓ buttons get a visible caption below (`font 14 / 600`, `text.primary`): "Überspringen" / "Lass uns trainieren" (EN "Skip" / "Let's train"); width 140, icon circle stays 68 |
+| `atom/Tag` (status pill) | height 28, `radius.pill`, text 14 / 700 plus icon 16; filled `accent` + black text = positive ("Zugesagt"), outline `border.control` = neutral ("Wartet auf Antwort"), outline `status.warning` = needs attention ("Wartet auf Freigabe") |
+| `organism/ActionSheet` | `surface.raised`, top radius 20, centred caption 14 `text.secondary`, rows 52 high with 24 icon + 16 / 600 label, destructive row in `status.error`, last row "Abbrechen"; scrim `overlay.dim` |
+| `organism/ConfirmDialog` | `surface.raised`, `radius.l`, title 20 / 700, text names the consequence, destructive button (`status.error` fill) above the secondary "Abbrechen" |
+| `organism/Toast` | `surface.raised`, 1.5 px `border.strong`, check icon in `status.success`, text 16 / 600; bottom, 16 above the tab bar; disappears after 4 s, never the only place for an error |
+| Danger row in lists | `status.error` text and chevron, separated from other rows by 24 px, never directly next to a primary action |
+| Preview-only markers | dashed `border.control` box "optional (Should)" is a preview annotation, not a product element |
+
 ## Changelog
 
 - 2026-12-09 v0.1: colour tokens, contrast pairs, yellow rule, typography direction, icon draft.
@@ -542,3 +558,4 @@ Do not use `opacity` on a parent view for the scrim (it would also fade the text
   gradient stops, photo dots, tutorial overlay and halves, hint pill, match dim) get token names in
   the 12.1 table, so the app theme stays the only place for colour values. No visual change.
 - 2026-12-15 v1.11: styleguide aligned with the prototype and Kübra's decisions of 2026-12-15. Own chat bubbles stay yellow filled with black text (replaces the outline rule). `expo-linear-gradient` approved (ADR addendum), `PhotoScrim` uses it; stacked-View fallback no longer the default. Deck card (12.3) scrolls vertically in place (photo with overlay, then `ProfileBody`), swipe works at any scroll position with a direction lock, tap on the card opens nothing, ⓘ "Details ansehen" scrolls to the details, ✕/✓ below the card, tutorial hint "Nach unten scrollen: ganzes Profil ansehen"; full-screen `ProfileDetail` only from the Geliked / Mich geliked grids.
+- 2026-12-28 v1.12: App-Store release preview. Tab "Geliked" renamed "Anfragen" with a non-heart icon, product name GymBro, visible captions under the swipe buttons, Tag, ActionSheet, ConfirmDialog, Toast and danger-row rules (section 12.5). No new colour tokens. Awaiting Kübra's approval of the preview.

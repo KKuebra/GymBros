@@ -31,6 +31,14 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 - §8 [Decisions](architecture.md#8-decisions): ADR index.
 - §9 [Running costs, limits and risks](architecture.md#9-running-costs-limits-and-risks): monthly cost, capacity, levers, risk table (incl. push dependencies, EAS build quota, Google tester rule, public personal data, scaffold deviations).
 
+**[features/app-store-release/design.md](features/app-store-release/design.md)** — App Store release DE+TH: safety (report, block, moderation, deletion, terms), OSM gym catalog, country/time zone, DE/EN, review demo; API contract and ticket cut GB-027..GB-050 (draft 2026-12-28, waiting for Kübra). Feature ADRs in `features/app-store-release/decisions/` (OSM import, report storage and retention, review demo in a hidden gym).
+
+**[shared/decisions/2026-12-28-moderation-email-and-ops-scripts.md](shared/decisions/2026-12-28-moderation-email-and-ops-scripts.md)** — ADR: one email per report to Kübra, decisions via operator CLIs over SSH (`infra/scripts/ops.sh`), no admin app (proposed).
+
+**[shared/decisions/2026-12-28-gym-country-and-time-zone.md](shared/decisions/2026-12-28-gym-country-and-time-zone.md)** — ADR: country only on gyms, time zone from a per-country constant, Wellpass Germany only by CHECK, 18+ stays Berlin (proposed).
+
+**[shared/decisions/2026-12-28-app-language-and-user-locale.md](shared/decisions/2026-12-28-app-language-and-user-locale.md)** — ADR: app language DE/EN from the device (`expo-localization`, approval pending), `users.locale` for emails (proposed).
+
 **[shared/decisions/2026-12-11-mail-port-and-local-outbox.md](shared/decisions/2026-12-11-mail-port-and-local-outbox.md)** — ADR: `Mailer` port, local `.eml` file outbox in development until M5, SMTP (Brevo) from M5, fake mailer in tests (proposed, team under D15).
 
 **[shared/decisions/2026-12-11-access-token-session-check.md](shared/decisions/2026-12-11-access-token-session-check.md)** — ADR: the global auth guard checks the session (`sid`) on every request, so sign-out, password reset/change and deletion end access at once (proposed, team under D15).
@@ -78,6 +86,8 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 **[shared/knowledge/clan-run-evidence.md](shared/knowledge/clan-run-evidence.md)** — what headless clan phases cannot run, what `validate` covers, how to produce `evidence.md` in the validation container.
 
 **[shared/knowledge/variant-a-in-react-native.md](shared/knowledge/variant-a-in-react-native.md)** — how styleguide §12 variant A is built in the app: gradient scrim, theme tokens, sport/level/goal display helpers, swipe gesture, liked lists.
+
+**[shared/knowledge/google-places-pricing-and-terms.md](shared/knowledge/google-places-pricing-and-terms.md)** — Google Places API (New) prices, field-mask SKUs, session billing, EEA terms (only `place_id` storable), OSM/Nominatim/ODbL rules, gym coverage counts DE/TH (2026-12-28). Comparison: [features/app-store-release/gym-search-options.md](features/app-store-release/gym-search-options.md).
 
 ## Getting started
 

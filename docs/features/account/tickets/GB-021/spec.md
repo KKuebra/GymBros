@@ -5,7 +5,7 @@ type: feature
 area: frontend
 touched_services: [mobile]
 depends_on: [GB-007, GB-008]
-status: approved # approved under D15 (team decides Stage A; Kübra merges PRs), 2026-12-11
+status: superseded # superseded by GB-044 (docs/features/app-store-release/tickets/GB-044/spec.md), 2026-12-28
 ---
 
 # GB-021 — Settings: links, sign-out, change password, delete account

@@ -347,6 +347,14 @@ Recorded after acceptance; the decision itself is unchanged.
   - `expo-linear-gradient` — dark photo scrim for text on photos (styleguide §12, variant A).
     Official Expo package, works in Expo Go; install via `npx expo install`.
 
+## Addendum 2026-12-28 — expo-localization
+
+Recorded after acceptance; the decision itself is unchanged.
+
+- **Additional library approved by Kübra on 2026-12-28** (app, `apps/mobile`): `expo-localization`
+  — read the device language for the DE/EN app language. Official Expo package; install via
+  `npx expo install`. See [app language and user locale](2026-12-28-app-language-and-user-locale.md).
+
 ## Answered questions (revision 2, answered by Kübra on 2026-12-09)
 
 1. **Breached-password check (ASVS 5.0 6.2.12, level 2)** against Have I Been Pwned:

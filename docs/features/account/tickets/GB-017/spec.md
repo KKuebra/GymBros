@@ -5,7 +5,7 @@ type: feature
 area: backend
 touched_services: [api]
 depends_on: [GB-009, GB-013, GB-014, GB-016]
-status: approved # approved under D15 (team decides Stage A; Kübra merges PRs), 2026-12-11
+status: superseded # superseded by GB-034 (docs/features/app-store-release/tickets/GB-034/spec.md), 2026-12-28
 ---
 
 # GB-017 — Account deletion `POST /v1/me/deletion`

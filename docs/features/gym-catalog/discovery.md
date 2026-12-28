@@ -1,5 +1,13 @@
 status: parked (2026-12-17) – resume after the test-group launch
 
+> Note (2026-12-28): the core of this topic (OSM catalog import, gym search, missing gym) is taken
+> over by [app-store-release](../app-store-release/discovery.md), decision F (own OSM catalog for
+> DE and TH). Decision G there supersedes Q2 below: users may create a missing gym, usable at
+> once for the creator and visible to others after Kübra's approval. Wellpass is Germany only
+> and visible within the same country (E, H), which replaces the Wellpass part (Q1, option 1D
+> stays parked: multi-gym per user). This document stays as background; do not resume it as a
+> separate feature.
+
 # Discovery: Germany-wide gym catalog
 
 > Gate 1. Written by the product-owner on 2026-12-17 from Kübra's decisions of that day. Open
