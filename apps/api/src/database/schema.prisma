@@ -26,6 +26,8 @@ model User {
   ageConfirmedAt  DateTime  @map("age_confirmed_at") @db.Timestamptz()
   termsVersion    String    @map("terms_version")
   termsAcceptedAt DateTime  @map("terms_accepted_at") @db.Timestamptz()
+  /// Language of the mails: 'de' | 'en' (CHECK in the migration).
+  locale          String    @default("de")
   createdAt       DateTime  @default(now()) @map("created_at") @db.Timestamptz()
   updatedAt       DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
 
