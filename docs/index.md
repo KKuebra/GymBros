@@ -85,6 +85,8 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[shared/knowledge/api-jest-esm-nestjs.md](shared/knowledge/api-jest-esm-nestjs.md)** — API Jest with ESM-only NestJS 12: flag, `reflect-metadata` setup, `.js` mapper for the Prisma client, error messages and fixes.
 
+**[shared/knowledge/nestjs-throttler-rate-limits.md](shared/knowledge/nestjs-throttler-rate-limits.md)** — `@AuthRateLimit` vs. `@UserRateLimit`: how to apply it, guard order, `Retry-After` path, default-storage block pitfall, `ThrottlerGuard` subclass gotchas, testing with `Clock` and `trust proxy`.
+
 **[shared/knowledge/clan-run-evidence.md](shared/knowledge/clan-run-evidence.md)** — what headless clan phases cannot run, what `validate` covers, how to produce `evidence.md` in the validation container.
 
 **[shared/knowledge/variant-a-in-react-native.md](shared/knowledge/variant-a-in-react-native.md)** — how styleguide §12 variant A is built in the app: gradient scrim, theme tokens, sport/level/goal display helpers, swipe gesture, liked lists.
