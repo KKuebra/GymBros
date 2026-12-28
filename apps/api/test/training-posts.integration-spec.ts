@@ -47,7 +47,9 @@ describe("training posts: day lock, visibility, image access (integration)", () 
     return {
       id: randomUUID(),
       name: `${label} ${randomUUID()}`,
-      locationLabel: "Test",
+      city: "Test",
+      countryCode: "DE",
+      source: "curated",
       isWellpass: false,
     };
   }

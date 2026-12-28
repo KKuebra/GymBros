@@ -3,7 +3,8 @@
   "compilerOptions": {
     "rootDir": ".",
     "noEmit": true,
-    "types": []
+    // Jest globals for the specs in src/**/__tests__; the build config resets this.
+    "types": ["jest"]
   },
   "include": ["src"]
 }

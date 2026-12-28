@@ -42,6 +42,7 @@ model User {
   trainingGoals    TrainingGoal[]
   deckFilter       DeckFilter?
   trainingPosts    TrainingPost[]
+  createdGyms      Gym[]
 
   @@map("users")
 }
@@ -82,17 +83,30 @@ model OneTimeCode {
 
 // ---- gym list / membership ------------------------------------------------
 
+/// CHECKs (country, status, source, OSM pair, Wellpass = DE, lengths) and the partial indexes
+/// `gyms_created_by_user_id_idx` and `gyms_pending_dedupe_key` live only in the migration SQL.
 model Gym {
-  id            String   @id @db.Uuid
-  name          String
-  locationLabel String   @map("location_label")
-  isWellpass    Boolean  @default(false) @map("is_wellpass")
-  createdAt     DateTime @default(now()) @map("created_at") @db.Timestamptz()
-  updatedAt     DateTime @updatedAt @map("updated_at") @db.Timestamptz()
+  id              String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  name            String
+  city            String?
+  /// 'DE' | 'TH' (CountryCode in @gymbro/shared).
+  countryCode     String   @map("country_code")
+  /// 'active' | 'pending' | 'hidden'; `hidden` is sent as "active".
+  status          String   @default("active")
+  /// 'curated' | 'osm' | 'user'.
+  source          String
+  osmType         String?  @map("osm_type")
+  osmId           BigInt?  @map("osm_id")
+  isWellpass      Boolean  @default(false) @map("is_wellpass")
+  /// Personal data: set only while pending; never part of a response or log.
+  createdByUserId String?  @map("created_by_user_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 
+  createdBy   User?           @relation(fields: [createdByUserId], references: [id], onDelete: Cascade)
   memberships GymMembership[]
 
-  @@unique([name, locationLabel])
+  @@unique([osmType, osmId])
   @@map("gyms")
 }
 
@@ -104,7 +118,9 @@ model GymMembership {
   updatedAt   DateTime @updatedAt @map("updated_at") @db.Timestamptz()
 
   user User @relation(fields: [userId], references: [id], onDelete: Cascade)
-  gym  Gym? @relation(fields: [gymId], references: [id], onDelete: Restrict)
+  // NoAction (checked at statement end): deleting a user cascades to the membership and the
+  // user's pending gym in one statement; deleting a gym with members still fails.
+  gym  Gym? @relation(fields: [gymId], references: [id], onDelete: NoAction)
 
   @@index([gymId])
   @@map("gym_memberships")

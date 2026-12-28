@@ -20,7 +20,9 @@ describe("Wellpass without gym (D39, integration)", () => {
   const newGym = (label: string, isWellpass: boolean): SeedGym => ({
     id: randomUUID(),
     name: `${label} ${randomUUID()}`,
-    locationLabel: "Test",
+    city: "Test",
+    countryCode: "DE",
+    source: "curated",
     isWellpass,
   });
   const gymA = newGym("Wellpass Gym A", true);

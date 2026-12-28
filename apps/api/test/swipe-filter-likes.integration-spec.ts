@@ -136,7 +136,9 @@ describe("deck filter, training goals and likes (integration)", () => {
       data: {
         id: randomUUID(),
         name: `Filter Gym ${randomUUID()}`,
-        locationLabel: "Test",
+        city: "Test",
+        countryCode: "DE",
+        source: "curated",
       },
     });
     gymId = gym.id;

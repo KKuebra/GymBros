@@ -104,7 +104,9 @@ describe("discipline filter and profile texts (integration)", () => {
       data: {
         id: randomUUID(),
         name: `Profile Gym ${randomUUID()}`,
-        locationLabel: "Test",
+        city: "Test",
+        countryCode: "DE",
+        source: "curated",
       },
     });
     gymId = gym.id;

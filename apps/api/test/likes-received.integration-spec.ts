@@ -105,7 +105,9 @@ describe("received likes, 'Mich geliked' (integration)", () => {
       data: {
         id: randomUUID(),
         name: `${label} ${randomUUID()}`,
-        locationLabel: "Test",
+        city: "Test",
+        countryCode: "DE",
+        source: "curated",
       },
     });
     return gym.id;
