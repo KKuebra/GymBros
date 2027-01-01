@@ -271,6 +271,26 @@ describe("gym seed (integration)", () => {
     );
   });
 
+  it("fails instead of skipping a row that violates a CHECK (spec edge case)", async () => {
+    const tooLong: OsmGymRow = ["node", 5_000, "x".repeat(121), null, "DE"];
+
+    await expect(seeder.seed([], [tooLong])).rejects.toThrow();
+
+    expect(await prisma.gym.count()).toBe(0);
+  });
+
+  it("keeps a same-named OSM gym next to a club without OSM id (spec edge case)", async () => {
+    const name = CURATED_GYMS[2]?.name ?? "";
+    const sameName: OsmGymRow = ["node", 5_000, name, "München", "DE"];
+    await seeder.seed(FIXTURE_CLUBS, [sameName]);
+    const before = await readVersions();
+
+    await seeder.seed(FIXTURE_CLUBS, [sameName]);
+
+    expect(await prisma.gym.count({ where: { name } })).toBe(2);
+    expect(await readVersions()).toEqual(before);
+  });
+
   it("makes no HTTP request (AC-14)", async () => {
     const fetchSpy = jest.spyOn(globalThis, "fetch");
 
@@ -316,6 +336,19 @@ describe("gym seed (integration)", () => {
         clubsBefore.map(identity),
       );
       expect(await readMemberships()).toEqual(membershipsBefore);
+      expect(
+        (await readClubs()).map(({ name, osmType, osmId }) => ({
+          name,
+          osmType,
+          osmId,
+        })),
+      ).toEqual(
+        CURATED_GYMS.map(({ name, osm }) => ({
+          name,
+          osmType: osm?.type ?? null,
+          osmId: osm?.id.toString() ?? null,
+        })),
+      );
       expect(await prisma.gym.count({ where: { source: "osm" } })).toBe(
         rows.length - matched.length,
       );

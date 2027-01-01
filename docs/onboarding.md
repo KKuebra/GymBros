@@ -90,6 +90,7 @@ Troubleshooting:
 | add an environment variable | `apps/api/src/config/environment.ts` + `.env.example` |
 | add a feature module | `apps/api/src/modules/health/` as the smallest example; layers in `CLAUDE.md` |
 | change the database | `apps/api/src/database/schema.prisma`, then `npm run db:migrate:dev -w @gymbro/api -- --name <change>` |
+| change the gym catalog | `apps/api/src/database/seed/gyms.curated.ts` and `osm/gyms.osm.json`; load with `npm run build -w @gymbro/api && npm run db:seed:gyms -w @gymbro/api`; pitfalls in `docs/features/app-store-release/knowledge/osm-gym-import.md` |
 | share a type with the app | `packages/shared/src/index.ts` |
 | know why a lint rule fails | `eslint/team-rules.mjs` (limits and import boundaries) |
 | change the public website | `infra/site/`, then `npm run test:site`; rules in `docs/shared/knowledge/static-website.md` |

@@ -22,13 +22,14 @@ place that turns a DB row into the shared `Gym`?
 - **`created_by_user_id` is never selected** by the repository, so it cannot reach a response.
   Keep it that way when adding queries (privacy).
 - **`GET /v1/gyms` already filters `status = 'active'`** (plan decision, not in the spec), so
-  pending and hidden gyms never leak. GB-029 narrows it further to curated gyms. `findById` has
-  no status filter: a member must see their own pending or hidden gym.
+  pending and hidden gyms never leak. Since GB-028 it also filters `source = 'curated'`.
+  `findById` has no status filter: a member must see their own pending or hidden gym.
 - **No column default for `country_code` and `source`.** Every insert (seeders, importers,
   create endpoint) must set both. `status` defaults to `active`, `id` to `uuidv7()`.
 - **Seeder idempotence without the old unique key:** `(name, location_label)` is no longer unique
-  (OSM gyms may share it). `GymSeeder` finds by `name` + `city` + `source: "curated"`, then
-  updates or creates. GB-028 replaces it with the OSM loader.
+  (OSM gyms may share it). `GymSeeder` finds curated gyms by `name` + `city` +
+  `source: "curated"` and OSM gyms by `(osm_type, osm_id)`. Details and pitfalls:
+  [osm-gym-import.md](osm-gym-import.md).
 - **Pending dedupe:** `gyms_pending_dedupe_key` is unique on
   `(created_by_user_id, lower(name), lower(city), country_code) WHERE status = 'pending'`.
   A duplicate insert raises `23505`; GB-029 should map it to a clear RFC 9457 conflict.
@@ -48,4 +49,4 @@ place that turns a DB row into the shared `Gym`?
 - GB-027 spec, plan (decisions and implement notes), review notes 1 and 3
 - ADR 2026-12-28 gym-country-and-time-zone
 
-_Last confirmed: 2026-12-28 in GB-027_
+_Last confirmed: 2026-12-28 in GB-027; seeder and list filter updated 2027-01-01 in GB-028_

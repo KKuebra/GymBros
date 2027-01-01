@@ -97,6 +97,8 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[shared/knowledge/static-website.md](shared/knowledge/static-website.md)** — public site in `infra/site/`: Caddy URL→file mapping, CSP limits, DE/EN page pairs, how to add a page, `npm run test:site` and what it does not cover.
 
+**[features/app-store-release/knowledge/osm-gym-import.md](features/app-store-release/knowledge/osm-gym-import.md)** — gym catalog from OSM: Overpass pitfalls, taking a new snapshot, matching curated clubs, seed and build behaviour.
+
 ## Getting started
 
 **[onboarding.md](onboarding.md)** — productive in 30 minutes.

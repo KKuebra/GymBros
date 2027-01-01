@@ -44,6 +44,16 @@ Assert both `code` and `constraint`, so a test cannot pass because a *different*
 - The scratch users have no usable password, so check the read path through the service
   (`GymMembershipService.get`), and the HTTP shape in a separate supertest spec.
 
+**Scratch-database helper (since GB-028):** use `apps/api/test/support/scratch-database.ts`
+(`createScratchDatabase(prefix)`, `migrationNames()`, `applyMigration()`) instead of writing the
+steps above again.
+- Use it also for **bulk data** (example: `seed-gyms.integration-spec.ts`). The ticket database is
+  shared by all suites and kept between validation runs, so thousands of leftover rows break others.
+- If only Prisma is needed, skip the testing module and `process.env`:
+  `new PrismaService(new ConfigService<EnvironmentVariables, true>({ DATABASE_URL: database.url }))`.
+- To prove "the second run writes nothing", compare `xmin::text` per row before and after. It changes
+  on every write, even when the values stay the same.
+
 **TypeScript pitfall:** `client.query<Row>()` requires `Row` to satisfy pg's `QueryResultRow`
 (index signature). Declare row shapes as a `type` alias, not an `interface`; an interface fails
 type-checking.
@@ -57,4 +67,6 @@ type-checking.
 - GB-027 `plan.md` (test strategy, implement notes), the two specs named above
 - PostgreSQL error codes: https://www.postgresql.org/docs/current/errcodes-appendix.html
 
-_Last confirmed: 2026-12-28 in GB-027 (specs written; run evidence comes from Docker validation)_
+- GB-028 `plan.md` (test strategy), `evidence.md` (all integration specs pass)
+
+_Last confirmed: 2027-01-01 in GB-028_

@@ -69,11 +69,10 @@ Domain: `DOMAIN=gymbro.korkmaz-apps.de` (privacy page) and `api.gymbro.korkmaz-a
 
 **0. Before the first deploy**
 
-- The gym catalog must be committed. Create the snapshot once on a developer machine (needs internet, refuses
-  `NODE_ENV=production`): `npm ci && npm run osm:extract -w @gymbro/api`. Then match the curated clubs by hand with the
-  candidates the script prints, enter their OSM ids in `apps/api/src/database/seed/gyms.curated.ts` and commit both
-  files **before the first deploy**: an id added after its OSM row was loaded violates the unique key. If the seed
-  fails, the API never starts and `deploy.sh` stops with the migrate log.
+- Gym catalog: nothing to do. The OSM snapshot and the OSM ids of the curated clubs are committed. Run
+  `npm run osm:extract -w @gymbro/api` only to take a new snapshot on purpose (it overwrites the reviewed file); read
+  `docs/features/app-store-release/knowledge/osm-gym-import.md` first. If the seed fails, the API never starts and
+  `deploy.sh` stops with the migrate log.
 - DNS at the domain provider: `A` records `gymbro` and `api.gymbro` -> `202.61.237.139` (optional `AAAA` ->
   `2a03:4000:5c:5e8:e8db:89ff:fe49:3d1c`). The shared Caddy requests the certificates once DNS resolves.
 - netcup Server Control Panel: remove the firewall policy "netcup Mail Block" (SMTP is blocked by default). Without it the
