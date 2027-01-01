@@ -65,6 +65,17 @@ describe("MatchFoundScreen", () => {
     expect(screen.queryByText(SPORT_LINE)).toBeNull();
   });
 
+  it("AC-7 hides the line when the partner has no level answers", async () => {
+    mockApiRequest.mockImplementation(
+      answerApi({ ...answers, "GET /matches/m1": matchWith([]) }),
+    );
+    const queryClient = await renderWithProviders(<MatchFoundScreen />);
+
+    expect(await screen.findByText("LET'S TRAIN!")).toBeTruthy();
+    await settleQueries(queryClient);
+    expect(screen.queryByText(SPORT_LINE)).toBeNull();
+  });
+
   it("AC-7 hides the line when the own levels cannot be loaded", async () => {
     mockApiRequest.mockImplementation(
       answerApi({ ...answers, [OWN_LEVELS]: new Error("offline") }),
