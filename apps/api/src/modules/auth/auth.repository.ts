@@ -103,6 +103,14 @@ export class AuthRepository {
     });
   }
 
+  async findPasswordHash(userId: string): Promise<string | null> {
+    const user = await this.prisma.user.findUnique({
+      where: { id: userId },
+      select: { passwordHash: true },
+    });
+    return user?.passwordHash ?? null;
+  }
+
   async findTermsVersion(userId: string): Promise<string | null> {
     const user = await this.prisma.user.findUnique({
       where: { id: userId },

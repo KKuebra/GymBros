@@ -44,15 +44,16 @@ Assert both `code` and `constraint`, so a test cannot pass because a *different*
 - The scratch users have no usable password, so check the read path through the service
   (`GymMembershipService.get`), and the HTTP shape in a separate supertest spec.
 
-**Scratch-database helper (since GB-028):** use `apps/api/test/support/scratch-database.ts`
-(`createScratchDatabase(prefix)`, `migrationNames()`, `applyMigration()`) instead of writing the
-steps above again.
-- Use it also for **bulk data** (example: `seed-gyms.integration-spec.ts`). The ticket database is
-  shared by all suites and kept between validation runs, so thousands of leftover rows break others.
-- If only Prisma is needed, skip the testing module and `process.env`:
-  `new PrismaService(new ConfigService<EnvironmentVariables, true>({ DATABASE_URL: database.url }))`.
-- To prove "the second run writes nothing", compare `xmin::text` per row before and after. It changes
-  on every write, even when the values stay the same.
+**Rollback tests** (GB-034, `account-deletion-errors.integration-spec.ts`, AC-11):
+- To prove a real rollback, make the **last** statement of the transaction fail in PostgreSQL
+  instead of mocking Prisma: a temporary trigger that raises an exception, limited with
+  `WHEN (OLD.id = '<test row id>'::uuid)` so other rows are unaffected. Drop trigger and function
+  in `finally`; they would otherwise stay in the shared database.
+
+**Movable clock with real database time** (GB-034, `test/support/deletion-test-app.ts`):
+- If a flow mixes the injected `Clock` with the database's `now()`, use real time plus an offset. A
+  frozen clock falls behind `now()`. JWT expiry uses real time, so advancing the clock does not
+  expire access tokens.
 
 **TypeScript pitfall:** `client.query<Row>()` requires `Row` to satisfy pg's `QueryResultRow`
 (index signature). Declare row shapes as a `type` alias, not an `interface`; an interface fails
@@ -70,4 +71,5 @@ type-checking.
 
 - GB-028 `plan.md` (test strategy), `evidence.md` (all integration specs pass)
 
-_Last confirmed: 2027-01-01 in GB-028_
+_Last confirmed: 2026-12-28 in GB-027 (specs written; run evidence comes from Docker validation);
+rollback and clock sections: 2027-01-01 in GB-034_

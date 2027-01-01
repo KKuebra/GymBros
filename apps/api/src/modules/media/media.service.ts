@@ -65,4 +65,9 @@ export class MediaService {
     await this.repository.delete(mediaId);
     await this.storage.remove(media.ownerUserId, mediaId);
   }
+
+  /** Removes all files of a deleted user; the rows are already gone by cascade. */
+  removeAllOfUser(ownerId: string): Promise<void> {
+    return this.storage.removeOwner(ownerId);
+  }
 }

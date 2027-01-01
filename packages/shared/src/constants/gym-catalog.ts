@@ -11,10 +11,6 @@ export const COUNTRY_TIME_ZONES = {
   TH: "Asia/Bangkok",
 } as const satisfies Record<CountryCode, string>;
 
-/** Languages of the app and of the mails to a user (ADR 2026-12-28). */
-export const SUPPORTED_LOCALES = ["de", "en"] as const;
-export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
-
 /** Gym search: minimum and maximum query length, maximum number of results. */
 export const GYM_SEARCH_QUERY_MIN = 3;
 export const GYM_SEARCH_QUERY_MAX = 60;

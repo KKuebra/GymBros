@@ -220,6 +220,10 @@ the API port must not be published to the internet, otherwise `X-Forwarded-For` 
 | `npm run ops:delete-user -w @gymbro/api -- <email> --dry-run` | shows what would go (counts and user id, never the e-mail) |
 | `npm run ops:delete-user -w @gymbro/api -- <email> --confirm` | deletes the account, its rows, its matches (with the chat of the other person) and the photo folder `MEDIA_ROOT/<userId>/` |
 
+After `ops:delete-user … --confirm`, check the output for `media_cleanup_failed userId=<id>`. The
+command still prints "Deleted …" and exits 0, but the photos are left: remove `MEDIA_ROOT/<id>/` by
+hand. The CLI writes no `account_deleted` log event; keep its output line if you need a record.
+
 ## 4. Run order
 
 1. **Kübra decides** (section 7): domain name, bundle IDs, gym list. Starts 2.1 Apple and 2.2 Google.
