@@ -173,6 +173,19 @@ export class AuthService {
     );
   }
 
+  /**
+   * Checks the current password of a signed-in user, exactly as sign-in does;
+   * `null` when the user does not exist.
+   */
+  async verifyUserPassword(
+    userId: string,
+    password: string,
+  ): Promise<boolean | null> {
+    const passwordHash = await this.repository.findPasswordHash(userId);
+    if (passwordHash === null) return null;
+    return verifyPassword(password, passwordHash);
+  }
+
   startSession(userId: string): Promise<TokenPair> {
     return this.tokens.startSession(userId);
   }

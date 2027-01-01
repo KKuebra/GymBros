@@ -2,24 +2,14 @@ import "reflect-metadata";
 import { Module } from "@nestjs/common";
 import { NestFactory } from "@nestjs/core";
 import { AppConfigModule } from "../../config/app-config.module";
+import { AccountDeletionModule } from "../../modules/account/account-deletion.module";
+import { AccountDeletionService } from "../../modules/account/account-deletion.service";
 import { DatabaseModule } from "../database.module";
 import { parseDeleteUserArgs } from "./delete-user-args";
-import { UserDeleter } from "./user-deleter";
-import type { DeletionSummary } from "./user-deleter";
+import { runDeleteUser } from "./run-delete-user";
 
-@Module({
-  imports: [AppConfigModule, DatabaseModule],
-  providers: [UserDeleter],
-})
+@Module({ imports: [AppConfigModule, DatabaseModule, AccountDeletionModule] })
 class DeleteUserModule {}
-
-function report(verb: string, summary: DeletionSummary): void {
-  // The e-mail is deliberately never printed (personal data).
-  process.stdout.write(
-    `${verb} user ${summary.userId}: ${summary.photos} photos, ` +
-      `${summary.trainingPosts} training posts, ${summary.matches} matches.\n`,
-  );
-}
 
 /** Operator tool: `npm run ops:delete-user -w @gymbro/api -- <email> (--dry-run | --confirm)`. */
 async function main(): Promise<void> {
@@ -33,12 +23,8 @@ async function main(): Promise<void> {
     logger: ["error", "warn"],
   });
   try {
-    const deleter = app.get(UserDeleter);
-    if (args.mode === "dry-run") {
-      report("Dry run, would delete", await deleter.preview(args.email));
-    } else {
-      report("Deleted", await deleter.delete(args.email));
-    }
+    const line = await runDeleteUser(app.get(AccountDeletionService), args);
+    process.stdout.write(`${line}\n`);
   } finally {
     await app.close();
   }

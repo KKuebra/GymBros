@@ -11,9 +11,13 @@ for when Prisma generates the next migration?
 - **CHECK constraints** are invisible to Prisma. `migrate dev` / `migrate diff` neither create nor
   drop them. Renaming a column keeps its CHECKs; drop and re-add them by name if the rule changes
   (GB-027 dropped `gyms_name_check` and `gyms_location_label_check`).
+- **A CHECK passes when it evaluates to NULL.** `decision IN (…)` therefore allows `NULL`. If a
+  column must be set in some state, say so with `IS NOT NULL` (GB-035
+  `reports_status_decision_check`).
 - **Partial and expression indexes** are not declared in `schema.prisma` here:
-  `gyms_created_by_user_id_idx` (`WHERE created_by_user_id IS NOT NULL`) and
-  `gyms_pending_dedupe_key` (`lower(name)`, `lower(city)`, `WHERE status = 'pending'`).
+  `gyms_created_by_user_id_idx` (`WHERE created_by_user_id IS NOT NULL`),
+  `gyms_pending_dedupe_key` (`lower(name)`, `lower(city)`, `WHERE status = 'pending'`) and, since
+  GB-035, `reports_open_created_at_idx` (`WHERE status = 'open'`).
   Prisma treats indexes it does not know as drift, so a generated migration may contain
   `DROP INDEX "gyms_created_by_user_id_idx"` / `DROP INDEX "gyms_pending_dedupe_key"`.
   **Always create migrations with `--create-only`, read the SQL and delete such lines.**
@@ -38,5 +42,6 @@ for when Prisma generates the next migration?
 
 ## Source
 - GB-027: migration `20261228090000_gym_catalog_country_status`, design §4.1 / §4.5
+- GB-035: migration `20270101090000_safety`
 
-_Last confirmed: 2026-12-28 in GB-027 (drop proposal unverified, see above)_
+_Last confirmed: 2027-01-01 in GB-035 (drop proposal still unverified, see above)_

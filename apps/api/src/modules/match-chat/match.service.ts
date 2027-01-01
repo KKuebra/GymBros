@@ -6,8 +6,10 @@ import type {
   MatchListResponse,
 } from "@gymbro/shared";
 import { NotFoundError } from "../../common/problem/domain-error";
+import type { Transaction } from "../../database/transaction";
 import { PublicCardService } from "../profile/public-card.service";
 import type { PublicCard } from "../profile/public-card.service";
+import { ExclusionsService } from "../safety/exclusions.service";
 import { decodeCursor, encodeCursor } from "./domain/cursor";
 import { toPreview } from "./domain/message-body";
 import { MatchRepository } from "./match.repository";
@@ -26,6 +28,7 @@ export class MatchService {
   constructor(
     private readonly repository: MatchRepository,
     private readonly cards: PublicCardService,
+    private readonly exclusions: ExclusionsService,
   ) {}
 
   /** Called by swipe on a mutual like. Idempotent: returns the existing match of the pair. */
@@ -49,9 +52,8 @@ export class MatchService {
   }
 
   /** Ends the match of two users, if there is one (same effect as `end`). */
-  async endBetween(userA: string, userB: string): Promise<void> {
-    const matchId = await this.repository.findBetween(userA, userB);
-    if (matchId) await this.repository.delete(matchId);
+  endBetween(userA: string, userB: string, tx?: Transaction): Promise<void> {
+    return this.repository.deleteBetween(userA, userB, tx);
   }
 
   async list(
@@ -63,6 +65,7 @@ export class MatchService {
     const rows = await this.repository.queryPage({
       userId,
       limit,
+      excludedUserIds: await this.excludedUserIds(userId),
       cursor: decoded,
     });
     const items = await this.toListItems(userId, rows);
@@ -77,7 +80,11 @@ export class MatchService {
   }
 
   async get(userId: string, matchId: string): Promise<MatchDetail> {
-    const summary = await this.repository.findSummary(matchId, userId);
+    const summary = await this.repository.findSummary(
+      matchId,
+      userId,
+      await this.excludedUserIds(userId),
+    );
     if (!summary) throw new NotFoundError();
     const card = (await this.cards.getPublicCards([summary.partnerId])).get(
       summary.partnerId,
@@ -88,6 +95,7 @@ export class MatchService {
       createdAt: summary.createdAt.toISOString(),
       status: "active",
       partner: {
+        userId: summary.partnerId,
         displayName: card.displayName,
         photo: card.photo,
         gymName: card.gymName,
@@ -101,18 +109,25 @@ export class MatchService {
 
   /** Unmatch for both sides; messages go with the match. */
   async end(userId: string, matchId: string): Promise<void> {
-    await this.requirePartnerId(matchId, userId);
+    // Not requirePartnerId: a match with a hidden partner can still be ended.
+    const partnerId = await this.repository.findPartnerId(matchId, userId);
+    if (!partnerId) throw new NotFoundError();
     await this.repository.delete(matchId);
   }
 
-  countMatchesWithUnread(userId: string): Promise<number> {
-    return this.repository.countMatchesWithUnread(userId);
+  async countMatchesWithUnread(userId: string): Promise<number> {
+    return this.repository.countMatchesWithUnread(
+      userId,
+      await this.excludedUserIds(userId),
+    );
   }
 
-  /** The other member, or `404` for unknown matches and non-members alike. */
+  /** The other member, or `404` for unknown matches, non-members and hidden partners alike. */
   async requirePartnerId(matchId: string, userId: string): Promise<string> {
     const partnerId = await this.repository.findPartnerId(matchId, userId);
     if (!partnerId) throw new NotFoundError();
+    const { userIds: excluded } = await this.exclusions.forViewer(userId);
+    if (excluded.has(partnerId)) throw new NotFoundError();
     return partnerId;
   }
 
@@ -123,6 +138,10 @@ export class MatchService {
     readUntil: Date,
   ): Promise<void> {
     return this.repository.advanceReadMarker(matchId, userId, readUntil);
+  }
+
+  private async excludedUserIds(userId: string): Promise<string[]> {
+    return [...(await this.exclusions.forViewer(userId)).userIds];
   }
 
   private async toMatchCreated(
@@ -175,7 +194,11 @@ function toListItem(parts: ListItemParts): MatchListItem {
     createdAt: row.createdAt.toISOString(),
     lastActivityAt: row.lastActivityAt.toISOString(),
     status: "active",
-    partner: { displayName: card.displayName, photo: card.photo },
+    partner: {
+      userId: row.partnerId,
+      displayName: card.displayName,
+      photo: card.photo,
+    },
     lastMessage: last
       ? {
           author: last.senderId === userId ? "me" : "partner",

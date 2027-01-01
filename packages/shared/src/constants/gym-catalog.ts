@@ -1,4 +1,4 @@
-// Countries, time zones, locales and gym catalog limits (design §6.1,
+// Countries, time zones and gym catalog limits (design §6.1,
 // ADR 2026-12-28 gym-country-and-time-zone).
 
 /** Countries GymBro is released in; every gym belongs to exactly one. */
@@ -26,3 +26,11 @@ export const GYM_CITY_MAX = 80;
 
 /** Gyms a user may have waiting for approval at the same time. */
 export const MAX_PENDING_GYMS_PER_USER = 3;
+
+/** Codes of the gym endpoints beyond the common field codes (`REQUIRED`, `TOO_LONG`, ...). */
+export const GYM_ERROR_CODES = {
+  /** `409`: the caller already has `MAX_PENDING_GYMS_PER_USER` pending gyms. */
+  PENDING_GYM_LIMIT: "PENDING_GYM_LIMIT",
+  /** `400`: a text field contains a control character. */
+  INVALID_CHARACTERS: "INVALID_CHARACTERS",
+} as const;

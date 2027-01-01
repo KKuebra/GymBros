@@ -37,8 +37,8 @@ The integration tests use the database in `DATABASE_URL`. For tests that write d
 at a separate database, e.g.
 `DATABASE_URL=postgresql://gymbro:gymbro@localhost:5432/gymbro_test npm run test:integration -w @gymbro/api`
 (create it once with `docker compose exec postgres createdb -U gymbro gymbro_test` and run
-`db:migrate:deploy` against it). The database user needs the `CREATEDB` privilege: migration
-specs build a temporary scratch database on the same server (the compose user `gymbro` is a
+`db:migrate:deploy` against it). The database user needs the `CREATEDB` privilege: migration and
+gym specs build a temporary scratch database on the same server (the compose user `gymbro` is a
 superuser). Pattern: [`shared/knowledge/database-constraint-and-migration-tests.md`](shared/knowledge/database-constraint-and-migration-tests.md).
 
 The API Jest scripts set `NODE_OPTIONS=--experimental-vm-modules` (needed to load the ESM-only
@@ -89,7 +89,9 @@ Troubleshooting:
 | see how a request is set up (helmet, `/v1`, validation) | `apps/api/src/configure-app.ts`, `main.ts` |
 | add an environment variable | `apps/api/src/config/environment.ts` + `.env.example` |
 | add a feature module | `apps/api/src/modules/health/` as the smallest example; layers in `CLAUDE.md` |
+| add an endpoint without sign-in | `@Public()` on the handler **and** `PUBLIC_ROUTES` in `apps/api/test/route-protection.integration-spec.ts`; that test fails if an unlisted route does not answer 401 without a token |
 | change the database | `apps/api/src/database/schema.prisma`, then `npm run db:migrate:dev -w @gymbro/api -- --name <change>` |
+| change the gym catalog | `apps/api/src/database/seed/gyms.curated.ts` and `osm/gyms.osm.json`; load with `npm run build -w @gymbro/api && npm run db:seed:gyms -w @gymbro/api`; pitfalls in `docs/features/app-store-release/knowledge/osm-gym-import.md` |
 | share a type with the app | `packages/shared/src/index.ts` |
 | know why a lint rule fails | `eslint/team-rules.mjs` (limits and import boundaries) |
 | change the public website | `infra/site/`, then `npm run test:site`; rules in `docs/shared/knowledge/static-website.md` |

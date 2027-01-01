@@ -84,6 +84,14 @@ export class ProfileService {
     return userIds.filter((id) => withProfile.has(id));
   }
 
+  /** Display name per user; users without a profile are absent from the map. */
+  async getDisplayNames(
+    userIds: readonly string[],
+  ): Promise<Map<string, string>> {
+    const rows = await this.repository.findMany(userIds);
+    return new Map(rows.map((row) => [row.userId, row.displayName]));
+  }
+
   private async requireProfile(userId: string): Promise<ProfileRow> {
     const row = await this.repository.find(userId);
     if (!row)

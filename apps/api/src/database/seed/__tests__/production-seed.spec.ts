@@ -1,5 +1,5 @@
-import { assertNoPlaceholder, PlaceholderGymError } from "../gym-seeder";
-import { PLACEHOLDER_GYM_NAME, PRODUCTION_GYMS } from "../gyms.production";
+import { CURATED_GYMS } from "../gyms.curated";
+import { OSM_TYPES } from "../osm/osm-gym-dataset";
 import {
   ProductionRefusedError,
   refuseInProduction,
@@ -12,7 +12,7 @@ describe("refuseInProduction", () => {
     process.env.NODE_ENV = originalEnvironment;
   });
 
-  it.each(["db:seed", "demo:like-back", "demo:refresh-posts"])(
+  it.each(["db:seed", "demo:like-back", "demo:refresh-posts", "osm:extract"])(
     "refuses %s with NODE_ENV=production",
     (script) => {
       process.env.NODE_ENV = "production";
@@ -28,33 +28,41 @@ describe("refuseInProduction", () => {
   });
 });
 
-describe("production gyms", () => {
-  it("has no duplicate gym", () => {
-    const keys = PRODUCTION_GYMS.map(
-      (gym) => `${gym.name}|${gym.city}`,
+describe("curated gyms", () => {
+  it("are the 9 Fitness First clubs in München (FR-12)", () => {
+    expect(CURATED_GYMS.map((gym) => `${gym.name} | ${gym.city}`)).toEqual([
+      "Fitness First München Am Marienplatz | München",
+      "Fitness First München Der Bogen | München",
+      "Fitness First München Glockenbach Female | München",
+      "Fitness First München Haidhausen | München",
+      "Fitness First München Hofstatt | München",
+      "Fitness First München Laim | München",
+      "Fitness First München Moosach | München",
+      "Fitness First München Schwabing | München",
+      "Fitness First München Sendling | München",
+    ]);
+  });
+
+  it("have an OSM reference or null (AC-17)", () => {
+    const references = CURATED_GYMS.map((gym) => gym.osm);
+    const invalid = references.filter(
+      (osm) =>
+        osm !== null &&
+        !(
+          OSM_TYPES.includes(osm.type) &&
+          Number.isSafeInteger(osm.id) &&
+          osm.id > 0
+        ),
+    );
+
+    expect(invalid).toEqual([]);
+  });
+
+  it("do not share an OSM element", () => {
+    const keys = CURATED_GYMS.flatMap(({ osm }) =>
+      osm ? [`${osm.type}/${osm.id}`] : [],
     );
 
     expect(new Set(keys).size).toBe(keys.length);
-  });
-
-  it("passes the production guard with the real list", () => {
-    expect(PRODUCTION_GYMS.length).toBeGreaterThan(0);
-    expect(() => assertNoPlaceholder(PRODUCTION_GYMS)).not.toThrow();
-  });
-
-  it("is refused in production while the placeholder is still in the list", () => {
-    const gyms = [
-      { name: PLACEHOLDER_GYM_NAME, city: "x", isWellpass: false },
-    ];
-
-    expect(() => assertNoPlaceholder(gyms)).toThrow(PlaceholderGymError);
-  });
-
-  it("accepts real gyms", () => {
-    const gyms = [
-      { name: "Fitness Example", city: "Berlin", isWellpass: true },
-    ];
-
-    expect(() => assertNoPlaceholder(gyms)).not.toThrow();
   });
 });

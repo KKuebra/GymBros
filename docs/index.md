@@ -33,6 +33,8 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[features/app-store-release/design.md](features/app-store-release/design.md)** — App Store release DE+TH: safety (report, block, moderation, deletion, terms), OSM gym catalog, country/time zone, DE/EN, review demo; API contract and ticket cut GB-027..GB-050 (draft 2026-12-28, waiting for Kübra). Feature ADRs in `features/app-store-release/decisions/` (OSM import, report storage and retention, review demo in a hidden gym).
 
+**[features/app-store-release/legal-review.md](features/app-store-release/legal-review.md)** — Kübra's checklist for the terms and privacy pages: each statement with source and implementing ticket, open items before publishing, rules for later changes.
+
 **[shared/decisions/2026-12-28-user-rate-limit-clock-storage.md](shared/decisions/2026-12-28-user-rate-limit-clock-storage.md)** — ADR: `@UserRateLimit` counts per user and route in its own fixed-window storage on the injected `Clock`, separate from `@AuthRateLimit` (proposed, GB-051).
 
 **[shared/decisions/2026-12-28-moderation-email-and-ops-scripts.md](shared/decisions/2026-12-28-moderation-email-and-ops-scripts.md)** — ADR: one email per report to Kübra, decisions via operator CLIs over SSH (`infra/scripts/ops.sh`), no admin app (proposed).
@@ -87,6 +89,12 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[shared/knowledge/nestjs-throttler-rate-limits.md](shared/knowledge/nestjs-throttler-rate-limits.md)** — `@AuthRateLimit` vs. `@UserRateLimit`: how to apply it, guard order, `Retry-After` path, default-storage block pitfall, `ThrottlerGuard` subclass gotchas, testing with `Clock` and `trust proxy`.
 
+**[shared/knowledge/prisma-cross-module-transactions.md](shared/knowledge/prisma-cross-module-transactions.md)** — `TransactionRunner`: forgotten `tx`, caught errors inside a transaction, idempotent inserts, pair lock, rollback tests.
+
+**[shared/knowledge/keyset-cursor-paging.md](shared/knowledge/keyset-cursor-paging.md)** — paging with `limit` and `cursor`: timestamp precision, ties, shared helper, open bug with crafted cursors.
+
+**[features/app-store-release/knowledge/safety-exclusions-and-blocks.md](features/app-store-release/knowledge/safety-exclusions-and-blocks.md)** — where blocks and hides take effect, known gaps, schema details for GB-036 and GB-037.
+
 **[shared/knowledge/clan-run-evidence.md](shared/knowledge/clan-run-evidence.md)** — what headless clan phases cannot run, what `validate` covers, how to produce `evidence.md` in the validation container.
 
 **[shared/knowledge/variant-a-in-react-native.md](shared/knowledge/variant-a-in-react-native.md)** — how styleguide §12 variant A is built in the app: gradient scrim, theme tokens, sport/level/goal display helpers, swipe gesture, liked lists.
@@ -96,6 +104,8 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 **[shared/knowledge/google-places-pricing-and-terms.md](shared/knowledge/google-places-pricing-and-terms.md)** — Google Places API (New) prices, field-mask SKUs, session billing, EEA terms (only `place_id` storable), OSM/Nominatim/ODbL rules, gym coverage counts DE/TH (2026-12-28). Comparison: [features/app-store-release/gym-search-options.md](features/app-store-release/gym-search-options.md).
 
 **[shared/knowledge/static-website.md](shared/knowledge/static-website.md)** — public site in `infra/site/`: Caddy URL→file mapping, CSP limits, DE/EN page pairs, how to add a page, `npm run test:site` and what it does not cover.
+
+**[features/app-store-release/knowledge/osm-gym-import.md](features/app-store-release/knowledge/osm-gym-import.md)** — gym catalog from OSM: Overpass pitfalls, taking a new snapshot, matching curated clubs, seed and build behaviour.
 
 ## Getting started
 
