@@ -20,7 +20,9 @@ add a language?
 - The locale is never logged and never returned. Logs stay `mail_send_failed template=<name>`.
 
 **Where it lives:**
-- `packages/shared/src/constants/gym-catalog.ts`: `SUPPORTED_LOCALES`, `AppLocale` (constants only).
+- `packages/shared/src/constants/gym-catalog.ts`: `SUPPORTED_LOCALES`, `AppLocale` (contract only).
+  Until GB-042, `contracts/account.ts` exported the same names. `src/index.ts` re-exports both files with
+  `export *`, which makes duplicate names ambiguous. Search `packages/shared/src` before adding a name.
 - `apps/api/src/common/locale/app-locale.ts`: `DEFAULT_LOCALE` and `toAppLocale()`. It sits in
   `common/` because `auth` (repository) and `account` both need it. The default is an API rule,
   so it is not in `shared`.
@@ -46,5 +48,6 @@ line with the word "de" or "en" makes it fail. If it flakes, narrow it to the ex
 ## Source
 - ADR `docs/shared/decisions/2026-12-28-app-language-and-user-locale.md`; `design.md` §3.6, §6.2, §8.
 - GB-032 spec FR-3 to FR-5, review note 2.
+- GB-042 `review.md` (duplicate export in `packages/shared`).
 
-_Last confirmed: 2026-12-28 in GB-032_
+_Last confirmed: 2026-12-28 in GB-032; location of `SUPPORTED_LOCALES` 2027-01-01 in GB-042_

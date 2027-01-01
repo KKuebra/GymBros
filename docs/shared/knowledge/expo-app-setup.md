@@ -51,6 +51,26 @@ jest-expo 58.0.16, @testing-library/react-native 14.1.1, TypeScript 6.0, ESLint 
   run although it passes locally (`SwipeTutorial.test.tsx` has a 15 s timeout for this). If more tests
   are affected, set `testTimeout` once in the mobile Jest config.
 
+### Screen tests with a mocked API (GB-042)
+
+Helpers in `apps/mobile/test/` (import as `@test/...`):
+
+| Helper | Use |
+|---|---|
+| `render-with-providers` | `renderWithProviders(<Screen />)` adds query client, safe area and toast, and returns the query client |
+| `api-answers` | `answerApi({ "GET /me/likes": ... })` for a mocked `apiRequest`; an `Error` as answer rejects, and so does a request without an answer |
+| `alert-dialog` | `recordDialogs()` and `pressDialogButton(dialog, label)` for native `Alert` dialogs |
+| `source-files` | `sourceFiles(folder)` lists `.ts`/`.tsx` files for source scans |
+
+- **"Is not shown" checks:** call `await settleQueries(queryClient)` first, otherwise the check can pass
+  only because the data has not arrived yet. React Query informs its observers in the next timer tick,
+  so waiting for `isFetching() === 0` alone is not enough.
+- **Swipe gesture:** spy on `PanResponder.create`, keep the config and call its `onPanResponderRelease`
+  with `{ dx }` inside `act` (`features/swipe/__tests__/DeckSwipe.test.tsx`).
+- **Tests for route files** belong in `apps/mobile/test/` (`tabs.test.tsx`): a test file under `src/app/`
+  would become a route.
+- **Source scans** also read the test files. Build a forbidden word from parts (`test/app-name.test.ts`).
+
 ## React Native `URL` does not validate
 
 `new URL("not a url")` does not throw in React Native (its `URL` is a thin string wrapper). URL
@@ -101,8 +121,8 @@ Checked against [eas.json](https://docs.expo.dev/eas/json/) and the installed SD
 - **Identifiers (decided 2026-12-23):** `APP_IDENTIFIER` in `app.config.ts` is
   `de.korkmazapps.gymbro` (permanent after the first upload; Kübra can veto before it) and
   `build.production.env.EXPO_PUBLIC_API_BASE_URL` in `eas.json` is `https://api.gymbro.korkmaz-apps.de`.
-  Display name is the working title "GymBro" (`app.json`, pinned in `test/app-config*.test.ts`); user-visible
-  copy in i18n and permission texts still says "GymBros".
+  Display name is "GymBro" (`app.json`, pinned in `test/app-config*.test.ts`); i18n and permission texts
+  use the same name since GB-042 (`test/app-name.test.ts`).
 - **API URL per profile:** `preview` extends `production`, so it inherits the https URL
   (release JS has `__DEV__ = false`, which rejects http). `development` sets none: a dev-client
   build loads its JS from Metro, which reads the local `.env` (LAN http URL, `__DEV__ = true`).
@@ -114,7 +134,8 @@ Checked against [eas.json](https://docs.expo.dev/eas/json/) and the installed SD
   `--type public` hides the `config` key by design.
 - **Icons:** `assets/icon.png` (1024 px, opaque, no alpha) and `assets/adaptive-icon.png`
   (transparent, on black `backgroundColor`) are cropped from `assets/logo.jpeg`, not new artwork.
-  The splash still uses `logo.jpeg` (pinned by `test/app-config.test.ts`).
+  The splash still uses `logo.jpeg` (pinned by `test/app-config.test.ts`). The images still show
+  "GYMBROS" (as of GB-042); new files from Kübra are needed before the store screenshots.
 - **Shared package in the cloud build (2026-12-24):** `packages/shared` exports only `dist/`
   (gitignored), so the EAS builder has no `@gymbro/shared` and Metro fails with "Unable to resolve
   `@gymbro/shared`". `apps/mobile/package.json` therefore has the
@@ -165,5 +186,6 @@ Restoring with `process.env.X = original` when `original` is `undefined` stores 
 - GB-002: `review.md` (notes), `test-report.md` (observations), `evidence.md`
 - Installed package metadata in `node_modules` (versions above)
 - GB-041: component tests in `apps/mobile/src/shared/ui/__tests__/`, `review.md`
+- GB-042: helpers in `apps/mobile/test/`, `plan.md`, `test-report.md`
 
-_Last confirmed: 2026-12-14 in GB-002; component test helpers 2027-01-01 in GB-041_
+_Last confirmed: 2026-12-14 in GB-002; component and screen test helpers 2027-01-01 in GB-042_

@@ -20,10 +20,12 @@ export const radius = {
   tile: 14,
 } as const;
 
-/** Minimum touch target of every interactive element; round buttons of variant A. */
+/** Minimum touch target of every interactive element; round buttons and tab bar of variant A. */
 export const size = {
   touch: { min: 48 },
   btn: { round: { l: 68, m: 48, s: 44 } },
+  /** Without the safe area below it. */
+  tabBar: { height: 66 },
 } as const;
 
 /** Motion tokens (§7): short and medium durations in ms. */

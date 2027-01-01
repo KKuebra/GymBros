@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { RoundButton } from "@/shared/ui";
+import { StyleSheet } from "react-native";
+import { space } from "@/shared/theme";
+import { Button, StatusPill } from "@/shared/ui";
 import type { LikedPerson } from "../api/likes.api";
 import { LikedTile } from "./LikedTile";
 import { LikesGrid } from "./LikesGrid";
@@ -12,7 +14,7 @@ type LikesListProps = {
   readonly onOpen: (person: LikedPerson) => void;
 };
 
-/** "Von mir geliked" as a photo grid; a match is marked, ✕ withdraws the like. */
+/** "Gesendet" as a photo grid: each request with its status and the withdraw action. */
 export function LikesList({
   items,
   busy,
@@ -25,25 +27,34 @@ export function LikesList({
     <LikesGrid
       items={items}
       count={t("likes.sent.count", { count: items.length })}
-      countRest={t("likes.sent.liked")}
+      countRest={t("likes.sent.fromYou")}
       error={error}
       renderTile={(person) => (
         <LikedTile
           person={person}
           onOpen={() => onOpen(person)}
-          badge={person.matched ? t("likes.matched") : undefined}
-          actions={
-            <RoundButton
-              icon="close"
-              label={t("likes.withdrawOf", { name: person.displayName })}
-              variant="nope"
-              size="s"
-              disabled={busy}
-              onPress={() => onWithdraw(person)}
-            />
+          footer={
+            <>
+              <StatusPill
+                label={t(person.matched ? "likes.matched" : "likes.waiting")}
+                tone={person.matched ? "success" : "neutral"}
+              />
+              <Button
+                label={t("likes.withdraw")}
+                variant="secondary"
+                disabled={busy}
+                onPress={() => onWithdraw(person)}
+                style={styles.button}
+              />
+            </>
           }
         />
       )}
     />
   );
 }
+
+const styles = StyleSheet.create({
+  // Narrow side padding: the button is less than half a screen wide.
+  button: { paddingHorizontal: space[2] },
+});

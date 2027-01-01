@@ -66,7 +66,14 @@ function Stamp({ label, side, style }: StampProps) {
 
 const styles = StyleSheet.create({
   card: { flex: 1 },
-  stamp: { position: "absolute", top: 34, padding: 3, borderRadius: 13 },
+  stamp: {
+    position: "absolute",
+    top: 34,
+    // A long stamp text wraps instead of leaving the card.
+    maxWidth: "75%",
+    padding: 3,
+    borderRadius: 13,
+  },
   like: { left: 18, transform: [{ rotate: "-14deg" }] },
   skip: { right: 18, transform: [{ rotate: "14deg" }] },
   likeFill: { backgroundColor: color.accent.default },
@@ -83,5 +90,7 @@ const styles = StyleSheet.create({
     fontSize: fontSize.stamp,
     fontWeight: fontWeight.black,
     fontStyle: "italic",
+    textAlign: "center",
+    textTransform: "uppercase",
   },
 });

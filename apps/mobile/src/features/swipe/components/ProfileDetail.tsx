@@ -18,7 +18,7 @@ type ProfileDetailProps = {
 };
 
 const HERO_HEIGHT = 470;
-const ACTION_BAR_SPACE = 110;
+const ACTION_BAR_SPACE = 140;
 
 /** Full profile over everything: hero photo with the info block, then all sections. */
 export function ProfileDetail({ card, onClose, onDecide }: ProfileDetailProps) {

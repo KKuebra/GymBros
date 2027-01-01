@@ -11,7 +11,7 @@ export const COUNTRY_TIME_ZONES = {
   TH: "Asia/Bangkok",
 } as const satisfies Record<CountryCode, string>;
 
-/** Languages of the app and of the mails to a user (ADR 2026-12-28 app-language-and-user-locale). */
+/** Languages of the app and of the mails to a user (ADR 2026-12-28). */
 export const SUPPORTED_LOCALES = ["de", "en"] as const;
 export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
 

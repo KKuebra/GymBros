@@ -9,7 +9,7 @@ import { SentLikesView } from "./SentLikesView";
 
 type LikesSegment = "received" | "sent";
 
-/** The "Geliked" tab: who liked me ("Mich geliked") and whom I liked ("Von mir geliked"). */
+/** The "Anfragen" tab: training requests I received ("Erhalten") and sent ("Gesendet"). */
 export function LikesScreen() {
   const { t } = useTranslation();
   const [segment, setSegment] = useState<LikesSegment>("received");

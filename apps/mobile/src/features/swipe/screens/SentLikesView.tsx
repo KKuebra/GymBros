@@ -8,7 +8,7 @@ import { ProfileDetail } from "../components/ProfileDetail";
 import { useConfirmWithdraw } from "../hooks/useConfirmWithdraw";
 import { useLikes, useWithdrawLike } from "../hooks/useLikes";
 
-/** "Von mir geliked": everyone the viewer liked; a like can be withdrawn. */
+/** "Gesendet": everyone the viewer asked; a request can be withdrawn. */
 export function SentLikesView() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -21,7 +21,11 @@ export function SentLikesView() {
     return <StateView kind="loading" message={t("common.loading")} />;
   if (likes.isError)
     return (
-      <ErrorView error={likes.error} onRetry={() => void likes.refetch()} />
+      <ErrorView
+        error={likes.error}
+        message={t("likes.loadError")}
+        onRetry={() => void likes.refetch()}
+      />
     );
   if (likes.data.items.length === 0) {
     return (

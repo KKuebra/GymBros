@@ -11,7 +11,7 @@ import {
   useReceivedLikes,
 } from "../hooks/useReceivedLikes";
 
-/** "Mich geliked": people who liked the viewer and wait for an answer. */
+/** "Erhalten": people who want to train with the viewer and wait for an answer. */
 export function ReceivedLikesView() {
   const { t } = useTranslation();
   const router = useRouter();
@@ -23,6 +23,7 @@ export function ReceivedLikesView() {
     return (
       <ErrorView
         error={received.error}
+        message={t("likes.loadError")}
         onRetry={() => void received.refetch()}
       />
     );

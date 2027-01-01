@@ -10,6 +10,8 @@ import type { ReactNode } from "react";
 import { Pressable, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import type { MockIoniconsModule } from "@test/ionicons-mock";
+import { styleOf } from "@test/style-of";
+import { size, space } from "@/shared/theme";
 import {
   TOAST_DURATION_MS,
   ToastProvider,
@@ -26,13 +28,20 @@ const METRICS = {
   insets: { top: 0, left: 0, right: 0, bottom: 0 },
 };
 
-type CallerProps = { readonly text: string; readonly name: string };
+type CallerProps = {
+  readonly text: string;
+  readonly name: string;
+  readonly aboveTabBar?: boolean;
+};
 
-function Caller({ text, name }: CallerProps) {
+function Caller({ text, name, aboveTabBar }: CallerProps) {
   const { show } = useToast();
   return (
     <View testID={`caller-${name}`}>
-      <Pressable accessibilityRole="button" onPress={() => show(text)}>
+      <Pressable
+        accessibilityRole="button"
+        onPress={() => show(text, { aboveTabBar })}
+      >
         <Text>{name}</Text>
       </Pressable>
     </View>
@@ -70,9 +79,16 @@ const renderWithProvider = () =>
       <ToastProvider>
         <Caller text={FIRST} name="first" />
         <Caller text={SECOND} name="second" />
+        <Caller text={FIRST} name="in a tab" aboveTabBar />
       </ToastProvider>
     </SafeAreaProvider>,
   );
+
+/** Distance of the visible toast from the bottom of the screen. */
+const toastBottom = () => {
+  const anchor = screen.getByRole("alert").parent;
+  return anchor && styleOf(anchor).bottom;
+};
 
 const advance = (ms: number) =>
   act(() => {
@@ -134,6 +150,16 @@ describe("Toast", () => {
     expect(screen.getByText(SECOND)).toBeTruthy();
     await advance(1000);
     expect(screen.queryByText(SECOND)).toBeNull();
+  });
+
+  it("sits above the tab bar only when asked to", async () => {
+    await renderWithProvider();
+
+    await fireEvent.press(screen.getByText("first"));
+    expect(toastBottom()).toBe(space[4]);
+    await fireEvent.press(screen.getByText("in a tab"));
+
+    expect(toastBottom()).toBe(size.tabBar.height + space[4]);
   });
 
   it("AC-17 clears the timer when the provider unmounts with a visible toast", async () => {

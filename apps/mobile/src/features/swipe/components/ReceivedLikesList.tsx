@@ -1,5 +1,7 @@
 import { useTranslation } from "react-i18next";
-import { RoundButton } from "@/shared/ui";
+import { StyleSheet } from "react-native";
+import { space } from "@/shared/theme";
+import { Button } from "@/shared/ui";
 import type { ReceivedLike } from "../api/likes.api";
 import type { Decision } from "../api/swipe.api";
 import { LikedTile } from "./LikedTile";
@@ -13,7 +15,7 @@ type ReceivedLikesListProps = {
   readonly onOpen: (person: ReceivedLike) => void;
 };
 
-/** "Mich geliked" as a photo grid: ✕ hides the person, ✓ likes back (match). */
+/** "Erhalten" as a photo grid: "Zusagen" accepts a request, "Nicht jetzt" hides it. */
 export function ReceivedLikesList({
   items,
   busy,
@@ -32,9 +34,8 @@ export function ReceivedLikesList({
         <LikedTile
           person={person}
           onOpen={() => onOpen(person)}
-          actions={
+          footer={
             <DecideButtons
-              name={person.displayName}
               busy={busy}
               onDecide={(decision) => onDecide(person.userId, decision)}
             />
@@ -46,31 +47,32 @@ export function ReceivedLikesList({
 }
 
 type DecideButtonsProps = {
-  readonly name: string;
   readonly busy: boolean;
   readonly onDecide: (decision: Decision) => void;
 };
 
-function DecideButtons({ name, busy, onDecide }: DecideButtonsProps) {
+function DecideButtons({ busy, onDecide }: DecideButtonsProps) {
   const { t } = useTranslation();
   return (
     <>
-      <RoundButton
-        icon="close"
-        label={t("likes.received.skipOf", { name })}
-        variant="nope"
-        size="s"
-        disabled={busy}
-        onPress={() => onDecide("skip")}
-      />
-      <RoundButton
-        icon="checkmark"
-        label={t("likes.received.likeBackOf", { name })}
-        variant="like"
-        size="s"
+      <Button
+        label={t("likes.received.likeBack")}
         disabled={busy}
         onPress={() => onDecide("like")}
+        style={styles.button}
+      />
+      <Button
+        label={t("likes.received.skip")}
+        variant="secondary"
+        disabled={busy}
+        onPress={() => onDecide("skip")}
+        style={styles.button}
       />
     </>
   );
 }
+
+const styles = StyleSheet.create({
+  // Narrow side padding: the button is less than half a screen wide.
+  button: { paddingHorizontal: space[2] },
+});

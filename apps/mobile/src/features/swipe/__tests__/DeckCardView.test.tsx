@@ -104,7 +104,7 @@ describe("ProfileDetail", () => {
     const onDecide = jest.fn();
     await renderDetail(onDecide);
 
-    await fireEvent.press(screen.getByLabelText("Deniz liken"));
+    await fireEvent.press(screen.getByText("Lass uns trainieren"));
 
     expect(onDecide).toHaveBeenCalledWith("like");
   });
@@ -112,6 +112,6 @@ describe("ProfileDetail", () => {
   it("has no decision buttons where there is nothing to decide", async () => {
     await renderDetail();
 
-    expect(screen.queryByLabelText("Deniz liken")).toBeNull();
+    expect(screen.queryByText("Lass uns trainieren")).toBeNull();
   });
 });
