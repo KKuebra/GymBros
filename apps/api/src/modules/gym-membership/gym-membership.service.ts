@@ -28,13 +28,13 @@ export class GymMembershipService {
 
   /**
    * Idempotent. A Wellpass user has no gym (D39); everyone else has exactly
-   * one, which must exist.
+   * one: an active gym or a pending gym the user created.
    */
   async put(
     userId: string,
     request: PutGymMembershipRequest,
   ): Promise<GymMembershipResponse> {
-    const gym = await this.resolveGym(request);
+    const gym = await this.resolveGym(userId, request);
     await this.repository.upsert(userId, {
       gymId: gym?.id ?? null,
       hasWellpass: request.hasWellpass,
@@ -43,6 +43,7 @@ export class GymMembershipService {
   }
 
   private async resolveGym(
+    userId: string,
     request: PutGymMembershipRequest,
   ): Promise<Gym | null> {
     if (request.hasWellpass) {
@@ -54,7 +55,7 @@ export class GymMembershipService {
     const gym =
       request.gymId === undefined
         ? undefined
-        : await this.gyms.findById(request.gymId);
+        : await this.gyms.findSelectableById(request.gymId, userId);
     if (gym) return gym;
     throw new ValidationFailedError([
       { field: "gymId", code: request.gymId ? "UNKNOWN_GYM" : "REQUIRED" },

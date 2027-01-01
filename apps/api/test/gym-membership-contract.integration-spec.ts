@@ -67,6 +67,10 @@ describe("extended Gym contract (integration)", () => {
       .set(auth)
       .send({ gymId, hasWellpass: false })
       .expect(200);
+    return getMembership();
+  }
+
+  async function getMembership(): Promise<GymMembershipResponse> {
     const response = await http()
       .get("/v1/me/gym-membership")
       .set(auth)
@@ -118,8 +122,14 @@ describe("extended Gym contract (integration)", () => {
 
   it("sends the hidden review gym as active, without any trace of hidden (AC-16)", async () => {
     const gymId = await createHiddenGym();
+    // PUT rejects a hidden gym (GB-029 FR-15); GB-038 creates this membership directly.
+    await prisma().gymMembership.upsert({
+      where: { userId },
+      create: { userId, gymId, hasWellpass: false },
+      update: { gymId, hasWellpass: false },
+    });
 
-    const body = await membershipWith(gymId);
+    const body = await getMembership();
 
     expect(body.membership?.gym?.id).toBe(gymId);
     expect(body.membership?.gym?.status).toBe("active");

@@ -57,11 +57,29 @@ D39: a Wellpass user does **not** choose a gym. Everyone else has exactly one gy
 `isWellpass` (part of Wellpass). The database enforces "gym XOR Wellpass"
 (`gym_memberships_gym_xor_wellpass_check`).
 
-| Method | Path                    | Auth   | Request                                  | Success                                                                                             | Errors                                                                                                                                             |
-| ------ | ----------------------- | ------ | ---------------------------------------- | --------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| GET    | `/v1/gyms`              | bearer | -                                        | `200 { items: [{ id, name, locationLabel, isWellpass }] }` sorted by name                           | `401`                                                                                                                                              |
-| GET    | `/v1/me/gym-membership` | bearer | -                                        | `200 { membership: { gym: { id, name, locationLabel, isWellpass } \| null, hasWellpass } \| null }` | `401`                                                                                                                                              |
-| PUT    | `/v1/me/gym-membership` | bearer | `{ hasWellpass: boolean, gymId?: uuid }` | `200` same shape as GET (idempotent); `gym` is `null` when `hasWellpass`                            | `400` `hasWellpass` `REQUIRED`; `gymId` `INVALID_FORMAT`/`UNKNOWN_GYM`, `REQUIRED` (no Wellpass, no gym), `NOT_ALLOWED_WITH_WELLPASS` (both given) |
+`Gym = { id, name, city: string | null, countryCode: "DE" | "TH", isWellpass, status: "active" | "pending", locationLabel }`
+(`pending` = created by you, waiting for approval, visible only to you. `locationLabel` is
+**deprecated**: `city` or `""`, removed by GB-052.)
+
+| Method | Path                    | Auth   | Request                                  | Success                                                                                          | Errors                                                                                                                                                                                                                 |
+| ------ | ----------------------- | ------ | ---------------------------------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| POST   | `/v1/gym-searches`      | bearer | `{ query: string }` (3-60 characters)    | `200 { items: Gym[] }` (max 20, empty list without a match)                                      | `400` `query` `REQUIRED`/`TOO_SHORT`/`TOO_LONG`/`INVALID_CHARACTERS`; `401`; `429` (60 per minute)                                                                                                                     |
+| POST   | `/v1/gyms`              | bearer | `{ name, city, countryCode }`            | `201 { gym: Gym }` with `status: "pending"`; `200` same shape when you already have it pending   | `400` `name`/`city` (1-80 characters) `REQUIRED`/`TOO_LONG`/`INVALID_CHARACTERS`, `countryCode` `REQUIRED`/`INVALID_VALUE`; `401`; `409 PENDING_GYM_LIMIT` (3 pending gyms); `429` (5 per 24 hours)                     |
+| GET    | `/v1/gyms`              | bearer | -                                        | `200 { items: Gym[] }` sorted by name. **Deprecated**, see below                                 | `401`                                                                                                                                                                                                                  |
+| GET    | `/v1/me/gym-membership` | bearer | -                                        | `200 { membership: { gym: Gym \| null, hasWellpass } \| null }`                                  | `401`                                                                                                                                                                                                                  |
+| PUT    | `/v1/me/gym-membership` | bearer | `{ hasWellpass: boolean, gymId?: uuid }` | `200` same shape as GET (idempotent); `gym` is `null` when `hasWellpass`                         | `400` `hasWellpass` `REQUIRED`; `gymId` `INVALID_FORMAT`/`UNKNOWN_GYM` (also hidden gyms and pending gyms of others), `REQUIRED` (no Wellpass, no gym), `NOT_ALLOWED_WITH_WELLPASS` (both given) |
+
+- **Search:** the query is trimmed and split into words; only the first 5 count. Every word must occur
+  in the name or the city (case-insensitive; `%`, `_` and `\` are ordinary characters; umlauts are not
+  folded). Names starting with the first word come first, then by name and city. It is a `POST` so the
+  search text stays out of URLs and logs.
+- **Create:** name and city are trimmed. The same name, city and country (case-insensitive) as one of
+  your pending gyms returns that gym, so a retry is safe. Creating does not change your membership;
+  send the new id with `PUT /v1/me/gym-membership`.
+- **Every create request counts for the 5 per 24 hours**, also a duplicate, a `400` with field errors
+  and a `409`. Validate in the app first (limits in `@gymbro/shared`).
+- **`GET /v1/gyms` is deprecated:** it returns only active curated gyms and stays for the TestFlight
+  build in use until GB-052 removes it. New code uses the search.
 
 `membership: null` = the gym step is still open (`nextOnboardingStep: "gym"`). A Wellpass user
 without a gym has finished that step.
@@ -302,3 +320,5 @@ workout tags on posts, paging cursor for the feed.
   `sportIds[]`/`disciplineIds[]` (breaking; saved filters are migrated), OR across sports.
 - 2026-12-28: convention "Rate limits" (`429 RATE_LIMITED` + `Retry-After` for per-IP and per-user
   limits, GB-051).
+- 2027-01-01: gym search (`POST /v1/gym-searches`) and create (`POST /v1/gyms`), extended `Gym` shape,
+  membership accepts the own pending gym, `GET /v1/gyms` deprecated and reduced to curated gyms (GB-029).
