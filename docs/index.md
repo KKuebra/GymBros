@@ -33,6 +33,8 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[features/app-store-release/design.md](features/app-store-release/design.md)** — App Store release DE+TH: safety (report, block, moderation, deletion, terms), OSM gym catalog, country/time zone, DE/EN, review demo; API contract and ticket cut GB-027..GB-050 (draft 2026-12-28, waiting for Kübra). Feature ADRs in `features/app-store-release/decisions/` (OSM import, report storage and retention, review demo in a hidden gym).
 
+**[features/app-store-release/knowledge/account-deletion.md](features/app-store-release/knowledge/account-deletion.md)** — account deletion: how to call the shared service, rules for new tables that reference `users`, manual photo cleanup, known gaps (GB-034).
+
 **[shared/decisions/2026-12-28-user-rate-limit-clock-storage.md](shared/decisions/2026-12-28-user-rate-limit-clock-storage.md)** — ADR: `@UserRateLimit` counts per user and route in its own fixed-window storage on the injected `Clock`, separate from `@AuthRateLimit` (proposed, GB-051).
 
 **[shared/decisions/2026-12-28-moderation-email-and-ops-scripts.md](shared/decisions/2026-12-28-moderation-email-and-ops-scripts.md)** — ADR: one email per report to Kübra, decisions via operator CLIs over SSH (`infra/scripts/ops.sh`), no admin app (proposed).

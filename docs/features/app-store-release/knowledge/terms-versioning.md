@@ -39,9 +39,10 @@ done when the terms change again?
 - **DTO:** `AcceptTermsDto` has only `@IsString({ message: "REQUIRED" })`. Blank and wrong values
   are domain rules. Extra decorators on the same field (e.g. `@MaxLength`) could report two errors
   for one missing field. An over-long string ends up as `TERMS_VERSION_OUTDATED` anyway.
-- **No route-enumeration test exists** in `apps/api` (AC-7 assumed one). Each new protected route
-  proves its `401` in its own integration spec. The global `AccessTokenGuard` protects routes by
-  default; only `@Public()` opts out.
+- **Route protection:** the global `AccessTokenGuard` protects routes by default; only `@Public()`
+  opts out. Since GB-034 a route-enumeration test checks this for every route in the OpenAPI
+  document (AC-6 in `test/account-deletion-errors.integration-spec.ts`). A new `@Public()` route
+  must be added to its `PUBLIC_ROUTES` list.
 
 ## Where it applies
 
