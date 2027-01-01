@@ -9,8 +9,6 @@ body {
   overflow-wrap: anywhere;
 }
 h1, h2 { line-height: 1.25; }
-table { border-collapse: collapse; width: 100%; }
-th, td { border: 1px solid #8884; padding: 0.4rem 0.6rem; text-align: left; vertical-align: top; }
 
 /* Header: brand and language switch */
 .site-header {
