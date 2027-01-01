@@ -22,6 +22,11 @@ const renderTutorial = () =>
     </SafeAreaProvider>,
   );
 
+// The first render of the modal with its looping animation exceeded Jest's
+// default 5 s under the parallel Docker run (GB-041 validation); the
+// assertions are unchanged.
+const FIRST_RENDER_TIMEOUT_MS = 15_000;
+
 describe("SwipeTutorial", () => {
   it("explains the gestures on first use and stores the dismissal", async () => {
     mockSeen.mockReturnValue(false);
@@ -39,7 +44,7 @@ describe("SwipeTutorial", () => {
 
     expect(markTutorialSeen).toHaveBeenCalledTimes(1);
     expect(screen.queryByText("Verstanden")).toBeNull();
-  });
+  }, FIRST_RENDER_TIMEOUT_MS);
 
   it("stays hidden once it was dismissed before", async () => {
     mockSeen.mockReturnValue(true);

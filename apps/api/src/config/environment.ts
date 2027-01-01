@@ -100,7 +100,7 @@ export class EnvironmentVariables {
   readonly MAIL_OUTBOX_DIR: string = ".mail-outbox";
 
   @IsString()
-  readonly MAIL_FROM: string = "GymBros <no-reply@gymbros.local>";
+  readonly MAIL_FROM: string = "GymBro <no-reply@gymbros.local>";
 
   /** Folder for uploaded profile photos. */
   @IsString()

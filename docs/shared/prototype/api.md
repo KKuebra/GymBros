@@ -14,6 +14,9 @@
   Branch on `code`, never on `title`/`detail`. `401` -> `UNAUTHENTICATED`, `404` -> `NOT_FOUND`,
   validation -> `400 VALIDATION_ERROR` with `errors[]` (`field` is the property name, e.g. `password`,
   `answers[1]`), unexpected -> `500 INTERNAL_ERROR`.
+- **Rate limits:** too many requests -> `429 RATE_LIMITED` with header `Retry-After` (whole seconds
+  until the window ends). The same rule applies to both limiters: per client IP on public auth
+  endpoints and per signed-in user and endpoint on authenticated ones. Each endpoint states its limit.
 - **Common field codes:** `REQUIRED`, `INVALID_VALUE`, `INVALID_FORMAT`, `TOO_SHORT`, `TOO_LONG`,
   `UNKNOWN_FIELD` (unknown request properties are rejected).
 - **IDs** are UUIDs. Timestamps ISO 8601 UTC.
@@ -297,3 +300,5 @@ workout tags on posts, paging cursor for the feed.
   (`PATCH /v1/me/profile` is a partial update now) on profile, deck card and match partner.
 - 2026-12-15: deck filter with several sports and disciplines: `sportId`/`disciplineId` are replaced by
   `sportIds[]`/`disciplineIds[]` (breaking; saved filters are migrated), OR across sports.
+- 2026-12-28: convention "Rate limits" (`429 RATE_LIMITED` + `Retry-After` for per-IP and per-user
+  limits, GB-051).

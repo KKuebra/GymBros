@@ -1,4 +1,5 @@
 import { Injectable, Logger } from "@nestjs/common";
+import type { AppLocale } from "@gymbro/shared";
 import { Mailer } from "../../common/mail/mailer";
 import type { MailMessage } from "../../common/mail/mailer";
 import { BadRequestError } from "../../common/problem/domain-error";
@@ -12,6 +13,13 @@ export class CodeInvalidError extends BadRequestError {
   }
 }
 
+/** Account that receives a new verification code, in its mail language. */
+export interface CodeRecipient {
+  readonly userId: string;
+  readonly email: string;
+  readonly locale: AppLocale;
+}
+
 /** Issues and mails email verification codes, and checks them. */
 @Injectable()
 export class VerificationService {
@@ -22,17 +30,17 @@ export class VerificationService {
     private readonly mailer: Mailer,
   ) {}
 
-  async issueAndSend(userId: string, email: string): Promise<void> {
-    const code = await this.codes.issue(userId);
+  async issueAndSend(recipient: CodeRecipient): Promise<void> {
+    const code = await this.codes.issue(recipient.userId);
     this.sendInBackground(
-      { to: email, ...verificationCodeMail(code) },
+      { to: recipient.email, ...verificationCodeMail(recipient.locale, code) },
       "verification_code",
     );
   }
 
-  sendAlreadyRegisteredNotice(email: string): void {
+  sendAlreadyRegisteredNotice(email: string, locale: AppLocale): void {
     this.sendInBackground(
-      { to: email, ...alreadyRegisteredMail() },
+      { to: email, ...alreadyRegisteredMail(locale) },
       "already_registered",
     );
   }

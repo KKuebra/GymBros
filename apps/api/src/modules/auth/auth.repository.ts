@@ -1,10 +1,23 @@
 import { Injectable } from "@nestjs/common";
+import type { AppLocale } from "@gymbro/shared";
+import { toAppLocale } from "../../common/locale/app-locale";
+import { Prisma } from "../../database/generated/prisma/client";
 import { PrismaService } from "../../database/prisma.service";
+
+const UNIQUE_VIOLATION = "P2002";
+
+function isUniqueViolation(error: unknown): boolean {
+  return (
+    error instanceof Prisma.PrismaClientKnownRequestError &&
+    error.code === UNIQUE_VIOLATION
+  );
+}
 
 export interface UserCredentials {
   readonly id: string;
   readonly passwordHash: string;
   readonly emailVerifiedAt: Date | null;
+  readonly locale: AppLocale;
 }
 
 export interface StoredRefreshToken {
@@ -20,6 +33,7 @@ export interface NewUser {
   readonly email: string;
   readonly passwordHash: string;
   readonly termsVersion: string;
+  readonly locale: AppLocale;
   readonly now: Date;
 }
 
@@ -35,25 +49,38 @@ export interface NewRefreshToken {
 export class AuthRepository {
   constructor(private readonly prisma: PrismaService) {}
 
-  findUserByEmail(email: string): Promise<UserCredentials | null> {
-    return this.prisma.user.findUnique({
+  async findUserByEmail(email: string): Promise<UserCredentials | null> {
+    const user = await this.prisma.user.findUnique({
       where: { email },
-      select: { id: true, passwordHash: true, emailVerifiedAt: true },
+      select: {
+        id: true,
+        passwordHash: true,
+        emailVerifiedAt: true,
+        locale: true,
+      },
     });
+    return user && { ...user, locale: toAppLocale(user.locale) };
   }
 
-  async createUser(user: NewUser): Promise<string> {
-    const created = await this.prisma.user.create({
-      data: {
-        email: user.email,
-        passwordHash: user.passwordHash,
-        termsVersion: user.termsVersion,
-        termsAcceptedAt: user.now,
-        ageConfirmedAt: user.now,
-      },
-      select: { id: true },
-    });
-    return created.id;
+  /** Returns the new id, or `undefined` when the email exists (parallel sign-up). */
+  async createUser(user: NewUser): Promise<string | undefined> {
+    try {
+      const created = await this.prisma.user.create({
+        data: {
+          email: user.email,
+          passwordHash: user.passwordHash,
+          termsVersion: user.termsVersion,
+          termsAcceptedAt: user.now,
+          ageConfirmedAt: user.now,
+          locale: user.locale,
+        },
+        select: { id: true },
+      });
+      return created.id;
+    } catch (error) {
+      if (isUniqueViolation(error)) return undefined;
+      throw error;
+    }
   }
 
   async replaceUnverifiedUser(userId: string, user: NewUser): Promise<void> {
@@ -64,6 +91,7 @@ export class AuthRepository {
         termsVersion: user.termsVersion,
         termsAcceptedAt: user.now,
         ageConfirmedAt: user.now,
+        locale: user.locale,
       },
     });
   }

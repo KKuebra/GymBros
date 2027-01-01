@@ -14,7 +14,8 @@ async function upsertGyms(prisma: PrismaService): Promise<void> {
       create: gym,
       update: {
         name: gym.name,
-        locationLabel: gym.locationLabel,
+        city: gym.city,
+        countryCode: gym.countryCode,
         isWellpass: gym.isWellpass,
       },
     });
