@@ -16,6 +16,7 @@ function toFeedPost(
     id: row.id,
     isOwn: row.authorId === viewerId,
     author: {
+      userId: row.authorId,
       displayName: card.displayName,
       photo: card.photo,
       gymName: card.gymName,

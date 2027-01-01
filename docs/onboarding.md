@@ -89,7 +89,7 @@ Troubleshooting:
 | see how a request is set up (helmet, `/v1`, validation) | `apps/api/src/configure-app.ts`, `main.ts` |
 | add an environment variable | `apps/api/src/config/environment.ts` + `.env.example` |
 | add a feature module | `apps/api/src/modules/health/` as the smallest example; layers in `CLAUDE.md` |
-| add a `@Public()` endpoint | also list it in `PUBLIC_ROUTES` in `apps/api/test/route-protection.integration-spec.ts`; every other route must answer `401` without a token |
+| add an endpoint without sign-in | `@Public()` on the handler **and** `PUBLIC_ROUTES` in `apps/api/test/route-protection.integration-spec.ts`; that test fails if an unlisted route does not answer 401 without a token |
 | change the database | `apps/api/src/database/schema.prisma`, then `npm run db:migrate:dev -w @gymbro/api -- --name <change>` |
 | change the gym catalog | `apps/api/src/database/seed/gyms.curated.ts` and `osm/gyms.osm.json`; load with `npm run build -w @gymbro/api && npm run db:seed:gyms -w @gymbro/api`; pitfalls in `docs/features/app-store-release/knowledge/osm-gym-import.md` |
 | share a type with the app | `packages/shared/src/index.ts` |

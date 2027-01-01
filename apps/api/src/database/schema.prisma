@@ -45,6 +45,11 @@ model User {
   deckFilter       DeckFilter?
   trainingPosts    TrainingPost[]
   createdGyms      Gym[]
+  blocksMade       Block[]           @relation("Blocker")
+  blocksGot        Block[]           @relation("Blocked")
+  personalHides    PersonalHide[]
+  reportsMade      Report[]          @relation("Reporter")
+  reportsGot       Report[]          @relation("ReportedUser")
 
   @@map("users")
 }
@@ -306,4 +311,95 @@ model TrainingPost {
   @@index([postDay, createdAt(sort: Desc)])
   @@index([authorId, postDay])
   @@map("training_posts")
+}
+
+// ---- safety (blocks, hides, reports) ---------------------------------------
+// CHECKs and the partial index `reports_open_created_at_idx` live only in the migration SQL.
+
+model Block {
+  blockerId String   @map("blocker_id") @db.Uuid
+  blockedId String   @map("blocked_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  blocker User @relation("Blocker", fields: [blockerId], references: [id], onDelete: Cascade)
+  blocked User @relation("Blocked", fields: [blockedId], references: [id], onDelete: Cascade)
+
+  @@id([blockerId, blockedId])
+  @@index([blockedId])
+  @@map("blocks")
+}
+
+/// What a person hid for themselves by reporting it. `subjectId` has no FK.
+model PersonalHide {
+  viewerId    String   @map("viewer_id") @db.Uuid
+  /// 'user' | 'post' | 'message'.
+  subjectType String   @map("subject_type")
+  subjectId   String   @map("subject_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  viewer User @relation(fields: [viewerId], references: [id], onDelete: Cascade)
+
+  @@id([viewerId, subjectType, subjectId])
+  @@map("personal_hides")
+}
+
+/// Hidden from everyone but the person or author until the operator decides. `subjectId` has no FK.
+model AutoHide {
+  id          String   @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  /// 'user' | 'post'.
+  subjectType String   @map("subject_type")
+  subjectId   String   @map("subject_id") @db.Uuid
+  createdAt   DateTime @default(now()) @map("created_at") @db.Timestamptz()
+
+  @@unique([subjectType, subjectId])
+  @@map("auto_hides")
+}
+
+/// Moderation record; the user ids become NULL when the account is deleted.
+model Report {
+  id               String    @id @default(dbgenerated("uuidv7()")) @db.Uuid
+  clientReportId   String    @map("client_report_id") @db.Uuid
+  reporterId       String?   @map("reporter_id") @db.Uuid
+  /// ReportType in @gymbro/shared.
+  type             String
+  /// The reported user, post, message or match; no FK, never changed.
+  subjectId        String    @map("subject_id") @db.Uuid
+  reportedUserId   String?   @map("reported_user_id") @db.Uuid
+  /// ReportReason in @gymbro/shared.
+  reason           String
+  /// Free text: never logged, mailed or returned.
+  comment          String?
+  /// 'open' | 'closed'.
+  status           String
+  /// 'dismissed' | 'content_removed' | 'photo_removed' | 'user_deleted'.
+  decision         String?
+  decidedAt        DateTime? @map("decided_at") @db.Timestamptz()
+  evidencePurgedAt DateTime? @map("evidence_purged_at") @db.Timestamptz()
+  createdAt        DateTime  @default(now()) @map("created_at") @db.Timestamptz()
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.Timestamptz()
+
+  reporter     User?           @relation("Reporter", fields: [reporterId], references: [id], onDelete: SetNull)
+  reportedUser User?           @relation("ReportedUser", fields: [reportedUserId], references: [id], onDelete: SetNull)
+  messages     ReportMessage[]
+
+  @@unique([reporterId, clientReportId])
+  @@index([type, subjectId])
+  @@index([reportedUserId])
+  @@index([reporterId])
+  @@map("reports")
+}
+
+/// Evidence snapshot of a report: message text, never logged or returned.
+model ReportMessage {
+  reportId   String   @map("report_id") @db.Uuid
+  position   Int      @db.SmallInt
+  /// 'reporter' | 'reported'.
+  authorRole String   @map("author_role")
+  body       String
+  sentAt     DateTime @map("sent_at") @db.Timestamptz()
+
+  report Report @relation(fields: [reportId], references: [id], onDelete: Cascade)
+
+  @@id([reportId, position])
+  @@map("report_messages")
 }

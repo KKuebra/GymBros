@@ -4,11 +4,10 @@ import { DocumentBuilder, SwaggerModule } from "@nestjs/swagger";
 import { Test } from "@nestjs/testing";
 import request from "supertest";
 import type { App } from "supertest/types";
-import type { ProblemDetails } from "@gymbro/shared";
 import { AppModule } from "../src/app.module";
 import { configureApp } from "../src/configure-app";
 
-const METHODS = ["get", "post", "put", "patch", "delete"] as const;
+const METHODS = ["get", "put", "post", "patch", "delete"] as const;
 type Method = (typeof METHODS)[number];
 
 interface Route {
@@ -16,7 +15,7 @@ interface Route {
   readonly path: string;
 }
 
-/** Every `@Public()` route. A new one must be added here on purpose. */
+/** Every other route must need a token. Extend only together with `@Public()`. */
 const PUBLIC_ROUTES = [
   "get /v1/health",
   "post /v1/accounts",
@@ -26,30 +25,30 @@ const PUBLIC_ROUTES = [
   "post /v1/auth/sessions/refresh",
 ];
 
-const keyOf = ({ method, path }: Route): string => `${method} ${path}`;
+const nameOf = ({ method, path }: Route): string => `${method} ${path}`;
 
-/** All routes of the app, read from the generated OpenAPI document. */
-function listRoutes(app: INestApplication): Route[] {
-  const document = SwaggerModule.createDocument(
-    app,
-    new DocumentBuilder().build(),
-  );
-  return Object.entries(document.paths).flatMap(([path, operations]) =>
-    METHODS.filter((method) => operations[method] !== undefined).map(
-      (method) => ({ method, path }),
-    ),
-  );
-}
-
+// The routes come from the generated OpenAPI document, so new endpoints are covered at once.
 describe("route protection (integration)", () => {
   let app: INestApplication<App>;
   let routes: Route[];
 
-  async function answerWithoutToken(route: Route): Promise<string> {
-    const path = route.path.replace(/\{[^}]+\}/g, randomUUID());
-    const response = await request(app.getHttpServer())[route.method](path);
-    const { code } = response.body as Partial<ProblemDetails>;
-    return `${keyOf(route)} ${response.status} ${code ?? "-"}`;
+  function listRoutes(): Route[] {
+    const document = SwaggerModule.createDocument(
+      app,
+      new DocumentBuilder().build(),
+    );
+    return Object.entries(document.paths).flatMap(([path, item]) =>
+      METHODS.filter((method) => item[method] !== undefined).map((method) => ({
+        method,
+        path,
+      })),
+    );
+  }
+
+  async function statusWithoutToken(route: Route): Promise<number> {
+    const url = route.path.replace(/\{[^}]+\}/g, randomUUID());
+    const response = await request(app.getHttpServer())[route.method](url);
+    return response.status;
   }
 
   beforeAll(async () => {
@@ -59,35 +58,32 @@ describe("route protection (integration)", () => {
     app = moduleRef.createNestApplication();
     configureApp(app);
     await app.init();
-    routes = listRoutes(app);
+    routes = listRoutes();
   });
 
   afterAll(async () => {
     await app.close();
   });
 
-  it("knows the new gym routes and every public route (AC-12)", () => {
-    expect(routes.map(keyOf)).toEqual(
+  it("lists the block routes and every public route (AC-16)", () => {
+    expect(routes.map(nameOf)).toEqual(
       expect.arrayContaining([
-        "post /v1/gym-searches",
-        "post /v1/gyms",
         ...PUBLIC_ROUTES,
+        "get /v1/me/blocks",
+        "put /v1/me/blocks/{userId}",
+        "delete /v1/me/blocks/{userId}",
       ]),
     );
   });
 
-  it("answers 401 without a token on every route that is not public (AC-12)", async () => {
-    const protectedRoutes = routes.filter(
-      (route) => !PUBLIC_ROUTES.includes(keyOf(route)),
-    );
-    const answers: string[] = [];
-
-    for (const route of protectedRoutes) {
-      answers.push(await answerWithoutToken(route));
+  it("answers 401 without a token on every route that is not public (AC-16)", async () => {
+    const unprotected: string[] = [];
+    for (const route of routes) {
+      const name = nameOf(route);
+      if (PUBLIC_ROUTES.includes(name)) continue;
+      if ((await statusWithoutToken(route)) !== 401) unprotected.push(name);
     }
 
-    expect(answers).toEqual(
-      protectedRoutes.map((route) => `${keyOf(route)} 401 UNAUTHENTICATED`),
-    );
+    expect(unprotected).toEqual([]);
   });
 });

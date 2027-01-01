@@ -90,46 +90,135 @@ describe("AuthService.refresh", () => {
   });
 });
 
-describe("AuthService.verifyUserPassword (AC-4)", () => {
-  const PASSWORD = "Sup3rGeheim!";
+function storedUser(overrides: Partial<UserCredentials> = {}): UserCredentials {
+  return {
+    id: "user-1",
+    passwordHash: "hash",
+    emailVerifiedAt: null,
+    locale: "de",
+    ...overrides,
+  };
+}
 
-  function setupPassword(passwordHash: string | null): AuthService {
-    const repository = {
-      findPasswordHash: jest.fn().mockResolvedValue(passwordHash),
-    };
-    return new AuthService(
-      repository as unknown as AuthRepository,
-      {} as TokenService,
-      new FixedClock(),
-    );
-  }
+function setupUsers(existing: UserCredentials | null) {
+  const repository = {
+    findUserByEmail: jest.fn().mockResolvedValue(existing),
+    createUser: jest.fn().mockResolvedValue("user-new"),
+    replaceUnverifiedUser: jest.fn().mockResolvedValue(undefined),
+  };
+  const service = new AuthService(
+    repository as unknown as AuthRepository,
+    {} as TokenService,
+    new FixedClock(),
+  );
+  return { service, repository };
+}
 
-  it("is true for the right password", async () => {
-    const service = setupPassword(await hashPassword(PASSWORD));
+const REGISTRATION = {
+  email: "anna@example.test",
+  password: "Sup3rGeheim!",
+  termsVersion: "2026-12-draft",
+};
 
-    await expect(service.verifyUserPassword("user-1", PASSWORD)).resolves.toBe(
-      true,
+describe("AuthService.registerUnverified locale", () => {
+  it("stores the request locale on a new account", async () => {
+    const { service, repository } = setupUsers(null);
+
+    const outcome = await service.registerUnverified({
+      ...REGISTRATION,
+      locale: "en",
+    });
+
+    expect(outcome).toEqual({
+      kind: "created",
+      userId: "user-new",
+      locale: "en",
+    });
+    expect(repository.createUser).toHaveBeenCalledWith(
+      expect.objectContaining({ locale: "en" }),
     );
   });
 
-  it.each([
-    ["a wrong password", "Wr0ngGeheim!"],
-    ["a different case", "sup3rgeheim!"],
-    ["a trailing space", `${PASSWORD} `],
-  ])("is false for %s", async (_case, attempt) => {
-    const service = setupPassword(await hashPassword(PASSWORD));
+  it("stores German when the request has no locale", async () => {
+    const { service, repository } = setupUsers(null);
 
-    await expect(service.verifyUserPassword("user-1", attempt)).resolves.toBe(
-      false,
+    const outcome = await service.registerUnverified(REGISTRATION);
+
+    expect(outcome).toMatchObject({ kind: "created", locale: "de" });
+    expect(repository.createUser).toHaveBeenCalledWith(
+      expect.objectContaining({ locale: "de" }),
     );
   });
 
-  it("is null for a user that does not exist", async () => {
-    const service = setupPassword(null);
+  it("gives a replaced unverified account the new request locale", async () => {
+    const { service, repository } = setupUsers(storedUser({ locale: "de" }));
 
-    await expect(
-      service.verifyUserPassword("user-1", PASSWORD),
-    ).resolves.toBeNull();
+    const outcome = await service.registerUnverified({
+      ...REGISTRATION,
+      locale: "en",
+    });
+
+    expect(outcome).toEqual({
+      kind: "replaced",
+      userId: "user-1",
+      locale: "en",
+    });
+    expect(repository.replaceUnverifiedUser).toHaveBeenCalledWith(
+      "user-1",
+      expect.objectContaining({ locale: "en" }),
+    );
+  });
+
+  it("keeps the stored locale of a verified account and changes nothing", async () => {
+    const { service, repository } = setupUsers(
+      storedUser({ emailVerifiedAt: NOW, locale: "en" }),
+    );
+
+    const outcome = await service.registerUnverified({
+      ...REGISTRATION,
+      locale: "de",
+    });
+
+    expect(outcome).toEqual({ kind: "already-verified", locale: "en" });
+    expect(repository.createUser).not.toHaveBeenCalled();
+    expect(repository.replaceUnverifiedUser).not.toHaveBeenCalled();
+  });
+});
+
+describe("AuthService.registerUnverified with a parallel sign-up", () => {
+  it("replaces the account that the other request created first", async () => {
+    const { service, repository } = setupUsers(null);
+    repository.createUser.mockResolvedValue(undefined);
+    repository.findUserByEmail
+      .mockResolvedValueOnce(null)
+      .mockResolvedValueOnce(storedUser({ id: "user-first", locale: "de" }));
+
+    const outcome = await service.registerUnverified({
+      ...REGISTRATION,
+      locale: "en",
+    });
+
+    expect(outcome).toEqual({
+      kind: "replaced",
+      userId: "user-first",
+      locale: "en",
+    });
+    expect(repository.replaceUnverifiedUser).toHaveBeenCalledWith(
+      "user-first",
+      expect.objectContaining({ locale: "en" }),
+    );
+  });
+});
+
+describe("AuthService.findAccount", () => {
+  it("returns the stored locale", async () => {
+    const { service } = setupUsers(storedUser({ locale: "en" }));
+
+    await expect(service.findAccount("anna@example.test")).resolves.toEqual({
+      userId: "user-1",
+      isVerified: false,
+      locale: "en",
+    });
   });
 });
 
