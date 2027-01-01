@@ -1,6 +1,7 @@
 # syntax=docker/dockerfile:1
 # Production image of the GymBro API. Build from the repository root:
 #   docker build -f apps/api/Dockerfile -t gymbro-api .
+# For the server, build on the Mac with `--platform linux/amd64`.
 # The same image runs migrations: `npx prisma migrate deploy` (infra/).
 
 FROM node:26-bookworm-slim AS build
@@ -26,6 +27,14 @@ COPY --from=build /repo/apps/api/package.json /repo/apps/api/prisma.config.ts ./
 COPY --from=build /repo/apps/api/src/database/schema.prisma ./apps/api/src/database/
 COPY --from=build /repo/apps/api/src/database/migrations ./apps/api/src/database/migrations
 COPY --from=build /repo/apps/api/dist ./apps/api/dist
+# `node_modules/@gymbro/shared` is a workspace symlink to `packages/shared`, and the
+# API imports values from it at runtime (e.g. SPORTS), so ship the built package.
+COPY --from=build /repo/packages/shared/package.json ./packages/shared/
+COPY --from=build /repo/packages/shared/dist ./packages/shared/dist
+# Uploaded photos live in a volume; the folder must belong to the unprivileged user.
+ENV MEDIA_ROOT=/data/media
+RUN mkdir -p /data/media && chown -R node:node /data
+VOLUME ["/data/media"]
 WORKDIR /repo/apps/api
 USER node
 EXPOSE 3000

@@ -1,4 +1,4 @@
-// Spacing, radius and size tokens of docs/styleguide.md §7 (dp/pt).
+// Spacing, radius and size tokens of docs/styleguide.md §7 and §12.1 (dp/pt).
 
 export const space = {
   1: 4,
@@ -11,7 +11,20 @@ export const space = {
   8: 64,
 } as const;
 
-export const radius = { s: 8, m: 12, l: 20, pill: 999 } as const;
+export const radius = {
+  s: 8,
+  m: 12,
+  l: 20,
+  pill: 999,
+  card: 16,
+  tile: 14,
+} as const;
 
-/** Minimum touch target of every interactive element. */
-export const size = { touch: { min: 48 } } as const;
+/** Minimum touch target of every interactive element; round buttons of variant A. */
+export const size = {
+  touch: { min: 48 },
+  btn: { round: { l: 68, m: 48, s: 44 } },
+} as const;
+
+/** Motion tokens (§7): short and medium durations in ms. */
+export const motion = { short: 150, medium: 250 } as const;

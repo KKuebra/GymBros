@@ -1,0 +1,26 @@
+import { Module } from "@nestjs/common";
+import { GymMembershipModule } from "../gym-membership/gym-membership.module";
+import { LevelFormModule } from "../level-form/level-form.module";
+import { ProfileModule } from "../profile/profile.module";
+import { AccountController } from "./account.controller";
+import { AccountRepository } from "./account.repository";
+import { AccountService } from "./account.service";
+import { OnboardingService } from "./onboarding.service";
+import { SignUpPolicy } from "./sign-up-policy";
+import { CodeStore } from "./code-store";
+import { VerificationService } from "./verification.service";
+import { MeController } from "./me.controller";
+
+@Module({
+  imports: [GymMembershipModule, LevelFormModule, ProfileModule],
+  controllers: [AccountController, MeController],
+  providers: [
+    AccountRepository,
+    AccountService,
+    CodeStore,
+    OnboardingService,
+    SignUpPolicy,
+    VerificationService,
+  ],
+})
+export class AccountModule {}

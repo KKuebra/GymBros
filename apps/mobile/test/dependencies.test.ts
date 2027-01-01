@@ -8,8 +8,10 @@ type Basis =
   | "stack ADR"
   | "React Native with Expo (stack ADR)"
   | "peer of expo-router"
+  | "peer of react-native-reanimated (stack ADR)"
   | "approved team setup (ESLint + react-hooks, stack ADR)"
-  | "explicit approval, 2026-12-10";
+  | "explicit approval, 2026-12-10"
+  | "explicit approval, 2026-12-15";
 
 // Every dependency of apps/mobile with its installed version and why it is
 // allowed (spec FR-17, docs/shared/tickets/GB-002/setup.md).
@@ -27,11 +29,34 @@ const ALLOWLIST: Record<string, { version: string; basis: Basis }> = {
   "expo-constants": { version: "58.0.16", basis: "peer of expo-router" },
   "expo-linking": { version: "58.0.17", basis: "peer of expo-router" },
   "react-native-screens": { version: "4.31.0", basis: "peer of expo-router" },
+  "@tanstack/react-query": { version: "5.108.7", basis: "stack ADR" },
+  "expo-secure-store": { version: "58.0.4", basis: "stack ADR" },
+  "expo-image-picker": { version: "58.0.10", basis: "stack ADR" },
+  "expo-image": { version: "58.0.19", basis: "stack ADR" },
+  "expo-image-manipulator": { version: "58.0.16", basis: "stack ADR" },
+  "react-native-gesture-handler": { version: "3.3.0", basis: "stack ADR" },
+  "react-native-reanimated": { version: "4.7.1", basis: "stack ADR" },
+  "react-native-worklets": {
+    version: "0.13.0",
+    basis: "peer of react-native-reanimated (stack ADR)",
+  },
   "jest-expo": { version: "58.0.16", basis: "stack ADR" },
   "@testing-library/react-native": { version: "14.1.1", basis: "stack ADR" },
   "eslint-plugin-react-hooks": {
     version: "7.1.1",
     basis: "approved team setup (ESLint + react-hooks, stack ADR)",
+  },
+  "@expo/vector-icons": {
+    version: "15.1.1",
+    basis: "explicit approval, 2026-12-15",
+  },
+  "@react-native-community/datetimepicker": {
+    version: "9.2.1",
+    basis: "explicit approval, 2026-12-15",
+  },
+  "expo-linear-gradient": {
+    version: "58.0.4",
+    basis: "explicit approval, 2026-12-15",
   },
   "@types/react": {
     version: "19.3.3",
@@ -109,9 +134,9 @@ describe("dependencies", () => {
     );
 
     expect(root.filter((n) => !ROOT_NAMES_AT_488676C.includes(n))).toEqual([]);
-    expect(
-      shared.filter((n) => !SHARED_NAMES_AT_488676C.includes(n)),
-    ).toEqual([]);
+    expect(shared.filter((n) => !SHARED_NAMES_AT_488676C.includes(n))).toEqual(
+      [],
+    );
   });
 
   it("AC-20 resolves expo to SDK 58 in package-lock.json", () => {

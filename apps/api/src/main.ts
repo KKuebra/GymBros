@@ -2,15 +2,21 @@ import "reflect-metadata";
 import { ConsoleLogger } from "@nestjs/common";
 import { ConfigService } from "@nestjs/config";
 import { NestFactory } from "@nestjs/core";
+import type { NestExpressApplication } from "@nestjs/platform-express";
 import { AppModule } from "./app.module";
 import { setupOpenApi } from "./common/openapi/setup-open-api";
 import type { EnvironmentVariables } from "./config/environment";
 import { configureApp } from "./configure-app";
 
+const TRUSTED_PROXY_HOPS = 1;
+
 async function bootstrap(): Promise<void> {
-  const app = await NestFactory.create(AppModule, {
+  const app = await NestFactory.create<NestExpressApplication>(AppModule, {
     logger: new ConsoleLogger({ json: true }),
   });
+  // Caddy is the one proxy in front of the API: take the client IP (rate limits)
+  // from the address it appends to X-Forwarded-For.
+  app.set("trust proxy", TRUSTED_PROXY_HOPS);
   configureApp(app);
   app.enableShutdownHooks();
 

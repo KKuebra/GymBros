@@ -44,7 +44,9 @@ Run them with `npm run <script> -w @gymbro/mobile` from the root.
 
 ```
 app.json                 Expo config (name, splash, dark UI, platforms)
-assets/                  logo.jpeg (logo and splash image), imported via @assets/*
+app.config.ts            adds the store app identifier (placeholder, one constant)
+eas.json                 EAS build profiles (production API URL placeholder)
+assets/                  logo.jpeg (logo, splash), icon.png, adaptive-icon.png
 src/app/                 routes only (_layout.tsx: providers + Slot; index.tsx: placeholder)
 src/features/<slug>/     screens, components, hooks, api, model, __tests__
 src/shared/config/       the only reader of process.env (API URL)

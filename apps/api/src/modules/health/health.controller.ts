@@ -2,6 +2,7 @@ import { Controller, Get } from "@nestjs/common";
 import { ApiTags } from "@nestjs/swagger";
 import { HealthCheck, HealthCheckService } from "@nestjs/terminus";
 import type { HealthCheckResult } from "@nestjs/terminus";
+import { Public } from "../../common/auth/public.decorator";
 import { DatabaseHealthIndicator } from "./database-health.indicator";
 
 /**
@@ -16,6 +17,7 @@ export class HealthController {
     private readonly database: DatabaseHealthIndicator,
   ) {}
 
+  @Public()
   @Get()
   @HealthCheck()
   check(): Promise<HealthCheckResult> {

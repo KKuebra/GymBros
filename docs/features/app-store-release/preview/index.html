@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>Vorschau – App-Store-Release – GymBro</title>
+<style>
+/* ==== BASE-CSS START (shared by all GymBros previews; tokens = docs/styleguide.md v1.2 sections 2 and 7) ==== */
+:root {
+  --bg: #000000; --surface: #121212; --raised: #1E1E1E;
+  --text: #FFFFFF; --text2: #B3B3B3; --on-accent: #000000;
+  --accent: #FFE600; --accent-pressed: #E6CF00; --focus: #FFE600;
+  --border-control: #6B6B6B; --border-strong: #FFFFFF; --border-deco: #2E2E2E;
+  --disabled: #6B6B6B;
+  --error: #FF6B6B; --success: #4ADE80; --warning: #FF9F1C;
+  --s1: 4px; --s2: 8px; --s3: 12px; --s4: 16px; --s5: 24px; --s6: 32px; --s7: 48px; --s8: 64px;
+  --r-s: 8px; --r-m: 12px; --r-l: 20px; --r-pill: 999px;
+  --touch: 48px;
+  --u: 16px; /* 1 text unit; 200 % text = 32px */
+  --fs-caption: calc(var(--u) * .875); --fs-body: var(--u); --fs-h2: calc(var(--u) * 1.25); --fs-title: calc(var(--u) * 1.5);
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+}
+* { box-sizing: border-box; }
+html { background: #0A0A0A; }
+body { margin: 0; font-family: var(--font); color: var(--text); background: #0A0A0A; line-height: 1.5; }
+[hidden] { display: none !important; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+.skip { position: absolute; left: 8px; top: -64px; background: var(--accent); color: var(--on-accent); padding: 12px 16px; border-radius: var(--r-s); z-index: 10; font-weight: 700; }
+.skip:focus { top: 8px; }
+
+/* ---- preview tool (not part of the product) ---- */
+.page { display: grid; grid-template-columns: minmax(260px, 340px) 392px; gap: 24px; justify-content: center; align-items: start; padding: 16px; }
+.tool { background: var(--surface); border: 1px solid var(--border-deco); border-radius: var(--r-m); padding: 16px; font-size: 15px; position: sticky; top: 16px; max-height: calc(100vh - 32px); overflow: auto; }
+.tool h2 { margin: 0 0 4px; font-size: 16px; }
+.tool .badge { color: var(--text2); margin: 0 0 12px; font-size: 14px; }
+.tool label { display: block; margin: 12px 0 4px; font-weight: 600; }
+.tool select { width: 100%; min-height: 48px; font: inherit; color: var(--text); background: var(--raised); border: 2px solid var(--border-control); border-radius: var(--r-s); padding: 0 8px; }
+.tool .chk { display: flex; align-items: center; gap: 12px; min-height: 48px; font-weight: 400; margin: 4px 0; }
+.tool .chk input { width: 24px; height: 24px; accent-color: var(--accent); flex: none; }
+.tool h3 { margin: 20px 0 4px; font-size: 15px; }
+.tool ul, .tool ol { margin: 4px 0; padding-left: 20px; color: var(--text2); font-size: 14px; }
+.tool code { color: var(--text); background: var(--raised); padding: 0 4px; border-radius: 4px; }
+.tool a { color: var(--accent); }
+#log { max-height: 180px; overflow: auto; }
+@media (max-width: 800px) { .page { grid-template-columns: 1fr; padding: 8px; } .tool { position: static; max-height: none; } }
+
+/* ---- phone frame ---- */
+.phone { width: 390px; height: 844px; margin: 0 auto; overflow-y: auto; overflow-x: hidden; background: var(--bg); color: var(--text); font-size: var(--fs-body); border: 2px solid var(--border-deco); border-radius: 36px; position: relative; }
+.phone.large { --u: 32px; }
+@media (max-width: 430px) { .phone { width: 100%; height: auto; min-height: 90vh; border-radius: 0; border: 0; } }
+.screen { display: flex; flex-direction: column; min-height: 100%; padding: 0 16px 32px; }
+.screen > header.top { display: flex; align-items: center; min-height: 56px; padding-top: 8px; }
+.logo { display: block; height: 48px; width: auto; }
+main { display: block; flex: 1; }
+h1 { margin: 16px 0 8px; font-size: var(--fs-title); line-height: 1.25; font-weight: 800; font-style: italic; overflow-wrap: anywhere; }
+h1:focus { outline: none; }
+h2 { margin: 24px 0 8px; font-size: var(--fs-h2); line-height: 1.3; font-weight: 700; }
+p { margin: 0 0 12px; overflow-wrap: anywhere; }
+.muted { color: var(--text2); }
+.caption { font-size: var(--fs-caption); }
+.center { text-align: center; }
+
+/* atom: Button */
+.btn { display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: var(--touch); min-width: var(--touch); padding: 12px 16px; margin: 8px 0; border-radius: var(--r-m); border: 2px solid transparent; font: inherit; font-weight: 700; text-align: center; cursor: pointer; text-decoration: none; transition: transform 150ms ease-out, background-color 150ms ease-out; }
+.btn--primary { background: var(--accent); color: var(--on-accent); }
+.btn--secondary { background: transparent; color: var(--text); border-color: var(--border-strong); }
+.btn--destructive { background: var(--error); color: var(--on-accent); }
+.btn--primary:active:not([aria-disabled="true"]) { background: var(--accent-pressed); transform: scale(.98); }
+.btn--secondary:active:not([aria-disabled="true"]) { background: var(--raised); transform: scale(.98); }
+.btn--destructive:active:not([aria-disabled="true"]) { transform: scale(.98); filter: brightness(.9); }
+.btn[aria-disabled="true"] { cursor: progress; }
+.btn:disabled { background: transparent; color: var(--disabled); border: 1.5px dashed var(--border-control); cursor: not-allowed; }
+.spin { animation: spin 900ms linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.ico { width: 24px; height: 24px; flex: none; }
+
+/* atom: TextLink */
+a.link { display: inline-flex; align-items: center; gap: 4px; min-height: var(--touch); min-width: var(--touch); color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+
+/* molecule: TextField / PasswordField / CheckboxField / FormError */
+.field { margin: 16px 0; }
+.field label, legend.lbl { display: block; font-weight: 600; margin-bottom: 4px; padding: 0; }
+.hint { color: var(--text2); font-size: var(--fs-caption); margin: 0 0 4px; }
+.field input[type="text"], .field input[type="email"], .field input[type="password"], .field input[type="number"] { width: 100%; min-height: var(--touch); padding: 8px 12px; font: inherit; color: var(--text); background: var(--surface); border: 1.5px solid var(--border-control); border-radius: var(--r-m); }
+.field.has-error input { border: 2px solid var(--error); }
+.pw { display: flex; gap: 8px; align-items: stretch; }
+.pw input { flex: 1; min-width: 0; }
+.pw-toggle { flex: none; min-width: 96px; min-height: var(--touch); padding: 0 12px; font: inherit; font-weight: 600; color: var(--accent); background: transparent; border: 1.5px solid var(--border-control); border-radius: var(--r-m); cursor: pointer; }
+.err { display: flex; gap: 8px; align-items: flex-start; margin: 6px 0 0; color: var(--error); font-size: var(--fs-caption); font-weight: 600; }
+.err .ico { width: 20px; height: 20px; margin-top: 1px; }
+.status { display: flex; gap: 8px; align-items: flex-start; margin: 8px 0; color: var(--success); font-weight: 600; }
+.status--info { color: var(--text); }
+.form-error { display: flex; gap: 12px; margin: 8px 0 16px; padding: 12px 16px; background: var(--surface); border: 2px solid var(--error); border-radius: var(--r-m); }
+.form-error .ico { color: var(--error); margin-top: 2px; }
+.form-error p { margin: 0 0 4px; font-weight: 700; }
+.form-error ul { margin: 4px 0 0; padding-left: 20px; }
+.form-error:focus { outline: 3px solid var(--focus); outline-offset: 2px; }
+.check-row { position: relative; display: flex; gap: 12px; align-items: flex-start; min-height: var(--touch); padding: 8px 0; cursor: pointer; }
+.check-row input { position: absolute; opacity: 0; width: 28px; height: 28px; margin: 0; }
+.box { flex: none; width: 28px; height: 28px; border: 2px solid var(--border-control); border-radius: var(--r-s); background: var(--surface); display: grid; place-items: center; color: transparent; }
+.box .ico { width: 20px; height: 20px; }
+.check-row input:checked + .box { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.check-row input:focus-visible + .box { outline: 3px solid var(--focus); outline-offset: 2px; }
+.has-error .box { border: 2px solid var(--error); }
+.field label.check-row { display: flex; margin-bottom: 0; font-weight: 400; }
+.check-text { padding-top: 2px; }
+.card { background: var(--surface); border-radius: var(--r-m); padding: 16px; margin: 12px 0; }
+.stub { border: 1.5px dashed var(--border-control); border-radius: var(--r-m); padding: 12px 16px; color: var(--text2); font-size: var(--fs-caption); margin: 16px 0; }
+.stepper { margin: 8px 0 0; }
+.stepper p { margin: 0 0 8px; font-weight: 600; color: var(--text2); font-size: var(--fs-caption); }
+.bar { height: 6px; background: var(--raised); border-radius: var(--r-pill); overflow: hidden; }
+.bar i { display: block; height: 100%; background: var(--accent); }
+.rows { list-style: none; margin: 0; padding: 0; }
+.rows li { border-bottom: 1px solid var(--border-deco); }
+.row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--touch); padding: 8px 0; color: var(--text); text-decoration: none; font-weight: 500; }
+.row .ico { color: var(--text2); }
+.row--danger { color: var(--error); font-weight: 700; }
+.row--danger .ico { color: var(--error); }
+.back { display: inline-flex; align-items: center; gap: 4px; min-height: var(--touch); min-width: var(--touch); color: var(--text); font-weight: 600; text-decoration: none; padding-right: 8px; }
+.spacer { height: 24px; }
+fieldset { border: 0; margin: 0; padding: 0; min-width: 0; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } .btn:active { transform: none !important; } }
+/* ==== BASE-CSS END ==== */
+
+/* ==== Feature CSS: app-store-release (tokens come from the base block above, docs/styleguide.md) ==== */
+.phone { overflow: hidden; }
+.vp { height: 100%; overflow-y: auto; overflow-x: hidden; }
+.screen.has-tabs { padding-bottom: 0; }
+.tool .lang { display: flex; gap: 8px; margin: 8px 0 4px; }
+.tool .lang button { flex: 1; min-height: 48px; font: inherit; font-weight: 700; color: var(--text); background: var(--raised); border: 2px solid var(--border-control); border-radius: var(--r-s); cursor: pointer; }
+.tool .lang button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.tool .flows { list-style: none; padding: 0; }
+.tool .flows li { margin: 8px 0 0; }
+.tool .flows b { color: var(--text); display: block; }
+.tool .flows a { margin-right: 8px; white-space: nowrap; }
+.tool .optnote { border: 1.5px dashed var(--border-control); border-radius: 8px; padding: 8px 12px; color: var(--text2); }
+
+/* header */
+.wordmark { font-weight: 900; font-style: italic; font-size: 22px; letter-spacing: .01em; }
+.wordmark b { color: var(--accent); }
+.top { justify-content: space-between; }
+.iconbtn { display: inline-grid; place-items: center; width: 48px; height: 48px; border-radius: var(--r-pill); border: 0; background: transparent; color: var(--text); cursor: pointer; font: inherit; }
+.iconbtn.glass { background: rgba(0,0,0,.65); color: #fff; border: 1px solid rgba(255,255,255,.35); }
+.back { background: none; border: 0; font: inherit; cursor: pointer; margin-left: -8px; }
+.topbar { display: flex; align-items: center; justify-content: space-between; min-height: 56px; padding-top: 8px; }
+
+/* tab bar (organism) */
+.tabbar { position: sticky; bottom: 0; margin: auto -16px 0; display: grid; grid-template-columns: repeat(5, 1fr); background: var(--raised); border-top: 1px solid var(--border-deco); z-index: 3; }
+.tab { position: relative; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; min-height: 64px; padding: 6px 2px; background: none; border: 0; color: var(--text2); font: inherit; font-size: var(--fs-caption); cursor: pointer; }
+.tab[aria-current="page"] { color: var(--accent); font-weight: 700; }
+.tab[aria-current="page"]::after { content: ""; position: absolute; top: 0; left: 25%; right: 25%; height: 3px; background: var(--accent); border-radius: 0 0 3px 3px; }
+.tab .num { position: absolute; top: 4px; left: calc(50% + 8px); min-width: 20px; height: 20px; padding: 0 5px; border-radius: 10px; background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 800; line-height: 20px; text-align: center; font-style: normal; }
+
+/* deck card */
+.photo { position: relative; overflow: hidden; background: linear-gradient(150deg, var(--c1, #3b3b52), var(--c2, #14141f)); display: grid; place-items: center; }
+.photo .bg { width: 46%; height: auto; color: rgba(255,255,255,.16); }
+.dcard { position: relative; height: 520px; border-radius: 16px; overflow: hidden; margin-top: 8px; background: #000; }
+.dcard .photo { position: absolute; inset: 0; }
+.dcard .more { position: absolute; top: 8px; right: 8px; z-index: 2; }
+.dcard .info { position: absolute; bottom: 12px; right: 12px; z-index: 2; }
+.scrim { position: absolute; left: 0; right: 0; bottom: 0; padding: 72px 72px 16px 16px; background: linear-gradient(to bottom, rgba(0,0,0,0), rgba(0,0,0,.9) 52px, rgba(0,0,0,.96)); }
+.cname { margin: 0; font-size: 36px; line-height: 1.05; font-weight: 800; }
+.pills { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.pill { display: inline-flex; align-items: center; gap: 6px; padding: 4px 12px; min-height: 28px; border-radius: var(--r-pill); background: rgba(255,255,255,.16); border: 1px solid rgba(255,255,255,.35); font-size: var(--fs-caption); font-weight: 600; }
+.pill i { width: 8px; height: 8px; border-radius: 50%; background: var(--dot, #fff); display: inline-block; }
+.scrim p { margin: 0 0 4px; color: #E4E4E7; font-size: 15px; }
+.actions { display: flex; justify-content: center; align-items: flex-start; gap: 40px; padding: 16px 0 12px; }
+.act { display: flex; flex-direction: column; align-items: center; gap: 6px; width: 140px; background: none; border: 0; color: var(--text); font: inherit; font-size: var(--fs-caption); font-weight: 600; cursor: pointer; text-align: center; }
+.act .circle { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; border: 2px solid var(--border-strong); background: var(--surface); }
+.act--yes .circle { background: var(--accent); color: var(--on-accent); border-color: var(--accent); }
+.act:active .circle { transform: scale(.96); }
+.act .ico { width: 30px; height: 30px; }
+
+/* empty / state views (organism) */
+.stateview { display: flex; flex-direction: column; align-items: center; text-align: center; padding: 48px 8px 16px; }
+.stateview .big { width: 72px; height: 72px; padding: 16px; border-radius: 50%; background: var(--surface); color: var(--accent); margin-bottom: 16px; }
+.stateview h1, .stateview h2 { margin: 0 0 8px; font-style: normal; font-size: var(--fs-h2); }
+.stateview .btn { max-width: 320px; }
+.stateview--error .big { color: var(--error); }
+.skel { background: linear-gradient(90deg, var(--surface), var(--raised), var(--surface)); background-size: 200% 100%; animation: sh 1.4s linear infinite; border-radius: var(--r-m); }
+@keyframes sh { to { background-position: -200% 0; } }
+
+/* sheets / dialogs / toast */
+.ov { position: absolute; inset: 0; z-index: 20; background: rgba(0,0,0,.65); display: flex; align-items: flex-end; }
+.ov--dlg { align-items: center; justify-content: center; padding: 24px; }
+.sheet { width: 100%; background: var(--raised); border-radius: 20px 20px 0 0; padding: 12px 16px 24px; }
+.sheet-title { text-align: center; color: var(--text2); font-size: var(--fs-caption); margin: 4px 0 8px; }
+.sheet-item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 8px 4px; background: none; border: 0; border-bottom: 1px solid var(--border-deco); color: var(--text); font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.sheet-item.danger { color: var(--error); }
+.sheet-item .ico { color: var(--text2); }
+.sheet-item.danger .ico { color: var(--error); }
+.dlg { width: 100%; background: var(--raised); border-radius: var(--r-l); padding: 20px 16px 8px; }
+.dlg h2 { margin: 0 0 8px; }
+.toast { position: absolute; left: 16px; right: 16px; bottom: 80px; z-index: 30; display: flex; gap: 12px; align-items: flex-start; background: var(--raised); border: 1.5px solid var(--border-strong); border-radius: var(--r-m); padding: 12px 16px; font-weight: 600; }
+.toast .ico { color: var(--success); }
+.sysnote { text-align: center; color: var(--text2); font-size: var(--fs-caption); }
+.sharemsg { background: var(--surface); border-radius: var(--r-m); padding: 12px 16px; margin: 8px 0 16px; font-size: var(--fs-caption); }
+
+/* lists */
+.item { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 72px; padding: 12px 0; background: none; border: 0; border-bottom: 1px solid var(--border-deco); color: var(--text); font: inherit; text-align: left; cursor: pointer; }
+.avatar { flex: none; width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; font-size: 20px; background: linear-gradient(150deg, var(--c1), var(--c2)); }
+.item .grow { flex: 1; min-width: 0; }
+.item .nm { font-weight: 700; display: block; }
+.item .sub { color: var(--text2); font-size: var(--fs-caption); display: block; overflow-wrap: anywhere; }
+.tag { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border-radius: var(--r-pill); font-size: var(--fs-caption); font-weight: 700; background: var(--accent); color: var(--on-accent); }
+.tag--quiet { background: transparent; border: 1.5px solid var(--border-control); color: var(--text); }
+.tag--warn { background: transparent; border: 1.5px solid var(--warning); color: var(--warning); }
+.tag .ico { width: 16px; height: 16px; }
+.reqrow { display: grid; grid-template-columns: 52px 1fr; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--border-deco); }
+.reqrow .btns { grid-column: 1 / -1; display: flex; gap: 8px; }
+.reqrow .btn { margin: 0; flex: 1; }
+.btn--small { min-height: 44px; padding: 8px 12px; }
+.seg { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; background: var(--surface); padding: 4px; border-radius: var(--r-m); margin: 8px 0 16px; }
+.seg button { min-height: 44px; border: 0; border-radius: var(--r-s); background: transparent; color: var(--text); font: inherit; font-weight: 600; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--on-accent); font-weight: 700; }
+
+/* chat */
+.bubbles { display: flex; flex-direction: column; gap: 8px; padding: 8px 0 16px; }
+.bubble { max-width: 80%; padding: 10px 14px; border-radius: 18px; background: var(--raised); text-align: left; border: 0; color: var(--text); font: inherit; cursor: pointer; }
+.bubble--me { align-self: flex-end; background: var(--accent); color: var(--on-accent); cursor: default; }
+.bubble--hidden { align-self: flex-start; background: transparent; border: 1.5px dashed var(--border-control); color: var(--text2); font-size: var(--fs-caption); cursor: default; display: flex; gap: 8px; align-items: center; }
+.composer { position: sticky; bottom: 0; margin: auto -16px 0; padding: 8px 16px; background: var(--bg); border-top: 1px solid var(--border-deco); display: flex; gap: 8px; }
+.composer input { flex: 1; min-height: 48px; padding: 0 12px; font: inherit; color: var(--text); background: var(--surface); border: 1.5px solid var(--border-control); border-radius: var(--r-pill); }
+.chathead { display: flex; align-items: center; gap: 4px; min-height: 56px; padding-top: 8px; }
+.chathead h1 { margin: 0; flex: 1; font-size: var(--fs-h2); font-style: normal; }
+.hint-tap { text-align: center; color: var(--text2); font-size: var(--fs-caption); }
+
+/* profile detail */
+.hero { position: relative; height: 300px; margin: 0 -16px; }
+.hero .photo { position: absolute; inset: 0; }
+.hero .close { position: absolute; top: 8px; left: 8px; z-index: 2; }
+.hero .more { position: absolute; top: 8px; right: 8px; z-index: 2; }
+.hero .scrim { padding-top: 56px; padding-right: 16px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; margin: 0 0 12px; padding: 0; list-style: none; }
+.chips li { padding: 6px 12px; border-radius: var(--r-pill); background: var(--surface); border: 1px solid var(--border-deco); font-size: var(--fs-caption); }
+
+/* feed */
+.post { background: var(--surface); border-radius: var(--r-m); margin: 12px 0; overflow: hidden; }
+.post .ph { height: 220px; }
+.post .meta { display: flex; align-items: center; justify-content: space-between; padding: 4px 4px 4px 16px; }
+.post .meta strong { display: block; }
+.post p { padding: 0 16px 16px; margin: 0; }
+
+/* match */
+.matchscr { min-height: 100%; text-align: center; padding-top: 32px; position: relative; }
+.mtitle { font-size: 52px; line-height: .95; font-weight: 900; font-style: italic; color: var(--accent); white-space: pre-line; margin: 24px 0; }
+.faces { display: flex; justify-content: center; margin: 24px 0; }
+.faces .avatar { width: 112px; height: 112px; font-size: 40px; border: 4px solid var(--accent); }
+.faces .avatar + .avatar { margin-left: -24px; }
+
+/* form bits */
+.field label.opt, label.opt { position: relative; font-weight: 400; margin-top: 8px; margin-bottom: 8px; }
+.opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 8px 12px; margin: 8px 0; background: var(--surface); border: 1.5px solid var(--border-control); border-radius: var(--r-m); cursor: pointer; }
+.opt input { position: absolute; opacity: 0; width: 100%; height: 100%; left: 0; margin: 0; cursor: pointer; }
+.opt .rd { flex: none; width: 24px; height: 24px; border-radius: 50%; border: 2px solid var(--border-control); display: grid; place-items: center; color: transparent; }
+.opt .rd .ico { width: 16px; height: 16px; }
+.opt:has(input:checked) { border-color: var(--accent); background: var(--raised); }
+.opt:has(input:checked) .rd { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }
+.opt:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+textarea { width: 100%; min-height: 96px; padding: 12px; font: inherit; color: var(--text); background: var(--surface); border: 1.5px solid var(--border-control); border-radius: var(--r-m); resize: vertical; }
+.counter { text-align: right; color: var(--text2); font-size: var(--fs-caption); margin: 2px 0 0; }
+.field input[type="search"] { width: 100%; min-height: var(--touch); padding: 8px 12px; font: inherit; color: var(--text); background: var(--surface); border: 1.5px solid var(--border-control); border-radius: var(--r-m); }
+.field select { width: 100%; min-height: var(--touch); padding: 8px 12px; font: inherit; color: var(--text); background: var(--surface); border: 1.5px solid var(--border-control); border-radius: var(--r-m); }
+.attr { color: var(--text2); font-size: var(--fs-caption); margin: 16px 0 0; }
+.attr a { color: var(--accent); }
+.banner { display: flex; gap: 12px; padding: 12px 16px; background: var(--surface); border: 1.5px solid var(--warning); border-radius: var(--r-m); margin: 12px 0; }
+.banner .ico { color: var(--warning); margin-top: 2px; }
+.banner--ok { border-color: var(--success); }
+.banner--ok .ico { color: var(--success); }
+.banner p { margin: 0; }
+.ulist { margin: 4px 0 12px; padding-left: 20px; }
+.ulist li { margin: 4px 0; }
+.browser { margin: 8px 0 16px; padding: 8px 12px; border-radius: var(--r-m); background: var(--surface); color: var(--text2); font-size: var(--fs-caption); }
+.stub b { color: var(--text); }
+.rows .row { width: 100%; background: none; border: 0; font: inherit; text-align: left; cursor: pointer; }
+.sect { margin: 24px 0 0; color: var(--text2); font-size: var(--fs-caption); font-weight: 700; text-transform: none; }
+.okbig { width: 72px; height: 72px; padding: 16px; border-radius: 50%; background: var(--surface); color: var(--success); margin: 24px auto 16px; display: block; }
+</style>
+</head>
+<body>
+<a class="skip" href="#phone">Zur Vorschau springen</a>
+<div class="page">
+
+<!-- ================= PREVIEW TOOL (not part of the product) ================= -->
+<aside class="tool" aria-labelledby="tool-title">
+  <h2 id="tool-title">Vorschau-Werkzeug / Preview tool</h2>
+  <p class="badge">Nicht Teil des Produkts. Feature: App-Store-Release (DE und TH).</p>
+  <div role="group" aria-label="Sprache / Language">
+    <label style="margin-top:8px">Sprache der App / App language</label>
+    <div class="lang"><button type="button" data-lang="de" aria-pressed="true">DE</button><button type="button" data-lang="en" aria-pressed="false">EN</button></div>
+  </div>
+  <label for="tool-screen">Bildschirm</label>
+  <select id="tool-screen"></select>
+  <label for="tool-state">Zustand</label>
+  <select id="tool-state"></select>
+  <label class="chk"><input type="checkbox" id="tool-fail"> Netzwerkfehler simulieren (Senden, Löschen, Speichern)</label>
+  <label class="chk"><input type="checkbox" id="tool-large"> Große Schrift (200 %)</label>
+  <button type="button" class="btn btn--secondary" id="tool-reset" style="margin:8px 0">Vorschau zurücksetzen</button>
+  <h3>Abläufe (Einstiege)</h3>
+  <ul class="flows" id="flows"></ul>
+  <h3>Testwerte</h3>
+  <ul>
+    <li>Studiosuche: <code>Fitness</code> findet Treffer, <code>P.Chai</code> findet nichts.</li>
+    <li>Konto löschen: Passwort <code>falsch</code> ist falsch, alles andere stimmt.</li>
+    <li>Im Chat: auf eine Nachricht der anderen Person tippen (auf dem Handy: lange drücken), um sie zu melden.</li>
+  </ul>
+  <h3>Teilbare Adresse</h3>
+  <p class="badge" style="margin:0">Jeder Zustand hat eine URL, z. B. <code>#screen=report&amp;state=error&amp;lang=en</code>.</p>
+</aside>
+
+<!-- ================= PHONE ================= -->
+<div class="phone" id="phone"><div class="vp" id="app"></div><div id="ovl"></div><div id="toastbox" role="status" aria-live="polite"></div></div>
+</div>
+
+<!-- Wording table. Status per German string: N = new, C = changed vs. apps/mobile/src/shared/i18n/locales/de.json, U = unchanged. -->
+<script id="strings">
+const STRINGS = [
+// ---- common
+['common.app','GymBro','GymBro','C'],
+['common.cancel','Abbrechen','Cancel','U'],
+['common.back','Zurück','Back','U'],
+['common.close','Schließen','Close','N'],
+['common.done','Fertig','Done','U'],
+['common.retry','Erneut versuchen','Try again','U'],
+['common.continue','Weiter','Continue','U'],
+['common.loading','Lädt …','Loading …','U'],
+['common.network','Keine Verbindung zum Server. Prüfe deine Verbindung und versuche es erneut.','No connection to the server. Check your connection and try again.','U'],
+['common.optional','(optional)','(optional)','N'],
+// ---- tabs
+['tabs.swipe','Swipen','Swipe','U'],
+['tabs.community','Community','Community','U'],
+['tabs.chats','Chats','Chats','U'],
+['tabs.requests','Anfragen','Requests','C'],
+['tabs.profile','Profil','Profile','U'],
+// ---- deck
+['deck.train','Lass uns trainieren',"Let's train",'C'],
+['deck.skip','Überspringen','Skip','C'],
+['deck.more','Mehr zu {name}','More about {name}','N'],
+['deck.details','Details ansehen','View details','U'],
+['deck.seeks','Sucht: {x}','Looking for: {x}','U'],
+['deck.sent','Trainingsanfrage an {name} geschickt.','Training request sent to {name}.','C'],
+['deck.refresh','Neu laden','Reload','U'],
+['deck.error','Der Stapel konnte nicht geladen werden. Prüfe deine Verbindung.','The deck could not be loaded. Check your connection.','N'],
+['deck.done','Du hast alle gesehen. Schau später wieder vorbei.','You have seen everyone. Check back later.','U'],
+['deck.fewTitle','Noch wenig los bei {gym}','It is quiet at {gym}','N'],
+['deck.fewText','Du bist eine der ersten Personen hier. Sobald mehr Mitglieder dabei sind, siehst du sie hier. Mit Freunden aus dem Studio geht es schneller.','You are one of the first people here. Once more members join, you will see them here. It goes faster with friends from your gym.','N'],
+['deck.pendingTitle','Dein Studio wartet auf Freigabe','Your gym is waiting for approval','N'],
+['deck.pendingText','Bis wir {gym} freigegeben haben, siehst nur du es. Danach finden dich andere Mitglieder. Lade schon mal Freunde ein.','Until we approve {gym}, only you can see it. After that, other members can find you. Invite friends in the meantime.','N'],
+['deck.invite','Freunde einladen','Invite friends','N'],
+['deck.changeGym','Studio ändern','Change gym','U'],
+['deck.shareTitle','Teilen','Share','N'],
+['deck.shareMsg','Ich suche Trainingspartner bei {gym}. Komm zu GymBro: {link}','I am looking for training partners at {gym}. Join me on GymBro: {link}','N'],
+['deck.shareNote','Vorschau des iOS-Teilen-Dialogs (Systemfenster)','Preview of the iOS share sheet (system window)','N'],
+// ---- detail
+['det.seeking','Sucht Partner für','Looking for a partner for','U'],
+['det.strength','Darin bin ich stark','I am strong in','U'],
+['det.goals','Ziele','Goals','U'],
+['det.close','Profil schließen','Close profile','U'],
+['det.gym','Studio: {name}','Gym: {name}','U'],
+// ---- safety menus
+['menu.reportUser','Person melden','Report person','N'],
+['menu.reportPost','Beitrag melden','Report post','N'],
+['menu.reportMsg','Nachricht melden','Report message','N'],
+['menu.reportChat','Chat melden','Report chat','N'],
+['menu.block','{name} blockieren','Block {name}','N'],
+['menu.viewProfile','Profil ansehen','View profile','N'],
+['menu.endPartner','Partnerschaft beenden','Remove partner','C'],
+// ---- report
+['report.what','Was ist das Problem?','What is the problem?','N'],
+['report.conf','Deine Meldung ist vertraulich. {name} erfährt nicht, dass du sie gemeldet hast.','Your report is confidential. {name} will not know you reported them.','N'],
+['report.reason','Grund','Reason','N'],
+['report.r.harass','Belästigung, Beleidigung oder Drohung','Harassment, insults or threats','N'],
+['report.r.sexual','Sexuelle oder anzügliche Inhalte','Sexual or suggestive content','N'],
+['report.r.spam','Spam, Werbung oder Fake-Profil','Spam, ads or fake profile','N'],
+['report.r.minor','Scheint unter 18 zu sein','Seems to be under 18','N'],
+['report.r.other','Etwas anderes','Something else','N'],
+['report.comment','Kommentar','Comment','N'],
+['report.commentHint','Was ist passiert? Höchstens 300 Zeichen.','What happened? Up to 300 characters.','N'],
+['report.counter','{n} von 300 Zeichen','{n} of 300 characters','N'],
+['report.submit','Meldung senden','Send report','N'],
+['report.pick','Wähle zuerst einen Grund.','Pick a reason first.','N'],
+['report.sending','Wird gesendet …','Sending …','N'],
+['report.error','Die Meldung wurde nicht gesendet. Deine Eingaben sind noch da. Bitte versuche es noch einmal.','The report was not sent. Your input is still here. Please try again.','N'],
+['report.okTitle','Danke für deine Meldung','Thanks for your report','N'],
+['report.okText','Wir schauen sie uns innerhalb von 24 Stunden an.','We will review it within 24 hours.','N'],
+['report.hide.user','{name} wird dir nicht mehr angezeigt.','{name} will no longer be shown to you.','N'],
+['report.hide.post','Der Beitrag ist für dich ausgeblendet.','The post is hidden for you.','N'],
+['report.hide.message','Die Nachricht ist für dich ausgeblendet.','The message is hidden for you.','N'],
+['report.hide.chat','Der Chat mit {name} ist für dich ausgeblendet.','The chat with {name} is hidden for you.','N'],
+['report.alsoBlock','{name} auch blockieren','Also block {name}','N'],
+['report.msgHidden','Gemeldete Nachricht ausgeblendet.','Reported message hidden.','N'],
+// ---- block
+['block.title','{name} blockieren?','Block {name}?','N'],
+['block.text','Ihr seht euch nicht mehr: nicht im Swipe-Stapel, nicht in Anfragen, Chats oder der Community. Euer Chat wird gelöscht. {name} wird nicht benachrichtigt.','You will no longer see each other: not in the deck, requests, chats or the community. Your chat will be deleted. {name} will not be notified.','N'],
+['block.yes','Blockieren','Block','N'],
+['block.done','{name} blockiert.','{name} blocked.','N'],
+['blocked.title','Blockierte Personen','Blocked people','N'],
+['blocked.hint','Blockierte Personen siehst du nicht, und sie sehen dich nicht.','You do not see blocked people, and they do not see you.','N'],
+['blocked.unblock','Entblocken','Unblock','N'],
+['blocked.empty','Du hast niemanden blockiert.','You have not blocked anyone.','N'],
+['blocked.done','{name} ist nicht mehr blockiert.','{name} is no longer blocked.','N'],
+// ---- requests
+['req.title','Anfragen','Requests','C'],
+['req.received','Erhalten','Received','C'],
+['req.sent','Gesendet','Sent','C'],
+['req.recvOne','1 Person will mit dir trainieren. Sag zu, dann könnt ihr chatten.','1 person wants to train with you. Accept to start a chat.','C'],
+['req.recvMany','{n} Leute wollen mit dir trainieren. Sag zu, dann könnt ihr chatten.','{n} people want to train with you. Accept to start a chat.','C'],
+['req.accept','Zusagen','Accept','C'],
+['req.notNow','Nicht jetzt','Not now','C'],
+['req.emptyRecv','Gerade wartet keine Anfrage auf dich.','No request is waiting for you right now.','C'],
+['req.emptySent','Du hast keine offene Anfrage.','You have no open request.','C'],
+['req.toSwipe','Zum Swipen','Go swiping','U'],
+['req.sentOne','1 Anfrage von dir.','1 request from you.','C'],
+['req.sentMany','{n} Anfragen von dir.','{n} requests from you.','C'],
+['req.waiting','Wartet auf Antwort','Waiting for a reply','N'],
+['req.accepted','Zugesagt: ihr seid Trainingspartner','Accepted: you are training partners','C'],
+['req.withdraw','Anfrage zurückziehen','Withdraw request','C'],
+['req.wTitle','Anfrage zurückziehen?','Withdraw request?','C'],
+['req.wOpen','{name} kann danach wieder in deinem Swipe-Stapel auftauchen.','{name} may show up in your deck again afterwards.','U'],
+['req.wMatched','Ihr seid dann keine Trainingspartner mehr. Der Chat mit {name} wird gelöscht. Ihr seht euch danach nicht mehr im Swipe-Stapel.','You will no longer be training partners. The chat with {name} will be deleted. You will not see each other in the deck afterwards.','C'],
+['req.wYes','Zurückziehen','Withdraw','C'],
+['req.error','Die Anfragen konnten nicht geladen werden. Prüfe deine Verbindung.','Requests could not be loaded. Check your connection.','N'],
+// ---- match
+['match.title',"LET'S\nTRAIN!","LET'S\nTRAIN!",'U'],
+['match.text','Du und {name} wollt zusammen trainieren.','You and {name} want to train together.','U'],
+['match.sport','Ihr trainiert beide: {sport}','You both train: {sport}','N'],
+['match.write','Nachricht schreiben','Write a message','U'],
+['match.keep','Weiter swipen','Keep swiping','U'],
+// ---- chats
+['chats.title','Chats','Chats','U'],
+['chats.new','Neuer Trainingspartner','New training partner','C'],
+['chats.empty','Noch keine Trainingspartner. Schick Anfragen und finde jemanden zum Trainieren.','No training partners yet. Send requests and find someone to train with.','C'],
+['chats.me','Du: {text}','You: {text}','U'],
+['chats.unread','{n} neu','{n} new','U'],
+['chat.empty','Plant euer erstes Training.','Plan your first session.','C'],
+['chat.placeholder','Nachricht','Message','U'],
+['chat.send','Nachricht senden','Send message','U'],
+['chat.endConfirm','Partnerschaft beenden? Der Chat wird für euch beide gelöscht.','Remove partner? The chat will be deleted for both of you.','C'],
+['chat.endYes','Ja, beenden','Yes, remove','U'],
+['chat.sendError','Die Nachricht wurde nicht gesendet.','The message was not sent.','U'],
+['chat.gone','Dieser Chat ist nicht mehr verfügbar.','This chat is no longer available.','C'],
+['chat.tapHint','Tippe auf eine Nachricht der anderen Person, um sie zu melden.','Tap a message from the other person to report it.','N'],
+// ---- community
+['com.title','Community','Community','U'],
+['com.menu','Mehr zum Beitrag von {name}','More about the post by {name}','N'],
+['com.you','Du','You','U'],
+['com.lockedTitle','Poste dein Foto von heute','Post your photo from today','U'],
+['com.lockedText','Dann siehst du, was bei den anderen los war.','Then you will see what the others did.','U'],
+['com.error','Die Beiträge konnten nicht geladen werden.','The posts could not be loaded.','N'],
+['com.takePhoto','Foto aufnehmen','Take photo','U'],
+// ---- own profile and settings
+['pr.title','Mein Profil','My profile','U'],
+['pr.gym','Studio: {name}','Gym: {name}','U'],
+['pr.posts','Meine Bilder','My photos','U'],
+['pr.editName','Name, Foto und Texte ändern','Edit name, photo and texts','U'],
+['pr.editGym','Studio ändern','Change gym','U'],
+['pr.editLevels','Level ändern','Change level','U'],
+['pr.editGoals','Trainingsziele ändern','Change training goals','U'],
+['pr.settings','Einstellungen','Settings','N'],
+['st.title','Einstellungen','Settings','N'],
+['st.account','Konto','Account','N'],
+['st.blocked','Blockierte Personen','Blocked people','N'],
+['st.legal','Rechtliches und Hilfe','Legal and help','N'],
+['st.terms','Nutzungsbedingungen','Terms of Use','N'],
+['st.privacy','Datenschutzerklärung','Privacy Policy','N'],
+['st.support','Hilfe und Kontakt','Help and contact','N'],
+['st.sources','Studiodaten: © OpenStreetMap-Mitwirkende','Gym data: © OpenStreetMap contributors','N'],
+['st.signOut','Abmelden','Sign out','U'],
+['st.delete','Konto löschen','Delete account','N'],
+['st.version','GymBro Version 1.0','GymBro version 1.0','N'],
+['st.optional','Vorschau-Hinweis: optional (Should), nicht Teil des Pflicht-Umfangs.','Preview note: optional (Should), not part of the must-have scope.','N'],
+// ---- web pages (opened in the browser)
+['web.opens','Öffnet im Browser, nicht in der App.','Opens in the browser, not in the app.','N'],
+['web.sample','Beispieltext für die Vorschau. Der Rechtstext folgt.','Sample text for the preview. The legal text follows.','N'],
+['web.terms.1','GymBro ist ab 18 Jahren.','GymBro is for people aged 18 and over.','N'],
+['web.terms.2','Sei respektvoll. Belästigung, Beleidigung, anzügliche Inhalte und Spam sind verboten. Wir dulden das nicht.','Be respectful. Harassment, insults, suggestive content and spam are not allowed. We have zero tolerance.','N'],
+['web.terms.3','Du kannst Personen und Inhalte melden und blockieren. Wir prüfen jede Meldung innerhalb von 24 Stunden.','You can report and block people and content. We review every report within 24 hours.','N'],
+['web.support.1','Fragen oder Probleme? Schreib uns eine E-Mail:','Questions or problems? Send us an email:','N'],
+['web.osm.1','Die Studiodaten stammen aus OpenStreetMap und stehen unter der Open Database License (ODbL).','The gym data comes from OpenStreetMap and is available under the Open Database License (ODbL).','N'],
+// ---- delete account
+['del.title','Konto löschen','Delete account','N'],
+['del.lead','Du löschst dein GymBro-Konto endgültig. Das kann nicht rückgängig gemacht werden.','You are deleting your GymBro account for good. This cannot be undone.','N'],
+['del.what','Das wird sofort gelöscht','This is deleted immediately','N'],
+['del.l1','Dein Profil mit Foto, Level und Trainingszielen','Your profile with photo, level and training goals','N'],
+['del.l2','Deine Anfragen und Trainingspartner','Your requests and training partners','N'],
+['del.l3','Alle Chats und Nachrichten','All chats and messages','N'],
+['del.l4','Deine Beiträge in der Community','Your posts in the community','N'],
+['del.l5','Deine Anmeldedaten (E-Mail und Passwort)','Your sign-in data (email and password)','N'],
+['del.keep','Meldungen, die du geschickt hast, bleiben ohne deinen Namen gespeichert, damit wir andere schützen können.','Reports you sent stay stored without your name so we can protect others.','N'],
+['del.pw','Passwort zur Bestätigung','Password to confirm','N'],
+['del.submit','Konto endgültig löschen','Delete account permanently','N'],
+['del.deleting','Wird gelöscht …','Deleting …','N'],
+['del.wrong','Das Passwort stimmt nicht. Es wurde nichts gelöscht.','The password is wrong. Nothing was deleted.','N'],
+['del.net','Keine Verbindung. Wir wissen nicht, ob dein Konto gelöscht wurde. Prüfe dein Netz und versuche es erneut.','No connection. We do not know whether your account was deleted. Check your network and try again.','N'],
+['del.okTitle','Dein Konto ist gelöscht','Your account is deleted','N'],
+['del.okText','Deine Daten wurden entfernt. Danke, dass du dabei warst.','Your data has been removed. Thanks for being part of it.','N'],
+['del.okBtn','Zur Startseite','Back to start','N'],
+// ---- sign-up and terms
+['su.title','Konto erstellen','Create account','U'],
+['su.email','E-Mail','Email','U'],
+['su.password','Passwort','Password','U'],
+['su.passwordHint','Mindestens 8 Zeichen','At least 8 characters','U'],
+['su.birth','Geburtsdatum','Date of birth','U'],
+['su.birthHint','GymBro ist ab 18.','GymBro is for ages 18 and over.','C'],
+['su.terms','Ich akzeptiere die {terms} und habe die {privacy} gelesen.','I accept the {terms} and have read the {privacy}.','C'],
+['su.termsErr','Bitte akzeptiere die Nutzungsbedingungen.','Please accept the Terms of Use.','U'],
+['su.submit','Konto erstellen','Create account','U'],
+['su.toSignIn','Schon dabei? Anmelden','Already a member? Sign in','U'],
+['su.creating','Konto wird erstellt …','Creating account …','N'],
+['ra.title','Neue Nutzungsbedingungen','Updated Terms of Use','N'],
+['ra.text','Wir haben die Nutzungsbedingungen aktualisiert. Neu sind Regeln für die Community und die Möglichkeit, Personen und Inhalte zu melden und zu blockieren.','We have updated the Terms of Use. New: community rules, and the option to report and block people and content.','N'],
+['ra.rule','Wer andere belästigt oder anzügliche Inhalte teilt, wird ausgeschlossen. Wir dulden das nicht.','Anyone who harasses others or shares suggestive content is removed. We have zero tolerance.','N'],
+['ra.read','Lies die {terms} und die {privacy}.','Read the {terms} and the {privacy}.','N'],
+['ra.accept','Akzeptieren und weiter','Accept and continue','N'],
+['ra.decline','Nicht akzeptieren','Do not accept','N'],
+['ra.saving','Wird gespeichert …','Saving …','N'],
+['ra.error','Das hat nicht geklappt. Bitte versuche es noch einmal.','That did not work. Please try again.','U'],
+['ra.declTitle','Ohne Zustimmung geht es nicht weiter','You cannot continue without accepting','N'],
+['ra.declText','Du kannst GymBro nur mit den neuen Bedingungen nutzen. Du kannst dich auch abmelden oder dein Konto löschen.','You can only use GymBro with the new terms. You can also sign out or delete your account.','N'],
+['ra.back','Doch akzeptieren','Accept after all','N'],
+// ---- gym search
+['gym.title','Wo trainierst du?','Where do you train?','U'],
+['gym.wellpass','Ich nutze Wellpass','I use Wellpass','U'],
+['gym.wellpassHint','Nur in Deutschland. Du siehst Wellpass-Nutzer in Deutschland und wirst von ihnen gesehen.','Germany only. You see Wellpass members in Germany, and they see you.','C'],
+['gym.wellpassNote','Mit Wellpass wählst du kein Studio.','With Wellpass you do not pick a gym.','C'],
+['gym.search','Studio suchen','Search for a gym','N'],
+['gym.placeholder','Name oder Stadt, z. B. Fitness First München','Name or city, e.g. Fitness First Munich','N'],
+['gym.startHint','Tippe den Namen deines Studios oder die Stadt ein.','Type the name of your gym or the city.','N'],
+['gym.results','{n} Treffer','{n} results','N'],
+['gym.noneTitle','Kein Studio gefunden','No gym found','N'],
+['gym.noneText','Zu „{q}“ gibt es noch kein Studio. Lege es selbst an.','There is no gym for “{q}” yet. Add it yourself.','N'],
+['gym.create','Studio anlegen','Add a gym','N'],
+['gym.error','Die Suche hat nicht geklappt. Prüfe deine Verbindung.','The search did not work. Check your connection.','N'],
+['gym.saved','Studio gespeichert: {name}','Gym saved: {name}','N'],
+['gym.country.DE','Deutschland','Germany','N'],
+['gym.country.TH','Thailand','Thailand','N'],
+['gym.osm','© OpenStreetMap-Mitwirkende','© OpenStreetMap contributors','N'],
+['gym.osmLead','Studiodaten:','Gym data:','N'],
+['gym.pending','Wartet auf Freigabe','Waiting for approval','N'],
+['gc.title','Studio anlegen','Add a gym','N'],
+['gc.intro','Dein Studio fehlt? Trag es ein. Du kannst es sofort nutzen. Andere sehen es erst, wenn wir es freigegeben haben.','Your gym is missing? Add it. You can use it right away. Others only see it once we have approved it.','N'],
+['gc.name','Name des Studios','Name of the gym','N'],
+['gc.city','Stadt','City','N'],
+['gc.country','Land','Country','N'],
+['gc.submit','Studio anlegen','Add gym','N'],
+['gc.creating','Wird angelegt …','Adding …','N'],
+['gc.errName','Bitte gib den Namen des Studios ein.','Please enter the name of the gym.','N'],
+['gc.errCity','Bitte gib die Stadt ein.','Please enter the city.','N'],
+['gc.errCountry','Bitte wähle ein Land.','Please choose a country.','N'],
+['gc.errSummary','Bitte korrigiere die markierten Angaben.','Please fix the marked fields.','N'],
+['gc.limit','Du hast schon 3 Studios eingereicht, die noch geprüft werden. Sobald eines freigegeben ist, kannst du ein weiteres anlegen.','You have already submitted 3 gyms that are still being reviewed. Once one is approved, you can add another.','N'],
+['gp.title','Studio angelegt','Gym added','N'],
+['gp.text','„{name}“ ist nur für dich sichtbar, bis es freigegeben ist.','“{name}” is only visible to you until it is approved.','N'],
+['gp.text2','Du kannst GymBro schon nutzen. Andere Mitglieder finden dich erst, wenn das Studio freigegeben ist.','You can already use GymBro. Other members can only find you once the gym is approved.','N'],
+];
+</script>
+
+<script>
+(() => {
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+// ==== i18n ====
+const T = { de: {}, en: {} };
+STRINGS.forEach(([k, de, en]) => { T.de[k] = de; T.en[k] = en; });
+const S = {
+  lang: 'de', scr: 'deck', st: 'default',
+  decided: new Set(), hidden: new Set(), hiddenPosts: new Set(), hiddenMsgs: new Set(), dismissed: new Set(),
+  accepted: new Set(), withdrawn: new Set(), ended: new Set(), newPartners: [],
+  report: null, reason: '', comment: '', blockKey: null, blockFrom: null,
+  viewKey: 'jonas', detailBack: { scr: 'deck', st: 'default' }, chatKey: 'chris', matchKey: 'ben', curPost: 'p1', wKey: 'sven',
+  webDoc: 'terms', webBack: { scr: 'settings', st: 'default' },
+  q: '', myGym: { name: 'Fitness First München Hauptbahnhof', pending: false },
+  form: { name: '', city: '', country: '' }, wellpass: false,
+  terms: false, delPw: '', fail: false, large: false, toast: null, focusNext: false
+};
+const t = (k, v = {}) => {
+  const e = T[S.lang][k];
+  if (e === undefined) return '[[' + k + ']]';
+  return e.replace(/\{(\w+)\}/g, (m, n) => (v[n] !== undefined ? v[n] : m));
+};
+const L = (o) => o[S.lang];
+
+// ==== data (sample content) ====
+const PEOPLE = {
+  jonas: { name: 'Jonas', sport: { de: 'Krafttraining', en: 'Strength training' }, lvl: { de: 'Fortgeschritten', en: 'Advanced' }, seeks: { de: 'Technik bei Kniebeugen', en: 'squat technique' }, strong: { de: 'Kreuzheben', en: 'Deadlift' }, goals: { de: ['Kraft', 'Muskelaufbau'], en: ['Strength', 'Muscle gain'] }, c1: '#4b3f72', c2: '#17131f', dot: '#C4B5FD', likedMe: false },
+  lena: { name: 'Lena', sport: { de: 'HYROX', en: 'HYROX' }, lvl: { de: 'Erfahren', en: 'Experienced' }, seeks: { de: 'Partnerin für HYROX Doppel', en: 'a partner for HYROX doubles' }, strong: { de: 'Laufen', en: 'Running' }, goals: { de: ['Wettkampfvorbereitung', 'Ausdauer'], en: ['Competition prep', 'Endurance'] }, c1: '#7a4a1e', c2: '#1b120a', dot: '#FB923C', likedMe: false },
+  ben: { name: 'Ben', sport: { de: 'Boxen', en: 'Boxing' }, lvl: { de: 'Anfänger', en: 'Beginner' }, seeks: { de: 'Pratzentraining', en: 'pad work' }, strong: { de: 'Schnelligkeit', en: 'Speed' }, goals: { de: ['Kondition', 'Abnehmen'], en: ['Conditioning', 'Weight loss'] }, c1: '#7a2b2b', c2: '#1a0b0b', dot: '#FF5A5A', likedMe: true },
+  mia: { name: 'Mia', sport: { de: 'Calisthenics', en: 'Calisthenics' }, lvl: { de: 'Erfahren', en: 'Experienced' }, seeks: { de: 'Klimmzug-Training', en: 'pull-up training' }, strong: { de: 'Liegestütze', en: 'Push-ups' }, goals: { de: ['Kraft'], en: ['Strength'] }, c1: '#1f6b46', c2: '#08170f', dot: '#4ADE80' },
+  tom: { name: 'Tom', sport: { de: 'Muay Thai', en: 'Muay Thai' }, lvl: { de: 'Fortgeschritten', en: 'Advanced' }, seeks: { de: 'Sparring', en: 'sparring' }, strong: { de: 'Clinch', en: 'Clinch' }, goals: { de: ['Wettkampfvorbereitung'], en: ['Competition prep'] }, c1: '#7a2b2b', c2: '#1a0b0b', dot: '#FF5A5A' },
+  sven: { name: 'Sven', sport: { de: 'Krafttraining', en: 'Strength training' }, lvl: { de: 'Erfahren', en: 'Experienced' }, c1: '#2c4a7a', c2: '#0b121c', dot: '#C4B5FD' },
+  chris: { name: 'Chris', sport: { de: 'Krafttraining', en: 'Strength training' }, lvl: { de: 'Erfahren', en: 'Experienced' }, seeks: { de: 'Trainingsplan', en: 'a training plan' }, strong: { de: 'Bankdrücken', en: 'Bench press' }, goals: { de: ['Muskelaufbau'], en: ['Muscle gain'] }, c1: '#3c5a6e', c2: '#0d1519', dot: '#C4B5FD' },
+  marlon: { name: 'Marlon', sport: { de: 'Boxen', en: 'Boxing' }, lvl: { de: 'Fortgeschritten', en: 'Advanced' }, c1: '#6b3a6b', c2: '#170d17', dot: '#FF5A5A' },
+  selin: { name: 'Selin', sport: { de: 'Krafttraining', en: 'Strength training' }, lvl: { de: 'Erfahren', en: 'Experienced' }, c1: '#2f6b6b', c2: '#0a1717', dot: '#C4B5FD' }
+};
+const POSTS = {
+  p1: { who: 'selin', cap: { de: 'Beintag: 5 × 5 Kniebeugen', en: 'Leg day: 5 × 5 squats' }, c1: '#2f6b6b', c2: '#0a1717' },
+  p2: { who: 'marlon', cap: { de: 'Pratzen vor dem Sparring', en: 'Pad work before sparring' }, c1: '#6b3a6b', c2: '#170d17' }
+};
+const GYMS = [
+  { n: 'Fitness First München Hauptbahnhof', c: 'München', k: 'DE' },
+  { n: 'Fitness First München Leopoldstraße', c: 'München', k: 'DE' },
+  { n: 'Fitness First München Olympia-Einkaufszentrum', c: 'München', k: 'DE' },
+  { n: 'Fitness First Berlin Potsdamer Platz', c: 'Berlin', k: 'DE' },
+  { n: 'Fitness Park Sukhumvit', c: 'Bangkok', k: 'TH' },
+  { n: 'Tiger Muay Thai', c: 'Chalong, Phuket', k: 'TH' },
+  { n: 'Fitness First Bangkok Silom', c: 'Bangkok', k: 'TH' }
+];
+const REASONS = ['harass', 'sexual', 'spam', 'minor', 'other'];
+
+// ==== icons (inline SVG, one stroke family) ====
+const P = {
+  back: 'M15 5l-7 7 7 7', close: 'M6 6l12 12M18 6L6 18', chevron: 'M9 5l7 7-7 7', check: 'M5 12.5l4.5 4.5L19 7.5',
+  more: 'M5 12h.01M12 12h.01M19 12h.01', info: 'M12 11v6M12 7.2v.1',
+  flag: 'M5 21V4M5 4h12l-2.5 4L17 12H5', block: 'M5.6 5.6l12.8 12.8', share: 'M12 15V4M8 8l4-4 4 4M5 12v7h14v-7',
+  error: 'M12 7v6M12 16.2v.6', warn: 'M12 9v4M12 16.2v.6', search: 'M20 20l-4-4', clock: 'M12 7v5l3 2',
+  gear: 'M12 9.5a2.5 2.5 0 1 0 0 5 2.5 2.5 0 0 0 0-5M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6L7 7M17 17l1.4 1.4M18.4 5.6L17 7M7 17l-1.4 1.4',
+  dumbbell: 'M6.5 6.5v11M17.5 6.5v11M3.5 9v6M20.5 9v6M6.5 12h11',
+  cards: 'M7 4h10a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM9 15h6', grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  chat: 'M4 5h16v11H9l-5 4z', user: 'M12 4a4 4 0 1 0 0 8 4 4 0 0 0 0-8M4 20c1-4 4-6 8-6s7 2 8 6',
+  ext: 'M14 4h6v6M20 4l-9 9M18 14v5H5V7h5', trash: 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13', plus: 'M12 5v14M5 12h14',
+  spinner: 'M12 3a9 9 0 0 1 9 9', pin: 'M12 21s6-6 6-11a6 6 0 1 0-12 0c0 5 6 11 6 11z'
+};
+const EXTRA = {
+  error: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>',
+  info: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>',
+  block: '<circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2"/>',
+  search: '<circle cx="11" cy="11" r="6" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+  clock: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>',
+  warn: '<path d="M12 3l10 18H2z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>',
+  spinner: '<circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="3"/>'
+};
+const ico = (n, cls = '') => `<svg class="ico ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${EXTRA[n] || ''}<path d="${P[n]}" fill="none" stroke="currentColor" stroke-width="${n === 'check' ? 3 : n === 'spinner' ? 3 : 2.2}" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+const photo = (key) => { const p = PEOPLE[key] || POSTS[key]; return `<div class="photo" style="--c1:${p.c1};--c2:${p.c2}">${ico('dumbbell', 'bg')}</div>`; };
+const avatar = (key) => `<span class="avatar" style="--c1:${PEOPLE[key].c1};--c2:${PEOPLE[key].c2}" aria-hidden="true">${PEOPLE[key].name[0]}</span>`;
+
+// ==== atoms / molecules (data-component = atomic level) ====
+const btn = (label, attrs = '', cls = 'primary') => `<button type="button" class="btn btn--${cls}" ${attrs} data-component="atom/Button">${label}</button>`;
+const busy = (label) => `<button type="button" class="btn btn--primary" aria-disabled="true" data-component="atom/Button">${ico('spinner', 'spin')}${label}</button>`;
+const go = (scr, st = 'default') => `data-go="${scr}|${st}"`;
+const errBox = (msg, focus = true) => `<div class="form-error" role="alert" ${focus ? 'tabindex="-1"' : ''} data-component="molecule/FormError">${ico('error')}<div><p>${msg}</p></div></div>`;
+const fieldErr = (id, msg) => `<p class="err" id="${id}">${ico('error')}<span>${msg}</span></p>`;
+const backBtn = (scr, st = 'default') => `<button type="button" class="back" ${go(scr, st)} data-component="atom/Button">${ico('back')}${t('common.back')}</button>`;
+const topbar = (left, right = '') => `<header class="topbar">${left}${right}</header>`;
+const stateView = ({ icon, title, text, actions = '', cls = '' }) => `<section class="stateview ${cls}" data-component="organism/StateView">${ico(icon, 'big')}<h1 tabindex="-1">${title}</h1><p class="muted">${text}</p>${actions}</section>`;
+const link = (doc, label, from) => `<a class="link" href="#" data-do="web" data-doc="${doc}" data-from="${from}" style="min-height:0;min-width:0">${label}</a>`;
+const wrap = (inner, tabs) => `<div class="screen ${tabs ? 'has-tabs' : ''}">${inner}${tabs ? tabbar(tabs) : ''}</div>`;
+
+// ==== list helpers (state shared across screens) ====
+const deckList = () => ['jonas', 'lena', 'ben'].filter((k) => !S.hidden.has(k) && !S.decided.has(k));
+const recvList = () => ['mia', 'tom'].filter((k) => !S.hidden.has(k) && !S.accepted.has(k) && !S.dismissed.has(k));
+const sentList = () => ['sven', 'chris'].filter((k) => !S.hidden.has(k) && !S.withdrawn.has(k));
+const chatList = () => ['chris', 'marlon', ...S.newPartners].filter((k) => !S.hidden.has(k) && !S.ended.has(k));
+
+const tabbar = (cur) => {
+  const n = recvList().length;
+  const tabs = [['deck', 'swipe', 'cards'], ['community', 'community', 'grid'], ['chats', 'chats', 'chat'], ['requests', 'requests', 'dumbbell'], ['profile', 'profile', 'user']];
+  return `<nav class="tabbar" aria-label="Navigation" data-component="organism/TabBar">${tabs.map(([scr, k, ic]) =>
+    `<button type="button" class="tab" ${go(scr)} ${cur === scr ? 'aria-current="page"' : ''}>${ico(ic)}<span>${t('tabs.' + k)}</span>${scr === 'requests' && n ? `<i class="num" aria-label="${n}">${n}</i>` : ''}</button>`).join('')}</nav>`;
+};
+
+// ==== overlays ====
+const sheet = (title, items) => `<div class="ov" data-scrim role="dialog" aria-modal="true" aria-label="${esc(title)}"><div class="sheet" data-component="organism/ActionSheet"><p class="sheet-title">${esc(title)}</p>${items}<button type="button" class="sheet-item" data-do="close-overlay" style="justify-content:center;border:0">${t('common.cancel')}</button></div></div>`;
+const sItem = (icon, label, attrs, danger = false) => `<button type="button" class="sheet-item ${danger ? 'danger' : ''}" ${attrs}>${ico(icon)}<span>${label}</span></button>`;
+const blockDialog = () => {
+  const name = PEOPLE[S.blockKey || 'jonas'].name;
+  return `<div class="ov ov--dlg" data-scrim role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dlg" data-component="organism/ConfirmDialog"><h2 id="dlg-t">${t('block.title', { name })}</h2><p>${t('block.text', { name })}</p>${btn(t('block.yes'), 'data-do="block-do"', 'destructive')}${btn(t('common.cancel'), 'data-do="close-overlay"', 'secondary')}</div></div>`;
+};
+
+// ==== screen registry ====
+const SCREENS = {};
+const def = (id, group, label, states, render) => { SCREENS[id] = { id, group, label, states, render }; };
+
+// ---------------- Deck ----------------
+const deckHeader = () => topbar(`<span class="wordmark">GYM<b>BRO</b></span>`);
+const shareSheet = (eff) => {
+  const gym = eff === 'empty-pending' ? (S.form.name || 'P.Chai Muay Thai') : (eff === 'empty-few' ? 'Tiger Muay Thai' : S.myGym.name);
+  return `<div class="ov" data-scrim role="dialog" aria-modal="true" aria-label="${t('deck.shareTitle')}"><div class="sheet" data-component="organism/ShareSheet"><p class="sheet-title">${t('deck.shareTitle')}</p><p class="sharemsg">${esc(t('deck.shareMsg', { gym, link: 'https://apps.apple.com/…' }))}</p><p class="sysnote">${t('deck.shareNote')}</p>${btn(t('common.close'), 'data-do="close-overlay"', 'secondary')}</div></div>`;
+};
+def('deck', '1 Wortlaut und Stapel', 'Swipen (Stapel)', [['default', 'Karte'], ['sheet', 'Menü an der Karte (melden, blockieren)'], ['dlg-block', 'Blockieren bestätigen'], ['loading', 'Lädt'], ['error', 'Fehler'], ['empty-few', 'Leer: wenige Mitglieder im Studio'], ['empty-pending', 'Leer: Studio wartet auf Freigabe'], ['empty-done', 'Leer: alle gesehen'], ['share', 'Freunde einladen (Teilen-Dialog)']], (st0) => {
+  const st = st0 === 'share' ? (S.shareFrom || 'default') : st0;
+  const list = deckList(); const key = list[0] || 'jonas'; const p = PEOPLE[key]; let body; let ov = '';
+  const inviteBtns = (primary) => btn(t('deck.invite'), 'data-do="share"', primary ? 'primary' : 'secondary');
+  if (st === 'loading') body = `<div class="skel" style="height:520px;margin-top:8px" aria-busy="true"><span class="sr-only">${t('common.loading')}</span></div><div class="actions"><span class="skel" style="width:68px;height:68px;border-radius:50%"></span><span class="skel" style="width:68px;height:68px;border-radius:50%"></span></div>`;
+  else if (st === 'error') body = stateView({ icon: 'error', cls: 'stateview--error', title: t('common.network').split('.')[0] + '.', text: t('deck.error'), actions: btn(t('common.retry'), go('deck')) });
+  else if (st === 'empty-few') body = stateView({ icon: 'user', title: t('deck.fewTitle', { gym: 'Tiger Muay Thai' }), text: t('deck.fewText'), actions: inviteBtns(true) + btn(t('deck.refresh'), go('deck', 'empty-few'), 'secondary') + `<a class="link" href="#" ${go('gym')}>${t('deck.changeGym')}</a>` });
+  else if (st === 'empty-pending') body = stateView({ icon: 'clock', title: t('deck.pendingTitle'), text: t('deck.pendingText', { gym: S.form.name || 'P.Chai Muay Thai' }), actions: inviteBtns(true) });
+  else if (st === 'empty-done' || !list.length) body = stateView({ icon: 'check', title: t('deck.done'), text: '', actions: btn(t('deck.refresh'), go('deck'), 'secondary') + inviteBtns(false) });
+  else body = `<article class="dcard" data-component="organism/DeckCard">${photo(key)}
+      <button type="button" class="iconbtn glass more" ${go('deck', 'sheet')} aria-label="${esc(t('deck.more', { name: p.name }))}" data-component="atom/IconButton">${ico('more')}</button>
+      <div class="scrim"><h2 class="cname">${p.name}</h2>
+        <div class="pills"><span class="pill"><i style="--dot:${p.dot}"></i>${L(p.sport)} · ${L(p.lvl)}</span></div>
+        <p>${t('deck.seeks', { x: L(p.seeks) })}</p><p>${t('det.gym', { name: S.myGym.name })}</p></div>
+      <button type="button" class="iconbtn glass info" data-do="detail" data-key="${key}" data-from="deck" aria-label="${esc(t('deck.details'))}">${ico('info')}</button></article>
+    <div class="actions"><button type="button" class="act" data-do="skip" data-key="${key}"><span class="circle">${ico('close')}</span>${t('deck.skip')}</button>
+      <button type="button" class="act act--yes" data-do="train" data-key="${key}"><span class="circle">${ico('check')}</span>${t('deck.train')}</button></div>`;
+  if (st0 === 'sheet') ov = sheet(p.name, sItem('flag', t('menu.reportUser'), `data-do="report" data-type="user" data-who="${key}" data-from="deck|default"`) + sItem('block', t('menu.block', { name: p.name }), `data-do="block-open" data-key="${key}" data-from="deck|default"`, true));
+  if (st0 === 'dlg-block') { S.blockKey = key; S.blockFrom = 'deck|default'; ov = blockDialog(); }
+  if (st0 === 'share') ov = shareSheet(st);
+  return { html: wrap(deckHeader() + `<main>${body}</main>`, 'deck'), ov };
+});
+
+// ---------------- Profile detail ----------------
+def('detail', '1 Wortlaut und Stapel', 'Profil einer anderen Person', [['default', 'Profil'], ['sheet', 'Menü (melden, blockieren)'], ['dlg-block', 'Blockieren bestätigen']], (st) => {
+  const key = S.viewKey; const p = PEOPLE[key]; let ov = '';
+  const back = S.detailBack;
+  const body = `<div class="hero">${photo(key)}<button type="button" class="iconbtn glass close" ${go(back.scr, back.st)} aria-label="${esc(t('det.close'))}">${ico('close')}</button>
+    <button type="button" class="iconbtn glass more" ${go('detail', 'sheet')} aria-label="${esc(t('deck.more', { name: p.name }))}">${ico('more')}</button>
+    <div class="scrim"><h1 class="cname" style="font-style:normal;margin:0">${p.name}</h1><div class="pills"><span class="pill"><i style="--dot:${p.dot}"></i>${L(p.sport)} · ${L(p.lvl)}</span></div><p>${t('det.gym', { name: S.myGym.name })}</p></div></div>
+    <main><h2>${t('det.seeking')}</h2><p>${L(p.seeks || { de: '–', en: '–' })}</p>
+    <h2>${t('det.strength')}</h2><p>${L(p.strong || { de: '–', en: '–' })}</p>
+    <h2>${t('det.goals')}</h2><ul class="chips">${(p.goals ? L(p.goals) : []).map((g) => `<li>${g}</li>`).join('')}</ul>
+    ${btn(t('deck.train'), `data-do="train" data-key="${key}"`)}</main>`;
+  if (st === 'sheet') ov = sheet(p.name, sItem('flag', t('menu.reportUser'), `data-do="report" data-type="user" data-who="${key}" data-from="detail|default"`) + sItem('block', t('menu.block', { name: p.name }), `data-do="block-open" data-key="${key}" data-from="detail|default"`, true));
+  if (st === 'dlg-block') { S.blockKey = key; S.blockFrom = 'detail|default'; ov = blockDialog(); }
+  return { html: `<div class="screen">${body}</div>`, ov };
+});
+
+// ---------------- Requests (was "Geliked") ----------------
+const reqItem = (key, kind) => {
+  const p = PEOPLE[key];
+  const sub = `${L(p.sport)} · ${L(p.lvl)}`;
+  const head = `<button type="button" class="avatar" style="--c1:${p.c1};--c2:${p.c2};border:0;color:#fff;cursor:pointer;width:52px;height:52px" data-do="detail" data-key="${key}" data-from="requests" aria-label="${esc(t('menu.viewProfile'))}: ${p.name}">${p.name[0]}</button>`;
+  if (kind === 'recv') return `<li class="reqrow" data-component="molecule/RequestRow">${head}<div><strong>${p.name}</strong><span class="sub muted caption" style="display:block">${sub}</span></div>
+    <div class="btns">${btn(t('req.accept'), `data-do="accept" data-key="${key}"`).replace('btn--primary', 'btn--primary btn--small')}${btn(t('req.notNow'), `data-do="dismiss" data-key="${key}"`, 'secondary').replace('btn--secondary', 'btn--secondary btn--small')}</div></li>`;
+  const matched = key === 'chris';
+  return `<li class="reqrow" data-component="molecule/RequestRow">${head}<div><strong>${p.name}</strong><span class="sub muted caption" style="display:block">${sub}</span>
+    <span class="tag ${matched ? '' : 'tag--quiet'}" style="margin-top:4px">${ico(matched ? 'check' : 'clock')}${matched ? t('req.accepted') : t('req.waiting')}</span></div>
+    <div class="btns">${btn(t('req.withdraw'), `data-do="withdraw-open" data-key="${key}"`, 'secondary').replace('btn--secondary', 'btn--secondary btn--small')}</div></li>`;
+};
+def('requests', '1 Wortlaut und Stapel', 'Anfragen (vorher Geliked)', [['default', 'Erhalten'], ['empty', 'Erhalten: leer'], ['sent', 'Gesendet'], ['sent-empty', 'Gesendet: leer'], ['loading', 'Lädt'], ['error', 'Fehler'], ['dlg-withdraw', 'Zurückziehen bestätigen (offen)'], ['dlg-withdraw-matched', 'Zurückziehen bestätigen (Trainingspartner)']], (st) => {
+  const sentView = ['sent', 'sent-empty', 'dlg-withdraw', 'dlg-withdraw-matched'].includes(st);
+  let list = sentView ? sentList() : recvList(); if (st === 'empty' || st === 'sent-empty') list = [];
+  let body; let ov = '';
+  const seg = `<div class="seg" role="group" data-component="molecule/SegmentedControl"><button type="button" aria-pressed="${!sentView}" ${go('requests')}>${t('req.received')}</button><button type="button" aria-pressed="${sentView}" ${go('requests', 'sent')}>${t('req.sent')}</button></div>`;
+  if (st === 'loading') body = [1, 2, 3].map(() => `<div class="skel" style="height:76px;margin:12px 0" aria-hidden="true"></div>`).join('');
+  else if (st === 'error') body = stateView({ icon: 'error', cls: 'stateview--error', title: t('common.network').split('.')[0] + '.', text: t('req.error'), actions: btn(t('common.retry'), go('requests')) });
+  else if (!list.length) body = stateView({ icon: 'dumbbell', title: sentView ? t('req.emptySent') : t('req.emptyRecv'), text: '', actions: btn(t('req.toSwipe'), go('deck'), 'secondary') });
+  else {
+    const n = list.length;
+    const lead = sentView ? (n === 1 ? t('req.sentOne') : t('req.sentMany', { n })) : (n === 1 ? t('req.recvOne') : t('req.recvMany', { n }));
+    body = `<p class="muted">${lead}</p><ul class="rows" style="list-style:none;padding:0">${list.map((k) => reqItem(k, sentView ? 'sent' : 'recv')).join('')}</ul>`;
+  }
+  if (st === 'dlg-withdraw' || st === 'dlg-withdraw-matched') {
+    S.wKey = st === 'dlg-withdraw' ? 'sven' : 'chris'; const name = PEOPLE[S.wKey].name;
+    ov = `<div class="ov ov--dlg" data-scrim role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dlg" data-component="organism/ConfirmDialog"><h2 id="dlg-t">${t('req.wTitle')}</h2><p>${t(S.wKey === 'chris' ? 'req.wMatched' : 'req.wOpen', { name })}</p>${btn(t('req.wYes'), 'data-do="withdraw-do"', 'destructive')}${btn(t('common.cancel'), 'data-do="close-overlay"', 'secondary')}</div></div>`;
+  }
+  return { html: wrap(`<header class="topbar"><h1 style="margin:0;font-size:30px">${t('req.title')}</h1></header><main>${seg}${body}</main>`, 'requests'), ov };
+});
+
+// ---------------- Match dialog ----------------
+def('match', '1 Wortlaut und Stapel', 'Zusage ("Let\'s train!")', [['default', 'Dialog']], () => {
+  const p = PEOPLE[S.matchKey] || PEOPLE.ben;
+  return { html: `<div class="screen matchscr"><h1 class="mtitle" tabindex="-1">${t('match.title')}</h1>
+    <div class="faces"><span class="avatar" style="--c1:#3b3b52;--c2:#14141f" aria-hidden="true">Du</span>${avatar(S.matchKey in PEOPLE ? S.matchKey : 'ben')}</div>
+    <p style="font-size:20px;font-weight:700">${t('match.text', { name: p.name })}</p>
+    <p class="muted">${t('match.sport', { sport: L(p.sport) })}</p>
+    <div style="margin-top:32px">${btn(t('match.write'), 'data-do="write"')}${btn(t('match.keep'), go('deck'), 'secondary')}</div></div>` };
+});
+
+// ---------------- Chats ----------------
+const lastLine = { chris: { de: 'Schick mir mal ein Foto von dir 😉', en: 'Send me a pic of yourself 😉' } };
+def('chats', '1 Wortlaut und Stapel', 'Chats (Liste)', [['default', 'Liste'], ['empty', 'Leer'], ['loading', 'Lädt'], ['error', 'Fehler']], (st) => {
+  let list = chatList(); if (st === 'empty') list = [];
+  let body;
+  if (st === 'loading') body = [1, 2, 3].map(() => `<div class="skel" style="height:72px;margin:8px 0" aria-hidden="true"></div>`).join('');
+  else if (st === 'error') body = stateView({ icon: 'error', cls: 'stateview--error', title: t('common.network').split('.')[0] + '.', text: t('chat.sendError'), actions: btn(t('common.retry'), go('chats')) });
+  else if (!list.length) body = stateView({ icon: 'chat', title: t('chats.empty'), text: '', actions: btn(t('req.toSwipe'), go('deck')) });
+  else body = `<ul class="rows" style="list-style:none;padding:0">${list.map((k) => {
+    const p = PEOPLE[k];
+    const line = k === 'chris' ? (S.hiddenMsgs.has('m3') ? t('chats.me', { text: L({ de: 'Klar, was machst du?', en: 'Sure, what are you up to?' }) }) : L(lastLine.chris)) : '';
+    return `<li><button type="button" class="item" data-do="open-chat" data-key="${k}" data-component="molecule/ChatRow">${avatar(k)}<span class="grow"><span class="nm">${p.name}</span><span class="sub">${line || ''}</span>${line ? '' : `<span class="tag" style="margin-top:2px">${t('chats.new')}</span>`}</span>${k === 'chris' ? `<span class="tag">${t('chats.unread', { n: 2 })}</span>` : ''}</button></li>`; }).join('')}</ul>`;
+  return { html: wrap(`<header class="topbar"><h1 style="margin:0;font-size:30px">${t('chats.title')}</h1></header><main>${body}</main>`, 'chats') };
+});
+
+// ---------------- Chat ----------------
+def('chat', '2 Melden und Blockieren', 'Chat (Melden, Blockieren, Beenden)', [['default', 'Chat'], ['empty', 'Neuer Chat (leer)'], ['sheet', 'Menü im Chat'], ['msg-sheet', 'Menü an einer Nachricht'], ['dlg-block', 'Blockieren bestätigen'], ['dlg-end', 'Partnerschaft beenden bestätigen'], ['send-error', 'Senden fehlgeschlagen']], (st) => {
+  const key = S.chatKey; const p = PEOPLE[key]; let ov = '';
+  if (S.hidden.has(key) || S.ended.has(key)) return { html: wrap(topbar(backBtn('chats')) + `<main>${stateView({ icon: 'chat', title: t('chat.gone'), text: '', actions: btn(t('common.back'), go('chats'), 'secondary') })}</main>`) };
+  const isChris = key === 'chris' && st !== 'empty';
+  const m = (id, who, text) => {
+    if (who === 'me') return `<div class="bubble bubble--me">${text}</div>`;
+    if (S.hiddenMsgs.has(id)) return `<div class="bubble bubble--hidden">${ico('flag')}${t('report.msgHidden')}</div>`;
+    return `<button type="button" class="bubble" data-do="msg-open" data-id="${id}" aria-label="${esc(text)}">${text}</button>`;
+  };
+  const msgs = isChris ? m('m1', 'o', L({ de: 'Hi! Lust auf Training morgen um 18 Uhr?', en: 'Hi! Up for training tomorrow at 6 pm?' })) + m('m2', 'me', L({ de: 'Klar, was machst du?', en: 'Sure, what are you up to?' })) + m('m3', 'o', L(lastLine.chris)) : `<p class="muted center" style="margin-top:48px">${t('chat.empty')}</p>`;
+  const head = `<header class="chathead"><button type="button" class="iconbtn" ${go('chats')} aria-label="${esc(t('common.back'))}">${ico('back')}</button><h1>${p.name}</h1><button type="button" class="iconbtn" ${go('chat', 'sheet')} aria-label="${esc(t('deck.more', { name: p.name }))}">${ico('more')}</button></header>`;
+  const body = `<main><div class="bubbles">${msgs}</div>${isChris ? `<p class="hint-tap">${t('chat.tapHint')}</p>` : ''}${st === 'send-error' ? errBox(t('chat.sendError')) : ''}</main>
+    <form class="composer" onsubmit="return false"><input type="text" placeholder="${esc(t('chat.placeholder'))}" aria-label="${esc(t('chat.placeholder'))}">${`<button type="button" class="iconbtn" style="background:var(--accent);color:var(--on-accent)" aria-label="${esc(t('chat.send'))}">${ico('chevron')}</button>`}</form>`;
+  if (st === 'sheet') ov = sheet(p.name, sItem('user', t('menu.viewProfile'), `data-do="detail" data-key="${key}" data-from="chat"`) + sItem('flag', t('menu.reportChat'), `data-do="report" data-type="chat" data-who="${key}" data-from="chat|default"`) + sItem('block', t('menu.block', { name: p.name }), `data-do="block-open" data-key="${key}" data-from="chat|default"`, true) + sItem('close', t('menu.endPartner'), go('chat', 'dlg-end'), true));
+  if (st === 'msg-sheet') ov = sheet(p.name, sItem('flag', t('menu.reportMsg'), `data-do="report" data-type="message" data-who="${key}" data-item="m3" data-from="chat|default"`) + sItem('block', t('menu.block', { name: p.name }), `data-do="block-open" data-key="${key}" data-from="chat|default"`, true));
+  if (st === 'dlg-block') { S.blockKey = key; S.blockFrom = 'chat|default'; ov = blockDialog(); }
+  if (st === 'dlg-end') ov = `<div class="ov ov--dlg" data-scrim role="alertdialog" aria-modal="true" aria-labelledby="dlg-t"><div class="dlg"><h2 id="dlg-t">${t('menu.endPartner')}</h2><p>${t('chat.endConfirm')}</p>${btn(t('chat.endYes'), 'data-do="end-do"', 'destructive')}${btn(t('common.cancel'), 'data-do="close-overlay"', 'secondary')}</div></div>`;
+  return { html: `<div class="screen" style="padding-bottom:0">${head}${body}</div>`, ov };
+});
+
+// ---------------- Community ----------------
+def('community', '2 Melden und Blockieren', 'Community (Beiträge melden)', [['default', 'Feed'], ['sheet', 'Menü am Beitrag'], ['dlg-block', 'Blockieren bestätigen'], ['locked', 'Gesperrt: eigenes Foto fehlt'], ['loading', 'Lädt'], ['error', 'Fehler']], (st) => {
+  let body; let ov = '';
+  if (st === 'loading') body = `<div class="skel" style="height:300px;margin:12px 0" aria-busy="true"></div>`;
+  else if (st === 'error') body = stateView({ icon: 'error', cls: 'stateview--error', title: t('common.network').split('.')[0] + '.', text: t('com.error'), actions: btn(t('common.retry'), go('community')) });
+  else if (st === 'locked') body = stateView({ icon: 'dumbbell', title: t('com.lockedTitle'), text: t('com.lockedText'), actions: btn(t('com.takePhoto'), go('community')) });
+  else {
+    const posts = Object.keys(POSTS).filter((id) => !S.hiddenPosts.has(id) && !S.hidden.has(POSTS[id].who));
+    body = posts.map((id) => { const po = POSTS[id]; const p = PEOPLE[po.who];
+      return `<article class="post" data-component="organism/PostCard"><div class="ph">${photo(id)}<div style="height:220px;margin-top:-220px;position:relative"></div></div>
+      <div class="meta"><strong>${p.name}</strong><button type="button" class="iconbtn" data-do="post-menu" data-id="${id}" aria-label="${esc(t('com.menu', { name: p.name }))}">${ico('more')}</button></div><p>${L(po.cap)}</p></article>`; }).join('') || `<p class="muted center">${t('com.lockedText')}</p>`;
+  }
+  if (st === 'sheet') { const po = POSTS[S.curPost]; const p = PEOPLE[po.who]; ov = sheet(p.name, sItem('flag', t('menu.reportPost'), `data-do="report" data-type="post" data-who="${po.who}" data-item="${S.curPost}" data-from="community|default"`) + sItem('block', t('menu.block', { name: p.name }), `data-do="block-open" data-key="${po.who}" data-from="community|default"`, true)); }
+  if (st === 'dlg-block') { S.blockKey = POSTS[S.curPost].who; S.blockFrom = 'community|default'; ov = blockDialog(); }
+  return { html: wrap(`<header class="topbar"><h1 style="margin:0;font-size:30px">${t('com.title')}</h1></header><main>${body}</main>`, 'community'), ov };
+});
+
+// ---------------- Report ----------------
+const submitArea = (isBusy) => isBusy ? busy(t('report.sending')) : S.reason ? btn(t('report.submit'), 'data-do="report-send"') : `<button type="button" class="btn" disabled aria-describedby="pick">${t('report.submit')}</button><p class="hint center" id="pick">${t('report.pick')}</p>`;
+const ensureReport = () => { if (!S.report) S.report = { type: 'user', who: 'jonas', item: '', from: 'deck|default' }; return S.report; };
+def('report', '2 Melden und Blockieren', 'Melden (Grund, Kommentar, Bestätigung)', [['default', 'Formular'], ['sending', 'Wird gesendet'], ['error', 'Fehler (Eingaben bleiben)'], ['success', 'Bestätigung'], ['dlg-block', 'Bestätigung: auch blockieren']], (st) => {
+  const r = ensureReport(); const name = PEOPLE[r.who].name;
+  const titleKey = { user: 'menu.reportUser', post: 'menu.reportPost', message: 'menu.reportMsg', chat: 'menu.reportChat' }[r.type];
+  if (st === 'error' && !S.reason) S.reason = 'harass';
+  if (st === 'sending' && !S.reason) S.reason = 'harass';
+  const [fs, fst] = r.from.split('|');
+  if (st === 'success' || st === 'dlg-block') {
+    const hideKey = { user: 'report.hide.user', post: 'report.hide.post', message: 'report.hide.message', chat: 'report.hide.chat' }[r.type];
+    const html = `<div class="screen" style="text-align:center">${ico('check', 'okbig')}<h1 tabindex="-1">${t('report.okTitle')}</h1><p>${t('report.okText')}</p><p class="muted">${t(hideKey, { name })}</p>
+      <div style="margin-top:24px">${btn(t('common.done'), 'data-do="report-done"')}${btn(t('report.alsoBlock', { name }), go('report', 'dlg-block'), 'secondary')}</div></div>`;
+    let ov = ''; if (st === 'dlg-block') { S.blockKey = r.who; S.blockFrom = 'report|success'; ov = blockDialog(); }
+    return { html, ov };
+  }
+  const isBusy = st === 'sending';
+  const html = `<div class="screen">${topbar(`<button type="button" class="back" ${go(fs, fst)}>${ico('close')}${t('common.cancel')}</button>`)}
+    <main><h1 tabindex="-1">${t(titleKey)}</h1><p class="muted">${t('report.conf', { name })}</p>
+    ${st === 'error' ? errBox(t('report.error')) : ''}
+    <fieldset class="field" data-component="molecule/RadioGroup"><legend class="lbl">${t('report.reason')}</legend>
+    ${REASONS.map((k) => `<label class="opt"><input type="radio" name="reason" value="${k}" data-bind="reason" ${S.reason === k ? 'checked' : ''} ${isBusy ? 'disabled' : ''}><span class="rd">${ico('check')}</span><span>${t('report.r.' + k)}</span></label>`).join('')}</fieldset>
+    <div class="field"><label for="comment">${t('report.comment')} ${t('common.optional')}</label><p class="hint" id="comment-h">${t('report.commentHint')}</p>
+    <textarea id="comment" maxlength="300" data-bind="comment" aria-describedby="comment-h" ${isBusy ? 'disabled' : ''}>${esc(S.comment)}</textarea><p class="counter" id="cnt">${t('report.counter', { n: S.comment.length })}</p></div>
+    <div id="submit-area">${submitArea(isBusy)}</div>
+    </main></div>`;
+  return { html };
+});
+
+// ---------------- Settings ----------------
+const row = (label, attrs, extra = '', cls = '') => `<li><button type="button" class="row ${cls}" ${attrs} data-component="molecule/ListRow"><span>${label}</span>${extra}${ico('chevron')}</button></li>`;
+def('profile', '3 Konto, Einstellungen, Bedingungen', 'Mein Profil (Einstieg zu Einstellungen)', [['default', 'Profil'], ['pending', 'Studio wartet auf Freigabe']], (st) => {
+  const pend = st === 'pending' || S.myGym.pending;
+  return { html: wrap(`<header class="topbar"><h1 style="margin:0;font-size:30px">${t('pr.title')}</h1></header><main>
+    <div class="card" style="display:flex;gap:16px;align-items:center"><span class="avatar" style="--c1:#3b3b52;--c2:#14141f;width:64px;height:64px">J</span><div><strong>Jana</strong><p class="muted" style="margin:0">${t('pr.gym', { name: pend ? (S.form.name || 'P.Chai Muay Thai') : S.myGym.name })}</p>${pend ? `<span class="tag tag--warn" style="margin-top:4px">${ico('clock')}${t('gym.pending')}</span>` : ''}</div></div>
+    <ul class="rows" style="list-style:none;padding:0">${row(t('pr.posts'), go('community'))}${row(t('pr.editName'), '')}${row(t('pr.editGym'), go('gym'))}${row(t('pr.editLevels'), '')}${row(t('pr.editGoals'), '')}${row(t('pr.settings'), go('settings'))}</ul></main>`, 'profile') };
+});
+def('settings', '3 Konto, Einstellungen, Bedingungen', 'Einstellungen', [['default', 'Einstellungen']], () => ({ html: `<div class="screen">${topbar(backBtn('profile'))}<main><h1 tabindex="-1">${t('st.title')}</h1>
+  <h2 class="sect">${t('st.account')}</h2><ul class="rows" style="list-style:none;padding:0">${row(t('st.blocked'), go('blocked'))}</ul>
+  <h2 class="sect">${t('st.legal')}</h2><ul class="rows" style="list-style:none;padding:0">${row(t('st.terms'), 'data-do="web" data-doc="terms" data-from="settings|default"', ico('ext'))}${row(t('st.privacy'), 'data-do="web" data-doc="privacy" data-from="settings|default"', ico('ext'))}${row(t('st.support'), 'data-do="web" data-doc="support" data-from="settings|default"', ico('ext'))}</ul>
+  <p class="attr"><a href="#" data-do="web" data-doc="osm" data-from="settings|default">${t('st.sources')}</a></p>
+  <div class="spacer"></div>${btn(t('st.signOut'), go('signup'), 'secondary')}
+  <ul class="rows" style="list-style:none;padding:0;margin-top:16px">${row(t('st.delete'), go('delete'), '', 'row--danger')}</ul>
+  <p class="muted center caption" style="margin-top:24px">${t('st.version')}</p></main></div>` }));
+def('blocked', '3 Konto, Einstellungen, Bedingungen', 'Blockierte Personen (OPTIONAL)', [['default', 'Liste'], ['empty', 'Leer']], (st) => {
+  const list = st === 'empty' ? [] : [...S.hidden].filter((k) => PEOPLE[k]).concat(S.hidden.size ? [] : ['marlon']).slice(0, 4);
+  const body = list.length ? `<ul class="rows" style="list-style:none;padding:0">${list.map((k) => `<li class="reqrow" style="grid-template-columns:52px 1fr auto;align-items:center">${avatar(k)}<strong>${PEOPLE[k].name}</strong><button type="button" class="btn btn--secondary btn--small" style="margin:0;width:auto" data-do="unblock" data-key="${k}">${t('blocked.unblock')}</button></li>`).join('')}</ul>` : `<p class="muted center" style="margin-top:48px">${t('blocked.empty')}</p>`;
+  return { html: `<div class="screen">${topbar(backBtn('settings'))}<main><p class="stub">${t('st.optional')}</p><h1 tabindex="-1">${t('blocked.title')}</h1><p class="muted">${t('blocked.hint')}</p>${body}</main></div>` };
+});
+const webTexts = { terms: () => `<ul class="ulist"><li>${t('web.terms.1')}</li><li>${t('web.terms.2')}</li><li>${t('web.terms.3')}</li></ul>`, privacy: () => `<p>${t('web.sample')}</p>`, support: () => `<p>${t('web.support.1')}</p><p><strong>kontakt@gymbro.example</strong></p>`, osm: () => `<p>${t('web.osm.1')}</p><p><strong>© OpenStreetMap contributors</strong></p>` };
+def('web', '3 Konto, Einstellungen, Bedingungen', 'Webseite (Nutzungsbedingungen, Datenschutz, Hilfe, OSM)', [['terms', 'Nutzungsbedingungen'], ['privacy', 'Datenschutzerklärung'], ['support', 'Hilfe und Kontakt'], ['osm', 'OpenStreetMap-Hinweis']], (st) => {
+  const titles = { terms: 'st.terms', privacy: 'st.privacy', support: 'st.support', osm: 'gym.osm' };
+  const b = S.webBack;
+  return { html: `<div class="screen">${topbar(backBtn(b.scr, b.st))}<main><p class="browser">${ico('ext')} gymbro.example/${st} · ${t('web.opens')}</p><h1 tabindex="-1">${t(titles[st])}</h1>${webTexts[st]()}${st === 'terms' || st === 'privacy' ? `<p class="stub">${t('web.sample')}</p>` : ''}</main></div>` };
+});
+def('delete', '3 Konto, Einstellungen, Bedingungen', 'Konto löschen', [['default', 'Standard'], ['wrong', 'Passwort falsch'], ['deleting', 'Wird gelöscht'], ['error', 'Netzwerkfehler'], ['success', 'Erfolg']], (st) => {
+  if (st === 'success') return { html: `<div class="screen" style="text-align:center;padding-top:64px">${ico('check', 'okbig')}<h1 tabindex="-1">${t('del.okTitle')}</h1><p class="muted">${t('del.okText')}</p>${btn(t('del.okBtn'), go('signup'))}</div>` };
+  if (['wrong', 'deleting', 'error'].includes(st) && !S.delPw) S.delPw = 'geheim-12345';
+  const bad = st === 'wrong';
+  return { html: `<div class="screen">${topbar(backBtn('settings'))}<main><h1 tabindex="-1">${t('del.title')}</h1>
+    ${st === 'error' ? errBox(t('del.net')) : ''}
+    <p>${t('del.lead')}</p><h2>${t('del.what')}</h2><ul class="ulist"><li>${t('del.l1')}</li><li>${t('del.l2')}</li><li>${t('del.l3')}</li><li>${t('del.l4')}</li><li>${t('del.l5')}</li></ul>
+    <p class="muted caption">${t('del.keep')}</p>
+    <div class="field ${bad ? 'has-error' : ''}"><label for="delpw">${t('del.pw')}</label><input type="password" id="delpw" autocomplete="current-password" data-bind="delPw" value="${esc(S.delPw)}" ${bad ? 'aria-invalid="true" aria-describedby="e1"' : ''}>${bad ? fieldErr('e1', t('del.wrong')) : ''}</div>
+    ${st === 'deleting' ? busy(t('del.deleting')) : btn(t('del.submit'), 'data-do="delete-do"', 'destructive')}${btn(t('common.cancel'), go('settings'), 'secondary')}</main></div>` };
+});
+
+// ---------------- Sign-up and terms ----------------
+const termsText = (fromKey) => (k, extra) => t(k, extra);
+def('signup', '3 Konto, Einstellungen, Bedingungen', 'Registrierung mit Bedingungen', [['default', 'Standard'], ['terms-error', 'Fehler: Bedingungen nicht akzeptiert'], ['loading', 'Konto wird erstellt'], ['error', 'Netzwerkfehler']], (st) => {
+  const bad = st === 'terms-error';
+  const txt = t('su.terms', { terms: link('terms', t('st.terms'), 'signup|default'), privacy: link('privacy', t('st.privacy'), 'signup|default') });
+  return { html: `<div class="screen"><header class="topbar"><span class="wordmark">GYM<b>BRO</b></span></header><main><h1 tabindex="-1">${t('su.title')}</h1>
+    ${st === 'error' ? errBox(t('common.network')) : ''}${bad ? errBox(t('su.termsErr')) : ''}
+    <div class="field"><label for="em">${t('su.email')}</label><input type="email" id="em" value="anna.beispiel@example.com" autocomplete="email"></div>
+    <div class="field"><label for="pw">${t('su.password')}</label><p class="hint">${t('su.passwordHint')}</p><input type="password" id="pw" value="geheim-12345" autocomplete="new-password"></div>
+    <div class="field"><label for="bd">${t('su.birth')}</label><p class="hint">${t('su.birthHint')}</p><input type="text" id="bd" value="${L({ de: '14.03.1995', en: '14/03/1995' })}"></div>
+    <div class="field ${bad ? 'has-error' : ''}" data-component="molecule/CheckboxField"><label class="check-row"><input type="checkbox" id="terms" data-bind="terms" ${S.terms || st === 'loading' ? 'checked' : ''} ${bad ? 'aria-invalid="true"' : ''}><span class="box">${ico('check')}</span><span class="check-text">${txt}</span></label>${bad ? fieldErr('te', t('su.termsErr')) : ''}</div>
+    ${st === 'loading' ? busy(t('su.creating')) : btn(t('su.submit'), 'data-do="signup-do"')}
+    <p class="center"><a class="link" href="#" data-do="noop">${t('su.toSignIn')}</a></p></main></div>` };
+});
+def('reaccept', '3 Konto, Einstellungen, Bedingungen', 'Neue Bedingungen bestätigen (Bestandsnutzer)', [['default', 'Standard'], ['saving', 'Wird gespeichert'], ['error', 'Fehler'], ['declined', 'Abgelehnt']], (st) => {
+  if (st === 'declined') return { html: `<div class="screen" style="padding-top:48px"><h1 tabindex="-1">${t('ra.declTitle')}</h1><p>${t('ra.declText')}</p>${btn(t('ra.back'), go('reaccept'))}${btn(t('st.signOut'), go('signup'), 'secondary')}<p class="center"><a class="link row--danger" href="#" ${go('delete')} style="color:var(--error)">${t('st.delete')}</a></p></div>` };
+  const read = t('ra.read', { terms: link('terms', t('st.terms'), 'reaccept|default'), privacy: link('privacy', t('st.privacy'), 'reaccept|default') });
+  return { html: `<div class="screen" style="padding-top:32px"><header class="topbar"><span class="wordmark">GYM<b>BRO</b></span></header><main><h1 tabindex="-1">${t('ra.title')}</h1>
+    ${st === 'error' ? errBox(t('ra.error')) : ''}<p>${t('ra.text')}</p><div class="card"><p style="margin:0">${t('ra.rule')}</p></div><p>${read}</p>
+    ${st === 'saving' ? busy(t('ra.saving')) : btn(t('ra.accept'), 'data-do="reaccept-do"')}${btn(t('ra.decline'), go('reaccept', 'declined'), 'secondary')}</main></div>` };
+});
+
+// ---------------- Gym search ----------------
+const gymRows = (q) => {
+  const ql = q.trim().toLowerCase();
+  const list = GYMS.filter((g) => (g.n + ' ' + g.c).toLowerCase().includes(ql));
+  if (!list.length) return `<div class="stateview" style="padding-top:24px" data-component="organism/StateView"><h2>${t('gym.noneTitle')}</h2><p class="muted">${t('gym.noneText', { q: esc(q) })}</p>${btn(t('gym.create'), 'data-do="create-open"')}</div>`;
+  return `<p class="muted caption" role="status">${t('gym.results', { n: list.length })}</p><ul class="rows" style="list-style:none;padding:0">${list.map((g, i) => `<li><button type="button" class="item" style="min-height:64px" data-do="pick-gym" data-i="${GYMS.indexOf(g)}" data-component="molecule/GymRow"><span class="grow"><span class="nm">${g.n}</span><span class="sub">${g.c}, ${t('gym.country.' + g.k)}</span></span>${ico('chevron')}</button></li>`).join('')}</ul>`;
+};
+const osmLine = () => `<p class="attr">${t('gym.osmLead')} <a href="#" data-do="web" data-doc="osm" data-from="gym|default">${t('gym.osm')}</a></p>`;
+def('gym', '4 Studio suchen und anlegen', 'Studio wählen (Suche)', [['default', 'Start (Suche leer)'], ['results', 'Treffer'], ['empty', 'Keine Treffer'], ['loading', 'Lädt'], ['error', 'Fehler'], ['wellpass', 'Wellpass gewählt'], ['saved', 'Gespeichert']], (st) => {
+  if (st === 'results' && !S.q) S.q = 'Fitness';
+  if (st === 'empty') S.q = 'P.Chai';
+  if (st === 'default') { /* keep what was typed */ }
+  const wp = st === 'wellpass' || S.wellpass;
+  let body;
+  if (st === 'saved') body = `<div class="banner banner--ok" role="status">${ico('check')}<p>${t('gym.saved', { name: S.myGym.name })}</p></div>${btn(t('common.continue'), go('deck'))}`;
+  else if (wp) body = `<p class="muted">${t('gym.wellpassNote')}</p>${btn(t('common.continue'), go('deck'))}`;
+  else if (st === 'loading') body = [1, 2, 3, 4].map(() => `<div class="skel" style="height:56px;margin:8px 0" aria-hidden="true"></div>`).join('') + `<span class="sr-only" role="status">${t('common.loading')}</span>`;
+  else if (st === 'error') body = errBox(t('gym.error')) + btn(t('common.retry'), go('gym'), 'secondary');
+  else body = `<div id="gym-results">${S.q.trim() ? gymRows(S.q) : `<p class="muted">${t('gym.startHint')}</p>`}</div>`;
+  return { html: `<div class="screen">${topbar(backBtn('profile'))}<main><h1 tabindex="-1">${t('gym.title')}</h1>
+    <div class="field" data-component="molecule/SearchField"><label for="gq">${t('gym.search')}</label><input type="search" id="gq" data-bind="q" data-live="gym" value="${esc(S.q)}" placeholder="${esc(t('gym.placeholder'))}" autocomplete="off" ${wp ? 'disabled' : ''}></div>
+    <div class="field" data-component="molecule/CheckboxField"><label class="check-row"><input type="checkbox" data-bind="wellpass" data-go-on="gym" ${wp ? 'checked' : ''}><span class="box">${ico('check')}</span><span class="check-text"><strong>${t('gym.wellpass')}</strong><br><span class="muted caption">${t('gym.wellpassHint')}</span></span></label></div>
+    ${body}${osmLine()}</main></div>` };
+});
+def('gym-create', '4 Studio suchen und anlegen', 'Studio anlegen', [['default', 'Formular'], ['error', 'Fehler: Pflichtfelder'], ['loading', 'Wird angelegt'], ['limit', 'Limit erreicht'], ['net-error', 'Netzwerkfehler']], (st) => {
+  if (st === 'default' && !S.form.name && S.q.trim()) S.form.name = S.q.trim();
+  if (st === 'loading' && !S.form.name) { S.form = { name: 'P.Chai Muay Thai', city: 'Phuket', country: 'TH' }; }
+  const bad = st === 'error'; const f = S.form;
+  const e = { name: bad && !f.name.trim(), city: bad && !f.city.trim(), country: bad && !f.country };
+  const html = `<div class="screen">${topbar(backBtn('gym'))}<main><h1 tabindex="-1">${t('gc.title')}</h1><p class="muted">${t('gc.intro')}</p>
+    ${bad ? errBox(t('gc.errSummary')) : ''}${st === 'limit' ? `<div class="banner" role="alert">${ico('warn')}<p>${t('gc.limit')}</p></div>` : ''}${st === 'net-error' ? errBox(t('common.network')) : ''}
+    <div class="field ${e.name ? 'has-error' : ''}"><label for="gn">${t('gc.name')}</label><input type="text" id="gn" data-bind-form="name" value="${esc(f.name)}" ${e.name ? 'aria-invalid="true" aria-describedby="e-n"' : ''}>${e.name ? fieldErr('e-n', t('gc.errName')) : ''}</div>
+    <div class="field ${e.city ? 'has-error' : ''}"><label for="gcty">${t('gc.city')}</label><input type="text" id="gcty" data-bind-form="city" value="${esc(f.city)}" ${e.city ? 'aria-invalid="true" aria-describedby="e-c"' : ''}>${e.city ? fieldErr('e-c', t('gc.errCity')) : ''}</div>
+    <fieldset class="field ${e.country ? 'has-error' : ''}" data-component="molecule/RadioGroup"><legend class="lbl">${t('gc.country')}</legend>
+    ${['DE', 'TH'].map((k) => `<label class="opt"><input type="radio" name="country" value="${k}" data-bind-form="country" ${f.country === k ? 'checked' : ''}><span class="rd">${ico('check')}</span><span>${t('gym.country.' + k)}</span></label>`).join('')}${e.country ? fieldErr('e-k', t('gc.errCountry')) : ''}</fieldset>
+    ${st === 'loading' ? busy(t('gc.creating')) : btn(t('gc.submit'), 'data-do="create-do"')}${btn(t('common.cancel'), go('gym'), 'secondary')}</main></div>`;
+  return { html };
+});
+def('gym-pending', '4 Studio suchen und anlegen', 'Studio angelegt (wartet auf Freigabe)', [['default', 'Bestätigung']], () => {
+  const name = S.form.name || 'P.Chai Muay Thai';
+  return { html: `<div class="screen" style="text-align:center;padding-top:48px">${ico('clock', 'okbig')}<h1 tabindex="-1">${t('gp.title')}</h1><p style="font-weight:700">${t('gp.text', { name })}</p><span class="tag tag--warn">${ico('clock')}${t('gym.pending')}</span><p class="muted" style="margin-top:16px">${t('gp.text2')}</p>${btn(t('common.continue'), go('deck', 'empty-pending'))}</div>` };
+});
+
+// ==== state-driven helpers ====
+const flowLinks = () => {
+  const h = (scr, st, label) => `<a href="#screen=${scr}&state=${st}&lang=${S.lang}">${label}</a>`;
+  return [
+    ['1 Wortlaut', [h('deck', 'default', 'Stapel'), h('requests', 'default', 'Anfragen'), h('requests', 'dlg-withdraw', 'Zurückziehen'), h('match', 'default', 'Zusage'), h('chats', 'default', 'Chats')]],
+    ['2 Melden', [h('deck', 'sheet', 'Karte'), h('detail', 'sheet', 'Profil'), h('chat', 'msg-sheet', 'Nachricht'), h('community', 'sheet', 'Beitrag'), h('chat', 'sheet', 'Chat'), h('report', 'default', 'Formular')]],
+    ['3 Blockieren', [h('deck', 'dlg-block', 'Dialog'), h('chat', 'dlg-block', 'im Chat'), h('blocked', 'default', 'Liste (optional)')]],
+    ['4 Konto löschen', [h('profile', 'default', 'Profil'), h('settings', 'default', 'Einstellungen'), h('delete', 'default', 'Löschen'), h('delete', 'success', 'Erfolg')]],
+    ['5 Bedingungen', [h('signup', 'default', 'Registrierung'), h('reaccept', 'default', 'Neu bestätigen'), h('settings', 'default', 'Einstellungen')]],
+    ['6 Studiosuche', [h('gym', 'default', 'Suche'), h('gym', 'results', 'Treffer'), h('gym', 'empty', 'Leer'), h('gym-create', 'default', 'Anlegen'), h('gym-pending', 'default', 'Wartet'), h('gym', 'wellpass', 'Wellpass')]],
+    ['7 Leerer Stapel', [h('deck', 'empty-few', 'Wenige Mitglieder'), h('deck', 'empty-pending', 'Studio wartet'), h('deck', 'empty-done', 'Alle gesehen'), h('deck', 'share', 'Einladen')]]
+  ].map(([n, ls]) => `<li><b>${n}</b>${ls.join(' ')}</li>`).join('');
+};
+
+function readHash() {
+  const p = new URLSearchParams(location.hash.slice(1));
+  let scr = p.get('screen') || 'deck'; if (!SCREENS[scr]) scr = 'deck';
+  const lang = p.get('lang') === 'en' ? 'en' : 'de';
+  let st = p.get('state') || SCREENS[scr].states[0][0];
+  return { scr, st, lang };
+}
+const nav = (scr, st = 'default') => { S.focusNext = true; const h = `screen=${scr}&state=${st}&lang=${S.lang}`; if (location.hash.slice(1) === h) render(); else location.hash = h; };
+const navStr = (s) => { const [a, b] = s.split('|'); nav(a, b || 'default'); };
+const toast = (msg) => { S.toast = msg; };
+let toastTimer;
+function showToast() {
+  const box = $('#toastbox'); clearTimeout(toastTimer);
+  box.innerHTML = S.toast ? `<div class="toast">${ico('check')}<span>${S.toast}</span></div>` : '';
+  if (S.toast) { S.toast = null; toastTimer = setTimeout(() => { box.innerHTML = ''; }, 4500); }
+}
+let tick = 0;
+function later(ms, fn) { const mine = ++tick; setTimeout(() => { if (mine === tick) fn(); }, ms); }
+
+function render() {
+  const prev = { scr: S.scr };
+  const h = readHash(); S.scr = h.scr; S.lang = h.lang; S.st = h.st;
+  tick++;
+  document.documentElement.lang = S.lang;
+  const def_ = SCREENS[S.scr]; const out = def_.render(S.st);
+  const app = $('#app'); const keep = prev.scr === S.scr ? app.scrollTop : 0;
+  app.innerHTML = out.html; $('#ovl').innerHTML = out.ov || '';
+  app.scrollTop = keep;
+  $('#phone').classList.toggle('large', S.large);
+  // tool
+  const sel = $('#tool-screen');
+  if (!sel.dataset.ready) { const groups = {}; Object.values(SCREENS).forEach((s) => { (groups[s.group] = groups[s.group] || []).push(s); });
+    sel.innerHTML = Object.entries(groups).map(([g, ss]) => `<optgroup label="${esc(g)}">${ss.map((s) => `<option value="${s.id}">${esc(s.label)}</option>`).join('')}</optgroup>`).join(''); sel.dataset.ready = '1'; }
+  sel.value = S.scr;
+  $('#tool-state').innerHTML = def_.states.map(([v, l]) => `<option value="${v}">${esc(l)}</option>`).join(''); $('#tool-state').value = S.st;
+  document.querySelectorAll('.lang button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.lang === S.lang)));
+  $('#flows').innerHTML = flowLinks();
+  document.title = `GymBro – ${def_.label} – ${S.lang.toUpperCase()}`;
+  showToast();
+  // simulated server transitions
+  autoTransitions();
+  if (S.focusNext) { S.focusNext = false; const f = $('#app h1, #app [role="alert"]'); if (f && f.matches('h1,[tabindex]')) { try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ } } }
+}
+
+// states that resolve on their own (loading -> next)
+function autoTransitions() {
+  const k = S.scr + '|' + S.st;
+  const fail = S.fail;
+  if (k === 'report|sending') later(1000, () => { if (fail) return nav('report', 'error'); applyReport(); nav('report', 'success'); });
+  if (k === 'delete|deleting') later(1200, () => { if (fail) return nav('delete', 'error'); if (S.delPw === 'falsch') return nav('delete', 'wrong'); nav('delete', 'success'); });
+  if (k === 'signup|loading') later(1000, () => { if (fail) return nav('signup', 'error'); nav('gym', 'default'); });
+  if (k === 'reaccept|saving') later(900, () => { if (fail) return nav('reaccept', 'error'); toast(L({ de: 'Danke. Neue Bedingungen akzeptiert.', en: 'Thanks. New terms accepted.' })); nav('deck'); });
+  if (k === 'gym-create|loading') later(1000, () => { if (fail) return nav('gym-create', 'net-error'); S.myGym = { name: S.form.name, pending: true }; nav('gym-pending'); });
+}
+
+function applyReport() {
+  const r = S.report; if (!r) return;
+  if (r.type === 'user' || r.type === 'chat') S.hidden.add(r.who);
+  if (r.type === 'post') S.hiddenPosts.add(r.item);
+  if (r.type === 'message') S.hiddenMsgs.add(r.item);
+}
+const afterBlock = (from) => {
+  let scr = from.split('|')[0];
+  if (scr === 'report') { const r = S.report; scr = r.type === 'post' ? 'community' : (r.type === 'chat' || r.type === 'message') ? 'chats' : r.from.split('|')[0]; }
+  return { deck: 'deck', detail: S.detailBack.scr === 'chat' ? 'chats' : S.detailBack.scr, chat: 'chats', community: 'community', requests: 'requests' }[scr] || 'deck';
+};
+
+// ==== actions ====
+const DO = {
+  'close-overlay'() { const [a, b] = backOf(); nav(a, b); },
+  noop() {},
+  detail(d) { S.viewKey = d.key; S.detailBack = { scr: d.from, st: 'default' }; nav('detail'); },
+  skip(d) { S.decided.add(d.key); nav('deck'); },
+  train(d) { S.decided.add(d.key); if (PEOPLE[d.key].likedMe) { S.matchKey = d.key; S.newPartners.push(d.key); nav('match'); } else { toast(t('deck.sent', { name: PEOPLE[d.key].name })); nav('deck'); } },
+  share() { S.shareFrom = S.st; nav('deck', 'share'); },
+  report(d) { S.report = { type: d.type, who: d.who, item: d.item || '', from: d.from }; S.reason = ''; S.comment = ''; nav('report'); },
+  'report-send'() { nav('report', 'sending'); },
+  'report-done'() { const r = S.report; S.reason = ''; S.comment = '';
+    const dest = r.type === 'post' ? 'community' : r.type === 'chat' ? 'chats' : r.type === 'message' ? 'chat' : (r.from.startsWith('detail') ? 'deck' : r.from.split('|')[0]);
+    nav(dest === 'deck' || dest === 'chats' || dest === 'chat' || dest === 'community' ? dest : 'deck'); },
+  'block-open'(d) { S.blockKey = d.key; S.blockFrom = d.from; navStr(d.from.split('|')[0] + '|dlg-block'); },
+  'block-do'() { const name = PEOPLE[S.blockKey].name; S.hidden.add(S.blockKey); const dest = afterBlock(S.blockFrom); toast(t('block.done', { name })); nav(dest); },
+  unblock(d) { S.hidden.delete(d.key); toast(t('blocked.done', { name: PEOPLE[d.key].name })); nav('blocked', S.hidden.size ? 'default' : 'empty'); },
+  'post-menu'(d) { S.curPost = d.id; nav('community', 'sheet'); },
+  'msg-open'() { nav('chat', 'msg-sheet'); },
+  'open-chat'(d) { S.chatKey = d.key; nav('chat', d.key === 'chris' ? 'default' : 'empty'); },
+  'end-do'() { S.ended.add(S.chatKey); nav('chats'); },
+  accept(d) { S.accepted.add(d.key); S.matchKey = d.key; S.newPartners.push(d.key); nav('match'); },
+  dismiss(d) { S.dismissed.add(d.key); nav('requests'); },
+  'withdraw-open'(d) { nav('requests', d.key === 'chris' ? 'dlg-withdraw-matched' : 'dlg-withdraw'); },
+  'withdraw-do'() { S.withdrawn.add(S.wKey); if (S.wKey === 'chris') S.ended.add('chris'); toast(L({ de: 'Anfrage zurückgezogen.', en: 'Request withdrawn.' })); nav('requests', 'sent'); },
+  write() { S.chatKey = S.matchKey; nav('chat', 'empty'); },
+  web(d) { S.webDoc = d.doc; S.webBack = { scr: d.from.split('|')[0], st: d.from.split('|')[1] }; nav('web', d.doc); },
+  'signup-do'() { if (!S.terms) return nav('signup', 'terms-error'); nav('signup', 'loading'); },
+  'reaccept-do'() { nav('reaccept', 'saving'); },
+  'delete-do'() { nav('delete', 'deleting'); },
+  'pick-gym'(d) { const g = GYMS[+d.i]; S.myGym = { name: g.n, pending: false }; nav('gym', 'saved'); },
+  'create-open'() { S.form.name = S.q.trim() || S.form.name; nav('gym-create'); },
+  'create-do'() { const f = S.form; if (!f.name.trim() || !f.city.trim() || !f.country) return nav('gym-create', 'error'); if (S.limit) return nav('gym-create', 'limit'); nav('gym-create', 'loading'); }
+};
+function backOf() {
+  // where the overlay was opened from: same screen, default state
+  const scr = S.scr; if (scr === 'report') return ['report', 'success'];
+  return [scr, scr === 'requests' && S.st.startsWith('dlg') ? 'sent' : (scr === 'deck' && S.st === 'share' ? (S.shareFrom || 'default') : 'default')];
+}
+
+document.addEventListener('click', (e) => {
+  const scrim = e.target.closest('[data-scrim]');
+  if (scrim && e.target === scrim) { const [a, b] = backOf(); return nav(a, b); }
+  const a = e.target.closest('[data-do]');
+  if (a) { e.preventDefault(); const d = a.dataset; return DO[d.do] && DO[d.do](d); }
+  const g = e.target.closest('[data-go]');
+  if (g) { e.preventDefault(); return navStr(g.dataset.go); }
+  const lb = e.target.closest('.lang button'); if (lb) { S.lang = lb.dataset.lang; const p = readHash(); location.hash = `screen=${p.scr}&state=${p.st}&lang=${S.lang}`; if (location.hash.slice(1) === `screen=${p.scr}&state=${p.st}&lang=${S.lang}`) render(); }
+});
+document.addEventListener('input', (e) => {
+  const el = e.target; const b = el.dataset && el.dataset.bind;
+  if (b === 'comment') { S.comment = el.value; const c = $('#cnt'); if (c) c.textContent = t('report.counter', { n: el.value.length }); }
+  else if (b === 'q') { S.q = el.value; const box = $('#gym-results'); if (box) box.innerHTML = S.q.trim() ? gymRows(S.q) : `<p class="muted">${t('gym.startHint')}</p>`; }
+  else if (b === 'delPw') S.delPw = el.value;
+  else if (el.dataset && el.dataset.bindForm) S.form[el.dataset.bindForm] = el.value;
+});
+document.addEventListener('change', (e) => {
+  const el = e.target; const b = el.dataset && el.dataset.bind;
+  if (b === 'reason') { S.reason = el.value; const sa = $('#submit-area'); if (sa) sa.innerHTML = submitArea(S.st === 'sending'); }
+  else if (b === 'terms') S.terms = el.checked;
+  else if (b === 'wellpass') { S.wellpass = el.checked; nav('gym', el.checked ? 'wellpass' : 'default'); }
+  else if (el.dataset && el.dataset.bindForm) S.form[el.dataset.bindForm] = el.value;
+  else if (el.id === 'tool-screen') nav(el.value, SCREENS[el.value].states[0][0]);
+  else if (el.id === 'tool-state') nav(S.scr, el.value);
+  else if (el.id === 'tool-fail') S.fail = el.checked;
+  else if (el.id === 'tool-large') { S.large = el.checked; $('#phone').classList.toggle('large', S.large); }
+});
+$('#tool-reset').addEventListener('click', () => {
+  ['decided', 'hidden', 'hiddenPosts', 'hiddenMsgs', 'dismissed', 'accepted', 'withdrawn', 'ended'].forEach((k) => S[k].clear());
+  S.newPartners = []; S.report = null; S.reason = ''; S.comment = ''; S.q = ''; S.form = { name: '', city: '', country: '' }; S.wellpass = false; S.terms = false; S.delPw = '';
+  S.myGym = { name: 'Fitness First München Hauptbahnhof', pending: false }; nav('deck');
+});
+window.addEventListener('hashchange', render);
+render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jim Bro | Trainingslevel</title>
+<style>
+:root{color-scheme:dark;--background:#121411;--surface:#1d211b;--line:#424940;--text:#f6f7ef;--muted:#b6bdb1;--lime:#d5fa73}
+*{box-sizing:border-box}
+body{margin:0;background:var(--background);color:var(--text);font:1rem/1.5 system-ui,sans-serif}
+main{width:min(100% - 32px,660px);margin:40px auto 64px}
+header{margin-bottom:28px}
+.brand{font-weight:950;font-style:italic;letter-spacing:.06em;color:var(--lime)}
+h1{font-size:clamp(2rem,7vw,3.35rem);line-height:1.04;letter-spacing:-.05em;margin:.4em 0 .25em}
+p{margin:.4em 0;color:var(--muted)}
+form,.result{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:clamp(16px,4vw,28px)}
+.field{margin:0 0 18px;min-width:0}
+label{display:block;font-weight:650;margin-bottom:7px}
+select,button{font:inherit;min-height:48px;border-radius:9px;width:100%}
+select{padding:9px 11px;background:var(--background);color:var(--text);border:1px solid var(--line)}
+select:focus-visible,button:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+button{background:var(--lime);color:#141808;font-weight:750;border:0;padding:10px;cursor:pointer}
+[hidden]{display:none!important}
+.result{margin-top:16px;border-color:var(--lime)}
+.result h2{margin:.15em 0}
+.result .category{color:var(--lime);font-weight:700}
+#extra{border-top:1px solid var(--line);padding-top:16px}
+#extra p{font-size:.9rem;margin:0 0 12px}
+@media(max-width:480px){main{margin-top:24px}}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="brand">JIM BRO</div>
+    <h1>Wie trainierst du?</h1>
+    <p>Wähle deine Sportart und beschreibe dein Training. So finden wir Trainingspartner, die zu dir passen.</p>
+  </header>
+  <form id="training">
+    <div class="field">
+      <label for="sport">Wofür suchst du einen Trainingspartner?</label>
+      <select id="sport" required></select>
+    </div>
+    <div id="discipline-field" class="field" hidden>
+      <label for="discipline" id="discipline-label"></label>
+      <select id="discipline" disabled></select>
+    </div>
+    <div id="questions"></div>
+    <div id="extra" hidden></div>
+    <button id="submit" type="submit" hidden>Level ermitteln</button>
+  </form>
+  <section class="result" id="result" tabindex="-1" aria-live="polite" hidden>
+    <p class="category" id="result-sport"></p>
+    <h2 id="result-level"></h2>
+    <p id="result-copy"></p>
+  </section>
+</main>
+<script>
+'use strict';
+
+// Each question stores its prompt and three answers in score order (1 to 3).
+const sports = {
+  fitness: {
+    label: 'Allgemeines Fitnesstraining',
+    questions: [
+      ['Wie läuft eine typische Einheit ab?', 'Ich probiere verschiedene Übungen aus.', 'Ich habe eine feste Übungsroutine.', 'Ich passe meine Routine an mein Trainingsziel an.'],
+      ['Wie viel Hilfe brauchst du bei deinen üblichen Übungen?', 'Ich lasse mir Übungen oft zeigen.', 'Die meisten Übungen mache ich selbstständig.', 'Ich kann Übungen auch selbstständig austauschen oder anpassen.'],
+      ['Wann erhöhst du Gewicht oder Wiederholungen?', 'Das entscheide ich spontan.', 'Wenn mir die bisherigen Sätze leichtfallen.', 'Wenn ich mein geplantes Wiederholungsziel zuverlässig erreiche.']
+    ]
+  },
+  bodybuilding: {
+    label: 'Bodybuilding / Muskelaufbau',
+    questions: [
+      ['Wie sieht dein Muskelaufbautraining normalerweise aus?', 'Ich probiere gerade verschiedene Übungen aus.', 'Ich trainiere nach einer festen Routine.', 'Ich trainiere nach einem Plan mit Schwerpunkten für bestimmte Muskelgruppen.'],
+      ['Wie findest du bei einer bekannten Übung das passende Gewicht?', 'Ich brauche dabei meistens Hilfe.', 'Ich finde selbst ein Gewicht für meine geplanten Wiederholungen.', 'Ich passe das Gewicht daran an, wie viele saubere Wiederholungen ich noch schaffen würde.'],
+      ['Wann steigerst du bei einer Übung das Gewicht?', 'Ich weiß noch nicht, wann ich steigern soll.', 'Wenn ich meine geplanten Wiederholungen sauber schaffe.', 'Wenn ich mein Wiederholungsziel über mehrere Einheiten zuverlässig erreiche.']
+    ],
+    extra: ['Was machst du, wenn du bei einer Übung mehrere Wochen festhängst?', 'Ich brauche Hilfe, um zu entscheiden, was ich ändern kann.', 'Ich probiere eine Anpassung bei Gewicht oder Wiederholungen.', 'Ich schaue mir meine letzten Einheiten an und teste eine gezielte Anpassung.']
+  },
+  powerlifting: {
+    label: 'Powerlifting / Maximalkraft',
+    questions: [
+      ['Wie trainierst du Kniebeuge, Bankdrücken oder Kreuzheben?', 'Ich lerne gerade die Abläufe.', 'Ich trainiere meine Übungen regelmäßig.', 'Ich plane meine Übungen gezielt für ein Kraftziel.'],
+      ['Wie legst du deine Arbeitssätze fest?', 'Ich brauche dabei meistens Hilfe.', 'Ich folge selbstständig einem festen Plan.', 'Ich passe die Vorgaben bei Bedarf an meine Leistung an.'],
+      ['Wie planst du schwere und leichte Einheiten?', 'Ich plane sie noch nicht im Voraus.', 'Mein Wochenplan gibt sie vor.', 'Ich stimme sie über mehrere Wochen auf mein Ziel ab.']
+    ]
+  },
+  crossfit: {
+    label: 'CrossFit / Functional Fitness',
+    questions: [
+      ['Wie trainierst du komplexere Bewegungen?', 'Ich lerne noch die Grundlagen.', 'Ich nutze regelmäßig bekannte Varianten.', 'Ich arbeite gezielt an Bewegungen, die ich im Workout brauche.'],
+      ['Wie wählst du die Variante für ein Workout?', 'Ich brauche meistens Hilfe bei der Auswahl.', 'Ich passe bekannte Übungen selbst an.', 'Ich passe Übungen und Gewichte an das Ziel des Workouts an.'],
+      ['Wie gehst du längere Workouts an?', 'Ich starte und mache bei Bedarf Pause.', 'Ich teile mir Tempo oder Wiederholungen ein.', 'Ich plane Tempo, Satzgrößen und Pausen für die einzelnen Abschnitte.']
+    ]
+  },
+  hyrox: {
+    label: 'HYROX',
+    questions: [
+      ['Wie kombinierst du Laufen und Stationen?', 'Ich trainiere sie bisher überwiegend getrennt.', 'Ich kombiniere mehrere Laufabschnitte und Stationen.', 'Ich trainiere längere Abfolgen mit gezielten Übergängen.'],
+      ['Wie selbstständig absolvierst du kombinierte Einheiten?', 'Ich brauche dabei meistens Anleitung.', 'Ich absolviere bekannte Kombinationen selbstständig.', 'Ich passe Stationen und Laufabschnitte selbst an das Ziel der Einheit an.'],
+      ['Wie wählst du dein Lauftempo zwischen den Stationen?', 'Nach Gefühl.', 'Mit einem groben Zieltempo.', 'Mit einem Zieltempo, das ich auf die Stationen abstimme.']
+    ]
+  },
+  martial: {
+    label: 'Kampfsport',
+    disciplineLabel: 'Welche Disziplin trainierst du hauptsächlich?',
+    disciplines: {
+      boxing: 'Boxen', kickboxing: 'Kickboxen', muaythai: 'Muay Thai',
+      bjj: 'BJJ / Grappling', judo: 'Judo', wrestling: 'Ringen', mma: 'MMA',
+      karate: 'Karate', taekwondo: 'Taekwondo', other: 'Andere Disziplin'
+    }
+  },
+  calisthenics: {
+    label: 'Calisthenics',
+    questions: [
+      ['Wie trainierst du deine Hauptübungen?', 'Ich lerne gerade die Grundlagen.', 'Ich trainiere feste Varianten regelmäßig.', 'Ich arbeite gezielt auf anspruchsvollere Varianten hin.'],
+      ['Wie gehst du eine schwierigere Übung an?', 'Ich brauche meistens Hilfe bei der Wahl einer Vorübung.', 'Ich nutze selbstständig eine bekannte leichtere Variante.', 'Ich plane mehrere aufeinander aufbauende Schritte.'],
+      ['Woran erkennst du deinen Fortschritt?', 'Daran, wie sich die Übung anfühlt.', 'An sauberen Wiederholungen oder an meiner Haltezeit.', 'An festen Kriterien für den Wechsel zur nächsten Variante.']
+    ]
+  },
+  endurance: {
+    label: 'Laufen / Ausdauer',
+    disciplineLabel: 'Was trainierst du hauptsächlich?',
+    disciplines: { running: 'Laufen', cycling: 'Radfahren', rowing: 'Rudern', swimming: 'Schwimmen', mixed: 'Mehrere Ausdauersportarten' },
+    questions: [
+      ['Wie sieht deine Trainingswoche aus?', 'Ich trainiere, wenn es passt.', 'Ich trainiere regelmäßig, meist ähnlich lange oder intensiv.', 'Ich plane unterschiedliche Einheiten für ein Trainingsziel.'],
+      ['Wie legst du die Belastung für eine Einheit fest?', 'Ich brauche meist Hilfe, um eine passende Belastung zu finden.', 'Ich unterscheide bewusst zwischen lockeren und anstrengenden Einheiten.', 'Ich lege die Intensität passend zum jeweiligen Trainingsziel fest.'],
+      ['Wie passt du eine Einheit an deine Tagesform an?', 'Ich trainiere so lange, wie es sich gut anfühlt.', 'Ich verkürze die Einheit oder mache sie leichter.', 'Ich verändere die Einheit gezielt und berücksichtige die nächsten Trainingstage.']
+    ]
+  }
+};
+
+const partnerPractice = {
+  striking: ['Wie sehen deine Partnerübungen meist aus?', 'Ich lerne angeleitete Abläufe.', 'Ich mache regelmäßig bekannte Technikübungen.', 'Ich übe auch mit wechselnden Vorgaben in kontrollierten Runden.'],
+  grappling: ['Wie sehen deine Übungsrunden meist aus?', 'Ich übe vor allem angeleitete Techniken.', 'Ich mache regelmäßig Runden aus vorgegebenen Positionen.', 'Ich übe auch in freien Runden mit wechselnden Positionen.'],
+  throws: ['Wie übst du mit einem Partner?', 'Meist mit festem, angeleitetem Ablauf.', 'Regelmäßig mit wechselnden Vorgaben.', 'Auch in freien Übungsrunden.'],
+  general: ['Wie sehen deine Partnerübungen meist aus?', 'Ich lerne gerade Grundabläufe.', 'Ich mache die üblichen Partnerübungen regelmäßig.', 'Ich übe regelmäßig auch mit wechselnden Aufgaben oder Vorgaben.']
+};
+const martialGroups = {boxing:'striking',kickboxing:'striking',muaythai:'striking',bjj:'grappling',judo:'throws',wrestling:'throws'};
+const martialQuestions = [
+  ['Wie viel Anleitung brauchst du bei bekannten Partnerübungen?', 'Ich brauche meistens Anleitung.', 'Bekannte Übungen mache ich selbstständig.', 'Ich passe Übungen selbstständig an die gemeinsame Aufgabe an.'],
+  ['Was machst du, wenn sich eine Vorgabe im Training ändert?', 'Ich lasse mir den neuen Ablauf zeigen.', 'Bei vertrauten Änderungen übe ich selbstständig weiter.', 'Ich passe die Übung gemeinsam mit meinem Partner an die neue Vorgabe an.']
+];
+const genericExtra = ['Wie gehst du vor, wenn eine geplante Übung oder Einheit nicht wie erwartet klappt?', 'Ich brauche Hilfe, um sie anzupassen.', 'Ich nutze eine einfachere Variante, die ich schon kenne.', 'Ich passe die Einheit daran an, was ich damit trainieren wollte.'];
+const levels = {
+  1: ['Anfänger', 'Du bist gerade dabei, die Grundlagen aufzubauen.'],
+  2: ['Mit Trainingserfahrung', 'Du kannst typische Einheiten weitgehend selbstständig absolvieren.'],
+  3: ['Fortgeschritten', 'Du kannst dein Training gezielt an deine Ziele anpassen.']
+};
+
+// Pure scoring function for use in app code as well as in this prototype.
+// null means "Trifft auf mein Training nicht zu". The second item measures autonomy.
+function assess(answers, followUp) {
+  const ratings = answers.filter(value => value !== null);
+  if (answers[1] === 1) return {level: 1};
+  if (ratings.length < 2) return {level: null};
+
+  const sorted = [...ratings].sort((a, b) => a - b);
+  const lowest = sorted[0];
+  const highest = sorted[sorted.length - 1];
+  const mixed = (sorted.length === 2 && lowest !== highest) ||
+    (sorted.length === 3 && new Set(sorted).size === 3);
+  if (mixed && followUp === undefined) return {askFollowUp: true};
+  if (mixed && followUp === null) return {level: null};
+  if (mixed) sorted.push(followUp);
+  sorted.sort((a, b) => a - b);
+  if (sorted.length === 3) return {level: sorted[1]};
+  // With one vote for each level, the fourth answer breaks the tie.
+  if (sorted.length === 4 && sorted[1] !== sorted[2]) return {level: followUp};
+  return {level: sorted[Math.floor(sorted.length / 2)]};
+}
+
+const sportSelect = document.querySelector('#sport');
+const disciplineSelect = document.querySelector('#discipline');
+const disciplineField = document.querySelector('#discipline-field');
+const questions = document.querySelector('#questions');
+const extra = document.querySelector('#extra');
+const submit = document.querySelector('#submit');
+const result = document.querySelector('#result');
+const prompt = 'Bitte auswählen';
+
+function populate(select, entries) {
+  select.replaceChildren(new Option(prompt, ''));
+  for (const [value, label] of entries) select.add(new Option(label, value));
+}
+
+function questionField([promptText, ...answers], id) {
+  const field = document.createElement('div');
+  field.className = 'field';
+  const label = document.createElement('label');
+  label.htmlFor = id;
+  label.textContent = promptText;
+  const select = document.createElement('select');
+  select.id = id;
+  select.required = true;
+  const entries = answers.map((answer, i) => [String(i + 1), answer]);
+  populate(select, [...entries, ['skip', 'Trifft auf mein Training nicht zu']]);
+  field.append(label, select);
+  return field;
+}
+
+function resetAssessment() {
+  extra.hidden = true;
+  extra.replaceChildren();
+  result.hidden = true;
+  submit.textContent = 'Level ermitteln';
+}
+
+function renderQuestions() {
+  questions.replaceChildren();
+  resetAssessment();
+  const sport = sports[sportSelect.value];
+  if (!sport || (sport.disciplines && !disciplineSelect.value)) {
+    submit.hidden = true;
+    return;
+  }
+  const group = martialGroups[disciplineSelect.value] ?? 'general';
+  const items = sport.questions ?? [partnerPractice[group], ...martialQuestions];
+  items.forEach((item, i) => questions.append(questionField(item, 'answer-' + i)));
+  submit.hidden = false;
+}
+
+populate(sportSelect, Object.entries(sports).map(([key, sport]) => [key, sport.label]));
+sportSelect.addEventListener('change', () => {
+  const sport = sports[sportSelect.value];
+  const disciplines = sport?.disciplines;
+  disciplineField.hidden = !disciplines;
+  disciplineSelect.disabled = !disciplines;
+  disciplineSelect.required = Boolean(disciplines);
+  populate(disciplineSelect, Object.entries(disciplines ?? {}));
+  document.querySelector('#discipline-label').textContent = sport?.disciplineLabel ?? '';
+  renderQuestions();
+});
+disciplineSelect.addEventListener('change', renderQuestions);
+questions.addEventListener('change', resetAssessment);
+extra.addEventListener('change', () => { result.hidden = true; });
+
+function readRating(select) {
+  return select.value === 'skip' ? null : Number(select.value);
+}
+
+document.querySelector('#training').addEventListener('submit', event => {
+  event.preventDefault();
+  const sport = sports[sportSelect.value];
+  const answers = Array.from(questions.querySelectorAll('select'), readRating);
+  if (!sport || answers.length !== 3) return;
+  const followUp = extra.querySelector('select');
+  const outcome = assess(answers, followUp ? readRating(followUp) : undefined);
+  if (outcome.askFollowUp) {
+    const note = document.createElement('p');
+    note.textContent = 'Eine kurze Zusatzfrage hilft uns bei der Einschätzung.';
+    extra.replaceChildren(note, questionField(sport.extra ?? genericExtra, 'follow-up'));
+    extra.hidden = false;
+    extra.querySelector('select').focus();
+    return;
+  }
+  const discipline = sport.disciplines?.[disciplineSelect.value];
+  const [title, description] = levels[outcome.level] ?? [
+    'Level noch offen', 'Mit diesen Antworten lässt sich dein Level noch nicht zuverlässig einschätzen.'
+  ];
+  document.querySelector('#result-sport').textContent = discipline ? sport.label + ' · ' + discipline : sport.label;
+  document.querySelector('#result-level').textContent = title;
+  document.querySelector('#result-copy').textContent = description;
+  result.hidden = false;
+  result.focus();
+});
+</script>
+</body>
+</html>

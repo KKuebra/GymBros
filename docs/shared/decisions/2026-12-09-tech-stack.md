@@ -336,6 +336,25 @@ Optional peers of `expo-router` (`react-native-gesture-handler`, `react-native-r
 `react-dom`, `react-native-web`, `@expo/ui`, …) are **not** installed. No root or
 `packages/shared` dependency was added.
 
+## Addendum 2026-12-15 — @expo/vector-icons, datetimepicker, expo-linear-gradient
+
+Recorded after acceptance; the decision itself is unchanged.
+
+- **Additional libraries approved by Kübra on 2026-12-15** (app, `apps/mobile`):
+  - `@expo/vector-icons` — tab bar and UI icons. Ships with Expo and works in Expo Go.
+  - `@react-native-community/datetimepicker` — native date picker for the birth date in
+    registration. Works in Expo Go; install via `npx expo install`.
+  - `expo-linear-gradient` — dark photo scrim for text on photos (styleguide §12, variant A).
+    Official Expo package, works in Expo Go; install via `npx expo install`.
+
+## Addendum 2026-12-28 — expo-localization
+
+Recorded after acceptance; the decision itself is unchanged.
+
+- **Additional library approved by Kübra on 2026-12-28** (app, `apps/mobile`): `expo-localization`
+  — read the device language for the DE/EN app language. Official Expo package; install via
+  `npx expo install`. See [app language and user locale](2026-12-28-app-language-and-user-locale.md).
+
 ## Answered questions (revision 2, answered by Kübra on 2026-12-09)
 
 1. **Breached-password check (ASVS 5.0 6.2.12, level 2)** against Have I Been Pwned:

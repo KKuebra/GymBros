@@ -7,7 +7,7 @@ Monorepo (npm workspaces):
 
 | Path | What |
 |---|---|
-| `apps/mobile` | Expo SDK 58 / React Native app, currently one placeholder screen; see [`apps/mobile/README.md`](apps/mobile/README.md) |
+| `apps/mobile` | Expo SDK 58 / React Native app (prototype screens); start guide: [`docs/shared/prototype/README.md`](docs/shared/prototype/README.md); see [`apps/mobile/README.md`](apps/mobile/README.md) |
 | `apps/api` | NestJS API, Prisma ORM 7, PostgreSQL 18 |
 | `packages/shared` | contract types and constants for app and API |
 | `infra` | production Docker Compose scaffold (Caddy, API, PostgreSQL) |
@@ -52,6 +52,14 @@ npm run start -w @gymbro/mobile               # Expo dev server (npx expo start)
 ```
 
 Details, scripts and the environment variable: [`apps/mobile/README.md`](apps/mobile/README.md).
+
+## Level questionnaire
+
+Members rate their training level per sport (and discipline) with the questionnaire from
+[`docs/shared/reference/level-assessment.md`](docs/shared/reference/level-assessment.md). Ids and
+texts: `packages/shared/src/contracts/level-catalogue.ts`; scoring (`assess`) runs in the API
+(`apps/api/src/modules/level-form/domain/assess.ts`), contract in
+[`docs/shared/prototype/api.md`](docs/shared/prototype/api.md#3-level-questionnaire).
 
 ## Test
 

@@ -36,6 +36,21 @@ jest-expo 58.0.16, @testing-library/react-native 14.1.1, TypeScript 6.0, ESLint 
 - Expo Router's root already wraps the app in a `SafeAreaProvider` (with zero insets in tests), so
   `src/providers/AppProviders.tsx` does not add one.
 
+### Component test helpers and mocks (GB-041)
+
+- **Ionicons:** the real icon set may render an empty `Text` while its font is not loaded. To assert
+  icon name or colour, mock it with `@test/ionicons-mock` (usage in the file header); icons then have
+  the testID `icon-<name>`. `styleOf` from `@test/style-of` returns the flattened style of an element.
+- **Platform:** `jest.replaceProperty(Platform, "OS", "android")`, and restore it after each test.
+- **TextInput focus:** spy on `TextInput.prototype.focus`; React Native's Jest setup mocks the
+  instance methods on the prototype.
+- **Fake timers:** advance them inside an awaited `act`. Call `jest.restoreAllMocks()` before
+  `jest.useRealTimers()`, because spies on `setTimeout` captured the fake functions. With
+  `renderRouter`, switch to fake timers only after the first screen has appeared.
+- **Slow first render:** the first render in a file can exceed Jest's 5 s limit in the parallel Docker
+  run although it passes locally (`SwipeTutorial.test.tsx` has a 15 s timeout for this). If more tests
+  are affected, set `testTimeout` once in the mobile Jest config.
+
 ## React Native `URL` does not validate
 
 `new URL("not a url")` does not throw in React Native (its `URL` is a thin string wrapper). URL
@@ -75,6 +90,45 @@ For the `expo config` evidence run, `.env` was copied from `.env.example` first 
 afterwards; whether it also passes without `.env` was not tested.
 `npx expo install --check` needs no `.env` and reports "Dependencies are up to date" for SDK 58.
 
+## EAS build setup (T9, 2026-12-15)
+
+Checked against [eas.json](https://docs.expo.dev/eas/json/) and the installed SDK 58 config types.
+
+- **Config split:** `apps/mobile/app.json` stays static (tests read it as JSON).
+  `apps/mobile/app.config.ts` receives it as `config` and adds `ios.bundleIdentifier` and
+  `android.package` from one constant `APP_IDENTIFIER`. It is listed in `tsconfig.json`
+  `include`, otherwise typed ESLint fails with "not found by the project service".
+- **Identifiers (decided 2026-12-23):** `APP_IDENTIFIER` in `app.config.ts` is
+  `de.korkmazapps.gymbro` (permanent after the first upload; Kübra can veto before it) and
+  `build.production.env.EXPO_PUBLIC_API_BASE_URL` in `eas.json` is `https://api.gymbro.korkmaz-apps.de`.
+  Display name is the working title "GymBro" (`app.json`, pinned in `test/app-config*.test.ts`); user-visible
+  copy in i18n and permission texts still says "GymBros".
+- **API URL per profile:** `preview` extends `production`, so it inherits the https URL
+  (release JS has `__DEV__ = false`, which rejects http). `development` sets none: a dev-client
+  build loads its JS from Metro, which reads the local `.env` (LAN http URL, `__DEV__ = true`).
+  `.env` is gitignored and is not part of an EAS build.
+- **Versions:** `cli.appVersionSource: remote` with `autoIncrement: true` bumps iOS build number
+  and Android `versionCode` on EAS servers; `version` (0.1.0) is user-facing and bumped by hand.
+- **Export compliance:** `ios.config.usesNonExemptEncryption: false` becomes
+  `ITSAppUsesNonExemptEncryption=false` in Info.plist (seen with `expo config --type introspect`).
+  `--type public` hides the `config` key by design.
+- **Icons:** `assets/icon.png` (1024 px, opaque, no alpha) and `assets/adaptive-icon.png`
+  (transparent, on black `backgroundColor`) are cropped from `assets/logo.jpeg`, not new artwork.
+  The splash still uses `logo.jpeg` (pinned by `test/app-config.test.ts`).
+- **Shared package in the cloud build (2026-12-24):** `packages/shared` exports only `dist/`
+  (gitignored), so the EAS builder has no `@gymbro/shared` and Metro fails with "Unable to resolve
+  `@gymbro/shared`". `apps/mobile/package.json` therefore has the
+  [npm hook](https://docs.expo.dev/build-reference/npm-hooks/) `eas-build-post-install`
+  (`npm run build:shared --prefix ../..`), which runs after install/prebuild/pods and before
+  "Bundle JavaScript". The Expo docs do not state the hook's working directory; it is read from
+  the app's `package.json`, so the script goes to the repo root with `--prefix ../..`.
+  (The monorepo guide suggests `postinstall` instead; the EAS-only hook avoids rebuilding on every local install.)
+- **Not done:** `expo-dev-client` is not installed, so the `development` profile cannot yet build
+  a dev client (needs approval). `eas init` (writes `owner`, `extra.eas.projectId`) and
+  `submit.production` details are left to Kübra.
+- **RECORD_AUDIO:** `expo-image-picker` option `microphonePermission: false` turns the permission into a
+  manifest `tools:node="remove"` entry (checked with `npx expo config --type introspect`; `--json` no longer lists it).
+
 ## Routing gaps to know
 
 - There is no `src/app/+not-found.tsx`. An unknown deep link (scheme `gymbro`) shows Expo Router's
@@ -92,9 +146,24 @@ Restoring with `process.env.X = original` when `original` is `undefined` stores 
 `"undefined"` and leaks into later tests in the same worker. Delete the key instead:
 `if (original === undefined) delete process.env.X; else process.env.X = original;`.
 
+## File uploads: the global `fetch` is expo/fetch
+
+- In SDK 58, `expo/src/winter/runtime.native.ts` replaces the global `fetch` with expo/fetch
+  (opt-out `EXPO_PUBLIC_USE_RN_FETCH=1`, not used here). It serialises `FormData` itself in
+  `convertFormDataAsync` and accepts only strings and Blobs.
+- React Native's `{ uri, name, type }` file object makes `fetch()` throw
+  `Unsupported FormDataPart implementation` before any request leaves the device.
+- Upload a local file as a Blob: `(await fetch(fileUri)).blob()`, then
+  `form.append("photo", blob, "photo.jpg")` (see `features/profile/api/profile.api.ts`).
+- jest-expo stubs Expo's FormData patch; tests that need the real behaviour use
+  `jest.requireActual("expo/src/winter/FormData")` on React Native's FormData.
+- `manipulateAsync` from expo-image-manipulator is deprecated (wrapper around
+  `ImageManipulator.manipulate(...).renderAsync()`), still works in SDK 58.
+
 ## Sources
 
 - GB-002: `review.md` (notes), `test-report.md` (observations), `evidence.md`
 - Installed package metadata in `node_modules` (versions above)
+- GB-041: component tests in `apps/mobile/src/shared/ui/__tests__/`, `review.md`
 
-_Last confirmed: 2026-12-14 in GB-002_
+_Last confirmed: 2026-12-14 in GB-002; component test helpers 2027-01-01 in GB-041_

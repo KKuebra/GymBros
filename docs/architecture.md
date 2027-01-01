@@ -79,7 +79,7 @@ packages/
   shared/                 # contract types, enums/constants (categories, levels, error codes,
                           # socket event names). No runtime logic from either side.
 docs/
-infra/                    # docker-compose.prod.yml, Caddyfile, backup script, gym seed file
+infra/                    # docker-compose.prod.yml, proxy/site.caddy, backup script, gym seed file
 .agentic/docker/          # validation compose for clan (node:26 + postgres:18)
 ```
 
@@ -99,7 +99,7 @@ Publishing and operations slugs (backlog B-14..B-17, names as proposed by the PO
 `operations`, `legal-pages`, `store-listing`, `support-contact`. They exist as `docs/features/<slug>/`
 only; the rule "same slug in app and API" applies where code exists, and none of the four
 needs an API module or an app feature of its own:
-- `operations` (B-14): `infra/` (compose, Caddyfile, backup and restore scripts), no app code.
+- `operations` (B-14): `infra/` (compose, proxy/site.caddy, backup and restore scripts), no app code.
 - `legal-pages` (B-15) and `support-contact` (B-17): one small static website (backlog assumption 16),
   proposed as plain HTML files in `infra/site/`, served by the Caddy that already runs on the
   production server (no new service, no extra cost). The same site carries the

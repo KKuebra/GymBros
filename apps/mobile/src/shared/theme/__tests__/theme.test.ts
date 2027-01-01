@@ -11,7 +11,9 @@ const styleguide = readFileSync(
 type Tree = { readonly [key: string]: string | Tree };
 
 function styleguideColours(): Array<[string, string]> {
-  const row = /^\| `color\.([\w.]+)` \| `(#[0-9A-Fa-f]{6})` \|/gm;
+  // §2 hex values and the overlay values of §12.1 (`rgba(...)`).
+  const row =
+    /^\| `color\.([\w.]+)` \| `(#[0-9A-Fa-f]{6}|rgba\([\d.,]+\))` \|/gm;
   return [...styleguide.matchAll(row)].map((match) => [
     match[1] ?? "",
     match[2] ?? "",
@@ -43,11 +45,11 @@ function tableNumbers(token: string): number[] {
 describe("theme", () => {
   const rows = styleguideColours();
 
-  it("AC-7 finds the colour table of styleguide §2", () => {
+  it("AC-7 finds the colour tables of styleguide §2 and §12.1", () => {
     expect(rows.length).toBeGreaterThanOrEqual(15);
   });
 
-  it("AC-7 defines every colour token of styleguide §2 with its exact value", () => {
+  it("AC-7 defines every colour token of styleguide §2 and §12.1 with its exact value", () => {
     for (const [name, value] of rows) {
       expect({ name, value: resolveToken(color, name) }).toEqual({
         name,
