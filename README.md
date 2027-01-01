@@ -67,6 +67,7 @@ texts: `packages/shared/src/contracts/level-catalogue.ts`; scoring (`assess`) ru
 npm run lint                                  # ESLint + tsc --noEmit, all workspaces
 npm test                                      # unit tests, all workspaces
 npm run test:integration -w @gymbro/api       # API against the real PostgreSQL in DATABASE_URL
+npm run test:site                             # static website in infra/site (Node built-ins only)
 ```
 
 The same checks run per ticket in Docker (`node:26` + `postgres:18`), configured in

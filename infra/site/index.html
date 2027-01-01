@@ -1,24 +1,47 @@
 <!doctype html>
 <html lang="de">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="robots" content="noindex">
-  <title>GymBros – Testgruppe</title>
-  <link rel="stylesheet" href="/style.css">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>GymBro – Startseite</title>
+  <link rel="stylesheet" href="/style.css" />
 </head>
 <body>
+  <header class="site-header">
+    <a class="site-header__brand" href="/">GymBro</a>
+    <nav class="lang-switch" aria-label="Sprache">
+      <a href="/" lang="de" aria-current="page">Deutsch</a>
+      <a href="/en/" lang="en" hreflang="en">English</a>
+    </nav>
+  </header>
   <main>
-    <h1>GymBros</h1>
+    <h1>GymBro</h1>
     <p>
-      GymBros ist eine private Test-App für Trainingspartner aus einem Fitnessstudio.
-      Die Testphase läuft über Apple TestFlight.
+      GymBro hilft dir, Trainingspartner in deinem Fitnessstudio zu finden: Profile ansehen,
+      ein Match bekommen, im Chat verabreden und gemeinsam trainieren.
     </p>
-    <p><a href="/datenschutz">Datenschutzerklärung</a></p>
-    <p>
-      Fragen oder Löschwünsche:
-      <a href="mailto:k_uebra@live.de">k_uebra@live.de</a>
-    </p>
+    <ul>
+      <li>Verfügbar in Deutschland und Thailand.</li>
+      <li>Für Personen ab 18 Jahren.</li>
+    </ul>
+    <!-- The real App Store URL replaces "#" once the app is published. -->
+    <p><a class="store-link" href="#">Im App Store laden</a></p>
+
+    <h2>Mehr erfahren</h2>
+    <ul class="link-list">
+      <li><a href="/nutzungsbedingungen">Nutzungsbedingungen</a></li>
+      <li><a href="/datenschutz">Datenschutzerklärung</a></li>
+      <li><a href="/hilfe">Hilfe und Kontakt</a></li>
+    </ul>
   </main>
+  <footer class="site-footer">
+    <nav aria-label="Rechtliches und Hilfe">
+      <ul class="link-list">
+        <li><a href="/nutzungsbedingungen">Nutzungsbedingungen</a></li>
+        <li><a href="/datenschutz">Datenschutzerklärung</a></li>
+        <li><a href="/hilfe">Hilfe und Kontakt</a></li>
+      </ul>
+    </nav>
+  </footer>
 </body>
 </html>

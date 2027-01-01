@@ -92,6 +92,7 @@ Troubleshooting:
 | change the database | `apps/api/src/database/schema.prisma`, then `npm run db:migrate:dev -w @gymbro/api -- --name <change>` |
 | share a type with the app | `packages/shared/src/index.ts` |
 | know why a lint rule fails | `eslint/team-rules.mjs` (limits and import boundaries) |
+| change the public website | `infra/site/`, then `npm run test:site`; rules in `docs/shared/knowledge/static-website.md` |
 | see what clan validates | `.agentic/workflow.yaml`, `.agentic/docker/compose.yml` |
 
 Tests sit next to the code in `__tests__/` (`*.spec.ts`, unit) and in `apps/api/test/`

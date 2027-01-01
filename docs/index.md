@@ -95,11 +95,7 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[shared/knowledge/google-places-pricing-and-terms.md](shared/knowledge/google-places-pricing-and-terms.md)** — Google Places API (New) prices, field-mask SKUs, session billing, EEA terms (only `place_id` storable), OSM/Nominatim/ODbL rules, gym coverage counts DE/TH (2026-12-28). Comparison: [features/app-store-release/gym-search-options.md](features/app-store-release/gym-search-options.md).
 
-**[shared/knowledge/nestjs-dto-optional-fields.md](shared/knowledge/nestjs-dto-optional-fields.md)** — optional DTO fields that must reject `null` (`@ValidateIf` instead of `@IsOptional`), message → error code.
-
-**[shared/knowledge/prisma-unique-insert-race.md](shared/knowledge/prisma-unique-insert-race.md)** — parallel inserts on a unique column: catch `P2002` in the repository, re-read, continue; sign-up side effect.
-
-**[features/app-store-release/knowledge/user-locale-and-mails.md](features/app-store-release/knowledge/user-locale-and-mails.md)** — which locale each mail uses (request vs stored), where locale code lives, how to add a language, AC-12 log-check pitfall.
+**[shared/knowledge/static-website.md](shared/knowledge/static-website.md)** — public site in `infra/site/`: Caddy URL→file mapping, CSP limits, DE/EN page pairs, how to add a page, `npm run test:site` and what it does not cover.
 
 ## Getting started
 
