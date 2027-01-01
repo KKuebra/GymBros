@@ -44,17 +44,29 @@ Assert both `code` and `constraint`, so a test cannot pass because a *different*
 - The scratch users have no usable password, so check the read path through the service
   (`GymMembershipService.get`), and the HTTP shape in a separate supertest spec.
 
+**Suites that assert exact result sets** (search, lists; GB-029):
+- The shared test database holds rows of other suites and seeders. Use
+  `createScratchDatabase(label)` from `apps/api/test/support/scratch-database.ts`: an own, fully
+  migrated database. Pass it in with `overrideProvider(PrismaService).useValue(database.prisma)`;
+  `DATABASE_URL` stays untouched.
+- Give `beforeAll` the exported `SCRATCH_DATABASE_TIMEOUT_MS`; creating and migrating takes longer
+  than Jest's default timeout. In `afterAll` call `app.close()` first, then `database.drop()`.
+- For bulk rows use `INSERT … SELECT … FROM generate_series(…)`, then `ANALYZE <table>`, so the
+  planner has current statistics. Raw inserts must set `updated_at`: Prisma's `@updatedAt` is
+  filled by the client, not by a column default.
+
 **TypeScript pitfall:** `client.query<Row>()` requires `Row` to satisfy pg's `QueryResultRow`
 (index signature). Declare row shapes as a `type` alias, not an `interface`; an interface fails
 type-checking.
 
 ## Where it applies
 - `apps/api/test/*.integration-spec.ts` for any ticket with a hand-written migration
-  (CHECKs, partial indexes, backfills, FK changes)
+  (CHECKs, partial indexes, backfills, FK changes) or with exact list results
 - See also [prisma-sql-only-constraints.md](prisma-sql-only-constraints.md)
 
 ## Source
 - GB-027 `plan.md` (test strategy, implement notes), the two specs named above
 - PostgreSQL error codes: https://www.postgresql.org/docs/current/errcodes-appendix.html
+- GB-029 `plan.md` (test strategy), `test/gym-search.integration-spec.ts`
 
-_Last confirmed: 2026-12-28 in GB-027 (specs written; run evidence comes from Docker validation)_
+_Last confirmed: 2027-01-01 in GB-029 (integration run in Docker, see its test report)_
