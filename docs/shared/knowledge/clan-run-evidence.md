@@ -46,6 +46,14 @@ produced instead?
 - **Stale base:** if the branch lacks a fix already on `main` (GB-002 lacked the GB-001 API fix),
   root `npm test` fails in an untouched workspace. Merge `origin/main` and re-run before
   recording evidence.
+- **Mobile timeouts in a full `npm test` (GB-031):** `TextField`, `SearchField` and `SwipeTutorial`
+  timed out once in the first container run, on a branch without app changes. Alone with
+  `--runInBand` and in two further full runs they passed. Likely cause is load on a cold container
+  (not proven). Check whether the branch touches `apps/mobile`, re-run, and report both runs.
+- **Before/after performance (GB-031):** compare against a throwaway copy of the branch with only the
+  changed modules reverted to `origin/main`, on the same database. Warm up first, alternate the
+  rounds and compare the median: single feed p95 rounds differed by up to 24 % while the median
+  differed by about 1 %.
 - `.agentic/` changes (e.g. the `agentic_prisma_cache` volume) take effect only after merge:
   clan reads `.agentic` from the main checkout.
 
@@ -57,5 +65,6 @@ produced instead?
 - GB-001: `test-report.md` (blocked checks), `review.md` note 5, `acceptance.md`
   (backlog proposals), `evidence.md`
 - GB-002: `review.md` (first note), `test-report.md` ("Not run"), `evidence.md`
+- GB-031: `test-report.md` (performance table, note 1)
 
-_Last confirmed: 2026-12-14 in GB-002_
+_Last confirmed: 2026-12-14 in GB-002; mobile timeouts and performance added 2027-01-01 in GB-031_

@@ -87,7 +87,11 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[shared/knowledge/nestjs-throttler-rate-limits.md](shared/knowledge/nestjs-throttler-rate-limits.md)** — `@AuthRateLimit` vs. `@UserRateLimit`: how to apply it, guard order, `Retry-After` path, default-storage block pitfall, `ThrottlerGuard` subclass gotchas, testing with `Clock` and `trust proxy`.
 
-**[shared/knowledge/clan-run-evidence.md](shared/knowledge/clan-run-evidence.md)** — what headless clan phases cannot run, what `validate` covers, how to produce `evidence.md` in the validation container.
+**[shared/knowledge/clan-run-evidence.md](shared/knowledge/clan-run-evidence.md)** — what headless clan phases cannot run, what `validate` covers, how to produce `evidence.md` in the validation container, mobile timeouts, before/after performance runs.
+
+**[shared/knowledge/integration-tests-with-clock.md](shared/knowledge/integration-tests-with-clock.md)** — API tests that move the injected `Clock`: which expiry follows it (session) and which does not (access token), shared-database rules.
+
+**[features/app-store-release/knowledge/country-time-zone.md](features/app-store-release/knowledge/country-time-zone.md)** — a member's time zone and "today": where to get it, author vs. viewer zone, pitfalls, what is still Berlin.
 
 **[shared/knowledge/variant-a-in-react-native.md](shared/knowledge/variant-a-in-react-native.md)** — how styleguide §12 variant A is built in the app: gradient scrim, theme tokens, sport/level/goal display helpers, swipe gesture, liked lists.
 
