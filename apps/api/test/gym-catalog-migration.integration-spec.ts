@@ -6,6 +6,8 @@ import type { GymMembership } from "@gymbro/shared";
 import type { TestingModule } from "@nestjs/testing";
 import { Test } from "@nestjs/testing";
 import { Client } from "pg";
+import { RateLimitModule } from "../src/common/rate-limit/rate-limit.module";
+import { ClockModule } from "../src/common/time/clock";
 import { AppConfigModule } from "../src/config/app-config.module";
 import type { EnvironmentVariables } from "../src/config/environment";
 import { DatabaseModule } from "../src/database/database.module";
@@ -120,7 +122,14 @@ describe("gym catalog migration keeps existing data (integration)", () => {
       }),
     );
     const moduleRef: TestingModule = await Test.createTestingModule({
-      imports: [AppConfigModule, DatabaseModule, GymMembershipModule],
+      // Clock and rate limit: the gym controllers use `@UserRateLimit`.
+      imports: [
+        AppConfigModule,
+        ClockModule,
+        DatabaseModule,
+        RateLimitModule,
+        GymMembershipModule,
+      ],
     })
       .overrideProvider(PrismaService)
       .useValue(prisma)
