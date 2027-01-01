@@ -55,3 +55,8 @@ export interface MeResponse {
 export interface AcceptTermsRequest {
   readonly version: string;
 }
+
+/** Body of `POST /v1/me/deletion`: the current password confirms the final deletion. */
+export interface DeleteAccountRequest {
+  readonly password: string;
+}

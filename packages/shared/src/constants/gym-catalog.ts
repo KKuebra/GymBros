@@ -1,4 +1,4 @@
-// Countries, time zones, locales and gym catalog limits (design §6.1,
+// Countries, time zones and gym catalog limits (design §6.1,
 // ADR 2026-12-28 gym-country-and-time-zone).
 
 /** Countries GymBro is released in; every gym belongs to exactly one. */
@@ -10,9 +10,6 @@ export const COUNTRY_TIME_ZONES = {
   DE: "Europe/Berlin",
   TH: "Asia/Bangkok",
 } as const satisfies Record<CountryCode, string>;
-
-export const SUPPORTED_LOCALES = ["de", "en"] as const;
-export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
 
 /** Gym search: minimum and maximum query length, maximum number of results. */
 export const GYM_SEARCH_QUERY_MIN = 3;

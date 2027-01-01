@@ -1,3 +1,4 @@
+import { SUPPORTED_LOCALES } from "../../contracts/account.js";
 import { CURRENT_TERMS_VERSION } from "../../contracts/common.js";
 import {
   COUNTRY_TIME_ZONES,
@@ -8,7 +9,6 @@ import {
   GYM_SEARCH_QUERY_MIN,
   MAX_PENDING_GYMS_PER_USER,
   SUPPORTED_COUNTRIES,
-  SUPPORTED_LOCALES,
 } from "../gym-catalog.js";
 import {
   REPORT_COMMENT_MAX,
@@ -65,7 +65,7 @@ describe("report constants", () => {
 });
 
 describe("terms version", () => {
-  it("stays unchanged until GB-033", () => {
-    expect(CURRENT_TERMS_VERSION).toBe("2026-12-draft");
+  it("is the version introduced with GB-033", () => {
+    expect(CURRENT_TERMS_VERSION).toBe("2027-01");
   });
 });
