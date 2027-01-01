@@ -104,7 +104,14 @@ describe("gym catalog migration keeps existing data (integration)", () => {
       }),
     );
     const moduleRef: TestingModule = await Test.createTestingModule({
-      imports: [AppConfigModule, DatabaseModule, GymMembershipModule],
+      // Clock and rate limit: the gym controllers use `@UserRateLimit`.
+      imports: [
+        AppConfigModule,
+        ClockModule,
+        DatabaseModule,
+        RateLimitModule,
+        GymMembershipModule,
+      ],
     })
       .overrideProvider(PrismaService)
       .useValue(prisma)

@@ -67,6 +67,7 @@ produced instead?
 - GB-001: `test-report.md` (blocked checks), `review.md` note 5, `acceptance.md`
   (backlog proposals), `evidence.md`
 - GB-002: `review.md` (first note), `test-report.md` ("Not run"), `evidence.md`
+- GB-031: `test-report.md` (performance table, note 1)
 
 - GB-028: `plan.md` (implement notes, extract run), `evidence.md`, `evidence.sh`
 

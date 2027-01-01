@@ -4,7 +4,6 @@ import { NotFoundError } from "../../common/problem/domain-error";
 import type { MediaVariant } from "../media/domain/photo";
 import { MediaService } from "../media/media.service";
 import { toPostPhoto } from "./domain/post-photo";
-import { postDayOf } from "./domain/post-day";
 import { PostAccess } from "./post-access";
 import { TrainingPostsRepository } from "./training-posts.repository";
 import type { PostRow } from "./training-posts.repository";
@@ -35,12 +34,13 @@ export class TrainingPostsService {
   ): Promise<OwnTrainingPost> {
     await this.access.requireComplete(userId);
     const now = this.access.now();
+    const { day } = await this.access.communityDayOf(userId, now);
     const mediaId = await this.media.storePostPhoto(userId, photo);
     const row = await this.repository.create({
       authorId: userId,
       mediaId,
       caption: caption ?? null,
-      day: postDayOf(now),
+      day,
       createdAt: now,
     });
     return toOwnPost(row);
@@ -51,8 +51,9 @@ export class TrainingPostsService {
   }
 
   async listOwn(userId: string, limit: number): Promise<OwnPostsResponse> {
+    const { timeZone } = await this.access.communityDayOf(userId);
     const rows = await this.repository.listByAuthor(userId, limit);
-    return { items: rows.map(toOwnPost) };
+    return { timeZone, items: rows.map(toOwnPost) };
   }
 
   /** Author only; other people's posts look like unknown ones. */
