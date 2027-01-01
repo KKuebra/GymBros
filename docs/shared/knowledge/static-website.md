@@ -10,7 +10,7 @@ without breaking the checks?
 ## Answer
 - **Hand-written HTML, no build, no template.** Each page repeats the same shell (header with
   brand link, language switch, footer with terms · privacy · support). Consistency is enforced
-  by `infra/site/site.test.mjs`, not by a generator. Rejected options: static site generator,
+  by `infra/site-tests/site.test.mjs`, not by a generator. Rejected options: static site generator,
   Caddy `templates` directive (proxy change), client-side include (needs a script, see CSP).
 - **URL → file mapping** follows Caddy `try_files {path} {path}.html` in `infra/proxy/site.caddy`:
   `/` → `index.html`, `/en/` → `en/index.html`, `/x` → `x.html`, `/en/x` → `en/x.html`.
@@ -25,30 +25,32 @@ without breaking the checks?
   plus its twin in the other language. The test fails if an HTML file on disk is missing from
   the table, if an internal link does not resolve to a file, or if a forbidden word appears.
 - **Forbidden words** (no test-phase wording on the public site): `Testgruppe`, `TestFlight`,
-  `private Test-App`, `private test app`, `GymBros`, and no `noindex`.
-  `datenschutz.html` is checked only outside `<main>` until GB-040 rewrites its body — the old
-  test-group text there is still public until then (release checklist item).
-- **Stubs:** `nutzungsbedingungen.html`, `en/terms.html`, `en/privacy.html` carry
-  `<!-- STUB: replaced by GB-040 -->`. GB-040 removes the marker and the `STUBS` entry in the test.
+  `private Test-App`, `private test app`, `GymBros`, and no `noindex`. This applies to every file
+  in `infra/site/`. The four legal pages must not contain "Likes" or "Matches" either.
+- **Tests live in `infra/site-tests/`, never in `infra/site/`:** `publish-site.sh` copies the whole
+  of `infra/site/`, so any file there becomes public.
+- **Legal pages:** `infra/site-tests/legal.test.mjs` checks facts per `<section id="…">` and that the
+  German and English page have the same section ids, numbers and dates. Change both languages
+  together. Rules and open legal items: `docs/features/app-store-release/legal-review.md`.
 - **App Store link** is `href="#"` as a placeholder; the test asserts the element and label, not
   the target, so inserting the real URL keeps it green.
-- **Running the check:** `npm run test:site` = `node --test "infra/site/*.test.mjs"`. Keep the glob
-  quoted: Node treats positional arguments as globs itself; a bare directory argument
-  (`node --test infra/site/`) is not reliable in current Node versions. The Docker `site` service
+- **Running the check:** `npm run test:site` = `node --test "infra/site-tests/*.test.mjs"`. Keep the
+  glob quoted: Node treats positional arguments as globs itself; a bare directory argument
+  (`node --test infra/site-tests/`) is not reliable in current Node versions. The Docker `site` service
   runs it **without `npm ci`**, so the test may use Node built-ins only.
-  Single AC: `node --test --test-name-pattern="AC-5" "infra/site/*.test.mjs"`.
+  Single AC: `node --test --test-name-pattern="AC-5" "infra/site-tests/*.test.mjs"`.
 - **Not covered by the test** (needs a real Caddy/browser, unverified in GB-039):
   `/en` without slash should redirect to `/en/`; pages at 360 px width without horizontal scroll.
   The test only checks prerequisites (viewport meta, `overflow-wrap: anywhere` on `body`, no
   tables, no fixed px widths).
 
 ## Where it applies
-- `infra/site/*.html`, `infra/site/en/*.html`, `infra/site/style.css`, `infra/site/site.test.mjs`
+- `infra/site/*.html`, `infra/site/en/*.html`, `infra/site/style.css`, `infra/site-tests/`
 - `infra/proxy/site.caddy` (CSP and `try_files`; do not change it from a site ticket)
 - GB-040 (legal texts), any later support or landing change
 
 ## Source
-- GB-039 spec, plan, review and test report
+- GB-039 spec, plan, review and test report; GB-040 spec and plan
 - https://nodejs.org/api/test.html#running-tests-from-the-command-line
 - https://caddyserver.com/docs/caddyfile/directives/try_files
 
