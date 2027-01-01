@@ -67,9 +67,9 @@ services:
       migrate:
         condition: service_completed_successfully
 
-  # One-shot: applies pending migrations, then upserts the real gyms. Runs as
-  # the database owner. The seed refuses to run while the placeholder gym is
-  # still in apps/api/src/database/seed/gyms.production.ts.
+  # One-shot: applies pending migrations, then loads the gym catalog (curated
+  # clubs from gyms.curated.ts, then gyms.osm.json). Runs as the database owner.
+  # A missing or invalid data file fails the seed and stops the deploy.
   migrate:
     image: ${API_IMAGE:?set API_IMAGE in .env}
     pull_policy: never

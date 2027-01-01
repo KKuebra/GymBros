@@ -17,7 +17,7 @@
     "test": "npm run test --workspaces --if-present",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
-    "test:site": "node --test \"infra/site/*.test.mjs\""
+    "test:site": "node --test \"infra/site-tests/*.test.mjs\""
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

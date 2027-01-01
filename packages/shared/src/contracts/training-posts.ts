@@ -14,7 +14,7 @@ export interface PostPhoto {
 /** A training post of the signed-in user (any day). */
 export interface OwnTrainingPost {
   readonly id: string;
-  /** Calendar day in Europe/Berlin, `YYYY-MM-DD`. */
+  /** Calendar day in the author's time zone at posting time, `YYYY-MM-DD`. */
   readonly day: string;
   readonly caption: string | null;
   readonly createdAt: string;
@@ -41,10 +41,15 @@ export interface FeedPost {
 }
 
 export interface FeedResponse {
+  /** The viewer's today in `timeZone`, `YYYY-MM-DD`. */
   readonly day: string;
+  /** IANA time zone of the viewer, e.g. "Asia/Bangkok". */
+  readonly timeZone: string;
   readonly items: readonly FeedPost[];
 }
 
 export interface OwnPostsResponse {
+  /** The user's current IANA time zone; older posts may have been made in another one. */
+  readonly timeZone: string;
   readonly items: readonly OwnTrainingPost[];
 }

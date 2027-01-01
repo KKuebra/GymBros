@@ -17,6 +17,10 @@ How do the two limiters in `apps/api/src/common/rate-limit/` work, how does an e
   app start-up and every test that imports the controller, not a request.
 - Every request that reaches the guard counts (2xx, 400, 404, 409 alike). If an endpoint must
   count only some cases, that is endpoint logic, not this decorator.
+- The guard runs **before** the `ValidationPipe`, so field errors use up the limit too. With a small
+  limit this hurts: five invalid `POST /v1/gyms` block a member for 24 hours. Write into the spec
+  whether rejected requests count, and let the app validate with the same shared constants first.
+  Malformed JSON fails in the body parser, before the guard, and does not count.
 
 **Behaviour you cannot see from the decorator:**
 - **Order:** the global `APP_GUARD` `AccessTokenGuard` runs before method/class `@UseGuards`, so
@@ -50,6 +54,8 @@ How do the two limiters in `apps/api/src/common/rate-limit/` work, how does an e
 - Time: `overrideProvider(Clock).useValue(mutableClock)` (pattern from
   `test/user-rate-limit.integration-spec.ts` and `test/training-posts.integration-spec.ts`); no
   fake timers, no sleeping. Advance the clock beyond the window to reset a counter.
+- Use a fresh user per test, so counters do not leak between tests. Create precondition rows
+  through Prisma; rows created over HTTP count towards the limit.
 - Lower the per-IP limit in one suite without touching env vars:
   `overrideProvider(getOptionsToken()).useValue({ throttlers: [{ limit, ttl }] })`.
 - `trust proxy` is set in `main.ts`, not in `configureApp`. A test that needs `req.ip` from
@@ -68,6 +74,7 @@ How do the two limiters in `apps/api/src/common/rate-limit/` work, how does an e
 - GB-051 spec, plan, review; `docs/architecture.md` (rate limits section)
 - ADR `docs/shared/decisions/2026-12-28-user-rate-limit-clock-storage.md`
 - `@nestjs/throttler` README: https://github.com/nestjs/throttler
+- GB-029 plan (risks), review note 1, integration tests `gym-search` and `gym-create`
 
-_Last confirmed: 2026-12-28 in GB-051 (from code and review; the throttler sources were not
-installed in the worktree, so the `Retry-After` path is unverified until the Docker run)._
+_Last confirmed: 2027-01-01 in GB-029 (the `Retry-After` header on `429` is asserted in its Docker
+run; which throttler code sets it was only read in GB-051)._

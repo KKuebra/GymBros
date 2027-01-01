@@ -42,6 +42,21 @@ describe("extended Gym contract (integration)", () => {
     return id;
   }
 
+  async function createOsmGym(): Promise<string> {
+    const gym = await prisma().gym.create({
+      data: {
+        name: `${tag} OSM`,
+        city: "Köln",
+        countryCode: "DE",
+        source: "osm",
+        osmType: "node",
+        osmId: Date.now(),
+      },
+    });
+    gymIds.push(gym.id);
+    return gym.id;
+  }
+
   async function signIn(): Promise<void> {
     const email = `gb027-${randomUUID().slice(0, 8)}@contract.test`;
     const service = app.get(AuthService);
@@ -67,6 +82,10 @@ describe("extended Gym contract (integration)", () => {
       .set(auth)
       .send({ gymId, hasWellpass: false })
       .expect(200);
+    return getMembership();
+  }
+
+  async function getMembership(): Promise<GymMembershipResponse> {
     const response = await http()
       .get("/v1/me/gym-membership")
       .set(auth)
@@ -118,8 +137,14 @@ describe("extended Gym contract (integration)", () => {
 
   it("sends the hidden review gym as active, without any trace of hidden (AC-16)", async () => {
     const gymId = await createHiddenGym();
+    // PUT rejects a hidden gym (GB-029 FR-15); GB-038 creates this membership directly.
+    await prisma().gymMembership.upsert({
+      where: { userId },
+      create: { userId, gymId, hasWellpass: false },
+      update: { gymId, hasWellpass: false },
+    });
 
-    const body = await membershipWith(gymId);
+    const body = await getMembership();
 
     expect(body.membership?.gym?.id).toBe(gymId);
     expect(body.membership?.gym?.status).toBe("active");
@@ -143,5 +168,16 @@ describe("extended Gym contract (integration)", () => {
       locationLabel: "Köln",
     });
     expect(items.some((gym) => gym.id === hiddenId)).toBe(false);
+  });
+
+  it("lists curated gyms only, no active OSM gym (GB-028)", async () => {
+    const curatedId = await createGym(`${tag} Kuratiert`, "Köln");
+    const osmId = await createOsmGym();
+
+    const response = await http().get("/v1/gyms").set(auth).expect(200);
+
+    const ids = (response.body as GymListResponse).items.map((gym) => gym.id);
+    expect(ids).toContain(curatedId);
+    expect(ids).not.toContain(osmId);
   });
 });

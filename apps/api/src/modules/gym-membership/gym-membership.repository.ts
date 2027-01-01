@@ -41,6 +41,15 @@ export class GymMembershipRepository {
     };
   }
 
+  /** Country of the user's gym (DB string, unchecked); `null` without a gym. */
+  async findCountryCode(userId: string): Promise<string | null> {
+    const row = await this.prisma.gymMembership.findUnique({
+      where: { userId },
+      select: { gym: { select: { countryCode: true } } },
+    });
+    return row?.gym?.countryCode ?? null;
+  }
+
   async upsert(userId: string, membership: MembershipRow): Promise<void> {
     await this.prisma.gymMembership.upsert({
       where: { userId },

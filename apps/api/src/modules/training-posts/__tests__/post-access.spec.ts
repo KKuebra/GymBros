@@ -1,5 +1,7 @@
 import type { Clock } from "../../../common/time/clock";
+import type { GymMembershipService } from "../../gym-membership/gym-membership.service";
 import type { VisibilityService } from "../../visibility/visibility.service";
+import { CommunityDays } from "../community-days";
 import { PostAccess } from "../post-access";
 import type {
   PostRow,
@@ -9,6 +11,8 @@ import type {
 const VIEWER = "viewer";
 const AUTHOR = "author";
 const NOON = new Date("2026-12-15T11:00:00Z");
+/** 19:30 on 15 January in Berlin, 01:30 on 16 January in Bangkok. */
+const BERLIN_EVENING = new Date("2027-01-15T18:30:00Z");
 
 function post(overrides: Partial<PostRow> = {}): PostRow {
   return {
@@ -26,6 +30,8 @@ function setup({
   viewerPostedToday = true,
   canSee = true,
   complete = true,
+  now = NOON,
+  timeZone = "Europe/Berlin",
 } = {}) {
   const repository = {
     hasPostOn: jest.fn().mockResolvedValue(viewerPostedToday),
@@ -35,11 +41,12 @@ function setup({
     canSeeProfile: jest.fn().mockResolvedValue(canSee),
     listVisibleUserIds: jest.fn().mockResolvedValue([AUTHOR]),
   };
-  const clock: Clock = { now: () => NOON };
+  const memberships = { getTimeZone: jest.fn().mockResolvedValue(timeZone) };
+  const clock: Clock = { now: () => now };
   const access = new PostAccess(
     repository as unknown as TrainingPostsRepository,
     visibility as unknown as VisibilityService,
-    clock,
+    new CommunityDays(memberships as unknown as GymMembershipService, clock),
   );
   return { access, repository };
 }
@@ -47,7 +54,9 @@ function setup({
 describe("PostAccess", () => {
   it("locks the feed until the viewer posted today", async () => {
     const { access } = setup({ viewerPostedToday: false });
-    await expect(access.requirePostedToday(VIEWER)).rejects.toMatchObject({
+    await expect(
+      access.requirePostedOn(VIEWER, "2026-12-15"),
+    ).rejects.toMatchObject({
       status: 403,
       code: "POST_REQUIRED_TO_SEE_FEED",
     });
@@ -55,9 +64,33 @@ describe("PostAccess", () => {
 
   it("asks the repository about today's Berlin day", async () => {
     const { access, repository } = setup();
-    await access.requirePostedToday(VIEWER);
+    await access.hasPostedToday(VIEWER);
     expect(repository.hasPostOn).toHaveBeenCalledWith(VIEWER, "2026-12-15");
   });
+
+  describe.each([
+    { timeZone: "Asia/Bangkok", today: "2027-01-16", otherDay: "2027-01-15" },
+    { timeZone: "Europe/Berlin", today: "2027-01-15", otherDay: "2027-01-16" },
+  ])(
+    "at one instant for a viewer in $timeZone (FR-3)",
+    ({ timeZone, today, otherDay }) => {
+      it("checks the day lock against the viewer's day", async () => {
+        const { access, repository } = setup({ now: BERLIN_EVENING, timeZone });
+        await access.hasPostedToday(VIEWER);
+        expect(repository.hasPostOn).toHaveBeenCalledWith(VIEWER, today);
+      });
+
+      it("shows only posts of the viewer's day", async () => {
+        const { access } = setup({ now: BERLIN_EVENING, timeZone });
+        await expect(
+          access.canView(VIEWER, post({ day: today })),
+        ).resolves.toBe(true);
+        await expect(
+          access.canView(VIEWER, post({ day: otherDay })),
+        ).resolves.toBe(false);
+      });
+    },
+  );
 
   it("rejects an incomplete account", async () => {
     const { access } = setup({ complete: false });

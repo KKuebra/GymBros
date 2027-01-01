@@ -5,8 +5,10 @@ import type {
   PutGymMembershipRequest,
 } from "@gymbro/shared";
 import { ValidationFailedError } from "../../common/problem/domain-error";
+import { toCountryCode } from "../gym-list/domain/gym-mapper";
 import { GymListService } from "../gym-list/gym-list.service";
 import { GymMembershipRepository } from "./gym-membership.repository";
+import { timeZoneOf } from "./domain/time-zone";
 import { visibilityScopeOf } from "./domain/visibility-scope";
 import type { MemberPlacement } from "./domain/visibility-scope";
 
@@ -26,13 +28,13 @@ export class GymMembershipService {
 
   /**
    * Idempotent. A Wellpass user has no gym (D39); everyone else has exactly
-   * one, which must exist.
+   * one: an active gym or a pending gym the user created.
    */
   async put(
     userId: string,
     request: PutGymMembershipRequest,
   ): Promise<GymMembershipResponse> {
-    const gym = await this.resolveGym(request);
+    const gym = await this.resolveGym(userId, request);
     await this.repository.upsert(userId, {
       gymId: gym?.id ?? null,
       hasWellpass: request.hasWellpass,
@@ -41,6 +43,7 @@ export class GymMembershipService {
   }
 
   private async resolveGym(
+    userId: string,
     request: PutGymMembershipRequest,
   ): Promise<Gym | null> {
     if (request.hasWellpass) {
@@ -52,7 +55,7 @@ export class GymMembershipService {
     const gym =
       request.gymId === undefined
         ? undefined
-        : await this.gyms.findById(request.gymId);
+        : await this.gyms.findSelectableById(request.gymId, userId);
     if (gym) return gym;
     throw new ValidationFailedError([
       { field: "gymId", code: request.gymId ? "UNKNOWN_GYM" : "REQUIRED" },
@@ -61,6 +64,12 @@ export class GymMembershipService {
 
   async hasMembership(userId: string): Promise<boolean> {
     return (await this.repository.find(userId)) !== null;
+  }
+
+  /** IANA time zone the user's days follow: that of the gym's country, Germany without a gym. */
+  async getTimeZone(userId: string): Promise<string> {
+    const country = await this.repository.findCountryCode(userId);
+    return timeZoneOf(country === null ? null : toCountryCode(country));
   }
 
   /** Gym name per user, "Wellpass" for Wellpass users, for cards. */

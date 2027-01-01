@@ -1,12 +1,12 @@
 // Repeatable checks for the static website (GB-039). Node built-ins only:
 // the validate service runs `npm run test:site` without `npm ci`.
+// The checks live outside infra/site/, because that whole directory is published.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync, readdirSync } from "node:fs";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
+import { existsSync, readFileSync } from "node:fs";
+import { join } from "node:path";
+import { CONTACT, OSM_COPYRIGHT, SITE_DIR, findForbidden, listFiles, read, section, textOf } from "./helpers.mjs";
 
-const SITE_DIR = dirname(fileURLToPath(import.meta.url));
 const CADDY_FILE = join(SITE_DIR, "..", "proxy", "site.caddy");
 
 const NAV = {
@@ -26,19 +26,6 @@ const PAGES = [
   { file: "en/terms.html", path: "/en/terms", lang: "en", twin: "/nutzungsbedingungen", title: "Terms of use" },
 ];
 
-const STUBS = ["nutzungsbedingungen.html", "en/terms.html", "en/privacy.html"];
-// Body text of this page is rewritten and checked in GB-040 (spec AC-6).
-const BODY_CHECKED_ELSEWHERE = "datenschutz.html";
-
-const FORBIDDEN_WORDS = ["Testgruppe", "TestFlight", "private Test-App", "private test app", "GymBros"];
-
-const CONTACT = {
-  email: "k_uebra@live.de",
-  name: "Kübra Korkmaz",
-  street: "Tegernseer Landstraße 256",
-  city: "81549 München",
-};
-const OSM_COPYRIGHT = "https://www.openstreetmap.org/copyright";
 const ODBL_URL = "https://opendatacommons.org/licenses/odbl/1-0/";
 
 const LANDING_TEXT = {
@@ -79,16 +66,8 @@ const SUPPORT_TEXT = {
 
 // ---------- helpers ----------
 
-function listHtmlFiles(dir = SITE_DIR, prefix = "") {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
-    const rel = prefix + entry.name;
-    if (entry.isDirectory()) return listHtmlFiles(join(dir, entry.name), `${rel}/`);
-    return rel.endsWith(".html") ? [rel] : [];
-  });
-}
-
-function read(file) {
-  return readFileSync(join(SITE_DIR, file), "utf8");
+function listHtmlFiles() {
+  return listFiles().filter((file) => file.endsWith(".html"));
 }
 
 // Maps a site path to the file Caddy serves (`try_files {path} {path}.html`).
@@ -116,35 +95,8 @@ function anchors(html) {
   }));
 }
 
-function section(html, pattern) {
-  const match = pattern.exec(html);
-  assert.ok(match, `missing block ${pattern}`);
-  return match[0];
-}
-
-function withoutMain(html) {
-  return html.replace(/<main>[\s\S]*<\/main>/, "");
-}
-
-function textOf(html) {
-  return html
-    .replace(/<!--[\s\S]*?-->/g, " ")
-    .replace(/<[^>]+>/g, " ")
-    .replace(/\s+/g, " ");
-}
-
-function findForbidden(text) {
-  const lower = text.toLowerCase();
-  return FORBIDDEN_WORDS.filter((word) => lower.includes(word.toLowerCase()));
-}
-
 function pageByPath(sitePath) {
   return PAGES.find((page) => page.path === sitePath);
-}
-
-function checkedHtml(page) {
-  const html = read(page.file);
-  return page.file === BODY_CHECKED_ELSEWHERE ? withoutMain(html) : html;
 }
 
 // ---------- helper self-tests ----------
@@ -196,8 +148,9 @@ for (const page of PAGES) {
   });
 
   test(`AC-6 ${page.file}: no test wording and no noindex`, () => {
-    assert.deepEqual(findForbidden(checkedHtml(page)), []);
-    assert.doesNotMatch(read(page.file), /noindex/i);
+    const html = read(page.file);
+    assert.deepEqual(findForbidden(html), []);
+    assert.doesNotMatch(html, /noindex/i);
   });
 
   test(`AC-7 ${page.file}: brand links home, footer links terms, privacy, support`, () => {
@@ -229,20 +182,12 @@ for (const page of PAGES) {
     for (const value of attrValues(html, "src")) assert.doesNotMatch(value, /^(https?:)?\/\//);
   });
 
-  test(`AC-10 ${page.file}: viewport meta, no tables outside the legacy privacy body`, () => {
-    const html = checkedHtml(page);
+  test(`AC-10 ${page.file}: viewport meta and no tables`, () => {
+    const html = read(page.file);
     assert.match(html, /<meta name="viewport" content="width=device-width, initial-scale=1" \/>/);
     assert.doesNotMatch(html, /<table/i);
   });
 }
-
-test("stub pages carry the GB-040 marker and a 'being prepared' line", () => {
-  for (const file of STUBS) {
-    const html = read(file);
-    assert.ok(html.includes("<!-- STUB: replaced by GB-040 -->"), file);
-    assert.match(textOf(html), /wird gerade vorbereitet|is being prepared/, file);
-  }
-});
 
 // ---------- stylesheet and CSP ----------
 
