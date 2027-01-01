@@ -75,6 +75,14 @@ Pages (German and English carry the same sections, facts and numbers):
    account, their messages in the evidence stay, without a user id, while the report is open and for
    30 days after the decision (design §3.3, §4.4). Privacy · `retention` names this as an exception
    in its first list item. Check whether the wording is enough.
+9. **Access log content is understated.** Privacy · `data` names IP address, time and path. The log
+   holds the full address including the query string (design §2) and probably request headers such as
+   the user agent (not verified). Website and API write to the same file (`gymbro_log` in
+   `site.caddy`). Recommendation: check a log line on the server and correct both privacy pages
+   together with the infra ticket of item 1.
+10. **Backup retention counts files, not days.** `backup.sh` keeps the newest 7 dumps and 7 media
+    archives. That equals 7 days only with exactly one successful backup per day; after failed runs,
+    older data stays longer than the page says. Recommendation: delete by age, in the same ticket.
 
 ## 4. Rules for later changes
 

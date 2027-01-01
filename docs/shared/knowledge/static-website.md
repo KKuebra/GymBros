@@ -32,6 +32,15 @@ without breaking the checks?
 - **Legal pages:** `infra/site-tests/legal.test.mjs` checks facts per `<section id="…">` and that the
   German and English page have the same section ids, numbers and dates. Change both languages
   together. Rules and open legal items: `docs/features/app-store-release/legal-review.md`.
+- **Legal page pitfalls** (what makes the tests fail unexpectedly):
+  - Numbers are compared as digits over the whole `<main>`: "10" in German and "ten" in English
+    fails. Dates are exempt only inside `<time datetime="…">`.
+  - "24 Stunden"/"24 hours", "30 Tage"/"30 days" and "12 Monate"/"12 months" may appear only once per
+    privacy page. Do not repeat a retention value in another section.
+  - "matches" is forbidden in any use, also as a verb and in HTML comments.
+  - The `DRAFT` comment (line 2 of each legal page) and the `OPEN: PDPA` comment are asserted and
+    visible in the public page source. When Kübra approves the texts, remove the comments and their
+    assertions in `legal.test.mjs` together.
 - **App Store link** is `href="#"` as a placeholder; the test asserts the element and label, not
   the target, so inserting the real URL keeps it green.
 - **Running the check:** `npm run test:site` = `node --test "infra/site-tests/*.test.mjs"`. Keep the
@@ -50,8 +59,8 @@ without breaking the checks?
 - GB-040 (legal texts), any later support or landing change
 
 ## Source
-- GB-039 spec, plan, review and test report; GB-040 spec and plan
+- GB-039 and GB-040 spec, plan, review and test report
 - https://nodejs.org/api/test.html#running-tests-from-the-command-line
 - https://caddyserver.com/docs/caddyfile/directives/try_files
 
-_Last confirmed: 2026-12-28 in GB-039_
+_Last confirmed: 2027-01-01 in GB-040 (`npm run test:site`; delivery by Caddy not checked)_

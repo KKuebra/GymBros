@@ -12,7 +12,13 @@ done when the terms change again?
 - **Single source:** `CURRENT_TERMS_VERSION` in `packages/shared/src/contracts/common.ts` (now
   `"2027-01"`). API source must not contain the literal; a unit test in
   `account/__tests__/terms-rules.spec.ts` scans `apps/api/src` for it and fails on a hit.
-- **Bumping the terms:** change only the constant. Every user whose `users.terms_version` is not
+- **Bumping the terms:** change these together:
+  1. `CURRENT_TERMS_VERSION`;
+  2. the version line and date in `infra/site/nutzungsbedingungen.html` and `infra/site/en/terms.html`;
+  3. the literal in `infra/site-tests/legal.test.mjs` (AC-1), which also compares page and constant;
+  4. the literal in `packages/shared/src/constants/__tests__/constants.spec.ts`. It was missed in the
+     bump to `"2027-01"` and still expects `"2026-12-draft"` (seen in GB-040, not fixed there).
+- **Effect of a bump:** every user whose `users.terms_version` is not
   exactly equal (older *or* newer, e.g. after a rollback) gets `termsAcceptanceRequired: true` from
   `GET /v1/me`. No migration: existing rows are never rewritten (AC-12).
 - **No server-side block:** no guard or interceptor checks the version. The app shows the re-accept
@@ -50,10 +56,11 @@ done when the terms change again?
 - `apps/api/src/modules/account/` (`domain/terms-rules.ts`, `terms.service.ts`, `me.controller.ts`,
   `dto/accept-terms.dto.ts`)
 - `apps/api/src/modules/auth/` (`auth.repository.ts`, `auth.service.ts`)
-- GB-040 (terms text), GB-045 (app screens), GB-052 (remove legacy version)
+- `infra/site/` terms pages and `infra/site-tests/legal.test.mjs` (GB-040)
+- GB-045 (app screens), GB-052 (remove legacy version)
 
 ## Source
 
 - GB-033 spec, plan, review and test report; `design.md` §3.7, §6.1, §6.2, §9, §19 B2
 
-_Last confirmed: 2026-12-28 in GB-033 (from code and review; the tests weren't run in the test phase, so the Docker validate run is the evidence)_
+_Last confirmed: 2026-12-28 in GB-033 (from code and review; the tests weren't run in the test phase, so the Docker validate run is the evidence); bump steps 2027-01-01 in GB-040_
