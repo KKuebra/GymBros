@@ -91,6 +91,7 @@ Troubleshooting:
 | add a feature module | `apps/api/src/modules/health/` as the smallest example; layers in `CLAUDE.md` |
 | add a `@Public()` endpoint | also list it in `PUBLIC_ROUTES` in `apps/api/test/route-protection.integration-spec.ts`; every other route must answer `401` without a token |
 | change the database | `apps/api/src/database/schema.prisma`, then `npm run db:migrate:dev -w @gymbro/api -- --name <change>` |
+| change the gym catalog | `apps/api/src/database/seed/gyms.curated.ts` and `osm/gyms.osm.json`; load with `npm run build -w @gymbro/api && npm run db:seed:gyms -w @gymbro/api`; pitfalls in `docs/features/app-store-release/knowledge/osm-gym-import.md` |
 | share a type with the app | `packages/shared/src/index.ts` |
 | know why a lint rule fails | `eslint/team-rules.mjs` (limits and import boundaries) |
 | change the public website | `infra/site/`, then `npm run test:site`; rules in `docs/shared/knowledge/static-website.md` |

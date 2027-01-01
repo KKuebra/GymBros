@@ -42,6 +42,21 @@ describe("extended Gym contract (integration)", () => {
     return id;
   }
 
+  async function createOsmGym(): Promise<string> {
+    const gym = await prisma().gym.create({
+      data: {
+        name: `${tag} OSM`,
+        city: "Köln",
+        countryCode: "DE",
+        source: "osm",
+        osmType: "node",
+        osmId: Date.now(),
+      },
+    });
+    gymIds.push(gym.id);
+    return gym.id;
+  }
+
   async function signIn(): Promise<void> {
     const email = `gb027-${randomUUID().slice(0, 8)}@contract.test`;
     const service = app.get(AuthService);
@@ -153,5 +168,16 @@ describe("extended Gym contract (integration)", () => {
       locationLabel: "Köln",
     });
     expect(items.some((gym) => gym.id === hiddenId)).toBe(false);
+  });
+
+  it("lists curated gyms only, no active OSM gym (GB-028)", async () => {
+    const curatedId = await createGym(`${tag} Kuratiert`, "Köln");
+    const osmId = await createOsmGym();
+
+    const response = await http().get("/v1/gyms").set(auth).expect(200);
+
+    const ids = (response.body as GymListResponse).items.map((gym) => gym.id);
+    expect(ids).toContain(curatedId);
+    expect(ids).not.toContain(osmId);
   });
 });

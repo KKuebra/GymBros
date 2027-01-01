@@ -32,12 +32,15 @@ export class GymListRepository {
   constructor(private readonly prisma: PrismaService) {}
 
   /**
-   * Active curated gyms only (the deprecated list of the TestFlight build). German
-   * collation sorts umlauts like the letters they derive from.
+   * Active curated gyms only: pending and hidden gyms are never listed, and the thousands
+   * of OSM gyms are too many for a list. German collation sorts umlauts like the letters
+   * they derive from.
    */
   listAll(): Promise<GymRow[]> {
     return this.prisma.$queryRaw<GymRow[]>`
-      ${SELECT_GYM}
+      SELECT id::text AS id, name, city, country_code AS "countryCode",
+             status, is_wellpass AS "isWellpass"
+      FROM gyms
       WHERE status = 'active' AND source = 'curated'
       ORDER BY name COLLATE "de-x-icu", city COLLATE "de-x-icu"
       LIMIT ${MAX_GYMS}`;

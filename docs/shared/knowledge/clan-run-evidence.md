@@ -46,14 +46,16 @@ produced instead?
 - **Stale base:** if the branch lacks a fix already on `main` (GB-002 lacked the GB-001 API fix),
   root `npm test` fails in an untouched workspace. Merge `origin/main` and re-run before
   recording evidence.
-- **Mobile timeouts in a full `npm test` (GB-031):** `TextField`, `SearchField` and `SwipeTutorial`
-  timed out once in the first container run, on a branch without app changes. Alone with
-  `--runInBand` and in two further full runs they passed. Likely cause is load on a cold container
-  (not proven). Check whether the branch touches `apps/mobile`, re-run, and report both runs.
-- **Before/after performance (GB-031):** compare against a throwaway copy of the branch with only the
-  changed modules reverted to `origin/main`, on the same database. Warm up first, alternate the
-  rounds and compare the median: single feed p95 rounds differed by up to 24 % while the median
-  differed by about 1 %.
+- **Generated files that need the network (GB-028):** the implement phase can neither install
+  packages nor call external APIs. Another clan round does not help. A person runs the script
+  once in the ticket worktree and commits the result; until then the tests that need the file fail.
+- **Green branches can break `main` together (GB-028):** GB-027 and GB-032 both exported
+  `SUPPORTED_LOCALES` from `packages/shared`; after both merges its build failed (TS2308).
+  `validate` also runs only the services in `touched_services`, so an outdated assertion in
+  `packages/shared` stays unnoticed in an API-only ticket. Run root `npm run lint` and `npm test`
+  for the evidence, not only the workspace of the ticket.
+- **`validate` does not run `npm run build -w @gymbro/api`.** If a ticket changes the build or ships
+  a data file, build and run the script from `dist` in `evidence.sh` (example: GB-028).
 - `.agentic/` changes (e.g. the `agentic_prisma_cache` volume) take effect only after merge:
   clan reads `.agentic` from the main checkout.
 
@@ -67,4 +69,6 @@ produced instead?
 - GB-002: `review.md` (first note), `test-report.md` ("Not run"), `evidence.md`
 - GB-031: `test-report.md` (performance table, note 1)
 
-_Last confirmed: 2026-12-14 in GB-002; mobile timeouts and performance added 2027-01-01 in GB-031_
+- GB-028: `plan.md` (implement notes, extract run), `evidence.md`, `evidence.sh`
+
+_Last confirmed: 2027-01-01 in GB-028_

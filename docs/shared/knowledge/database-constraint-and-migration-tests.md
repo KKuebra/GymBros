@@ -44,16 +44,15 @@ Assert both `code` and `constraint`, so a test cannot pass because a *different*
 - The scratch users have no usable password, so check the read path through the service
   (`GymMembershipService.get`), and the HTTP shape in a separate supertest spec.
 
-**Suites that assert exact result sets** (search, lists; GB-029):
-- The shared test database holds rows of other suites and seeders. Use
-  `createScratchDatabase(label)` from `apps/api/test/support/scratch-database.ts`: an own, fully
-  migrated database. Pass it in with `overrideProvider(PrismaService).useValue(database.prisma)`;
-  `DATABASE_URL` stays untouched.
-- Give `beforeAll` the exported `SCRATCH_DATABASE_TIMEOUT_MS`; creating and migrating takes longer
-  than Jest's default timeout. In `afterAll` call `app.close()` first, then `database.drop()`.
-- For bulk rows use `INSERT … SELECT … FROM generate_series(…)`, then `ANALYZE <table>`, so the
-  planner has current statistics. Raw inserts must set `updated_at`: Prisma's `@updatedAt` is
-  filled by the client, not by a column default.
+**Scratch-database helper (since GB-028):** use `apps/api/test/support/scratch-database.ts`
+(`createScratchDatabase(prefix)`, `migrationNames()`, `applyMigration()`) instead of writing the
+steps above again.
+- Use it also for **bulk data** (example: `seed-gyms.integration-spec.ts`). The ticket database is
+  shared by all suites and kept between validation runs, so thousands of leftover rows break others.
+- If only Prisma is needed, skip the testing module and `process.env`:
+  `new PrismaService(new ConfigService<EnvironmentVariables, true>({ DATABASE_URL: database.url }))`.
+- To prove "the second run writes nothing", compare `xmin::text` per row before and after. It changes
+  on every write, even when the values stay the same.
 
 **TypeScript pitfall:** `client.query<Row>()` requires `Row` to satisfy pg's `QueryResultRow`
 (index signature). Declare row shapes as a `type` alias, not an `interface`; an interface fails
@@ -69,4 +68,6 @@ type-checking.
 - PostgreSQL error codes: https://www.postgresql.org/docs/current/errcodes-appendix.html
 - GB-029 `plan.md` (test strategy), `test/gym-search.integration-spec.ts`
 
-_Last confirmed: 2027-01-01 in GB-029 (integration run in Docker, see its test report)_
+- GB-028 `plan.md` (test strategy), `evidence.md` (all integration specs pass)
+
+_Last confirmed: 2027-01-01 in GB-028_
