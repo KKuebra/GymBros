@@ -41,7 +41,13 @@ export function CommunityScreen() {
   if (feed.isPending)
     return <StateView kind="loading" message={t("common.loading")} />;
   if (feed.isError && !locked)
-    return <ErrorView error={feed.error} onRetry={() => void feed.refetch()} />;
+    return (
+      <ErrorView
+        error={feed.error}
+        message={t("community.loadError")}
+        onRetry={() => void feed.refetch()}
+      />
+    );
 
   return (
     <Screen>

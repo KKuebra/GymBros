@@ -10,15 +10,22 @@ import {
   space,
 } from "@/shared/theme";
 
-type ToastProps = { readonly text: string };
+type ToastProps = {
+  readonly text: string;
+  /** Moves the toast above the tab bar; for screens inside the tabs. */
+  readonly aboveTabBar?: boolean;
+};
 
 const ICON_SIZE = 20;
 
 /** Short confirmation at the bottom of the screen (styleguide §12.5); not pressable. */
-export function Toast({ text }: ToastProps) {
+export function Toast({ text, aboveTabBar = false }: ToastProps) {
   const insets = useSafeAreaInsets();
+  const tabBar = aboveTabBar ? size.tabBar.height : 0;
   return (
-    <View style={[styles.anchor, { bottom: insets.bottom + space[4] }]}>
+    <View
+      style={[styles.anchor, { bottom: insets.bottom + tabBar + space[4] }]}
+    >
       <View
         accessible
         accessibilityLiveRegion="polite"

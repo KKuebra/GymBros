@@ -14,8 +14,18 @@ import { Toast } from "./Toast";
 /** Spec GB-041 AC-15 (styleguide §12.5 still says 4 s; the approved spec wins). */
 export const TOAST_DURATION_MS = 3000;
 
-type ToastApi = { readonly show: (text: string) => void };
-type VisibleToast = { readonly id: number; readonly text: string };
+type ToastOptions = {
+  /** Set on tab screens, so the toast does not cover the tab bar. */
+  readonly aboveTabBar?: boolean;
+};
+type ToastApi = {
+  readonly show: (text: string, options?: ToastOptions) => void;
+};
+type VisibleToast = {
+  readonly id: number;
+  readonly text: string;
+  readonly aboveTabBar: boolean;
+};
 type TimerId = ReturnType<typeof setTimeout>;
 type TimerRef = RefObject<TimerId | undefined>;
 
@@ -28,9 +38,13 @@ export function ToastProvider({ children }: ToastProviderProps) {
   const [toast, setToast] = useState<VisibleToast | undefined>(undefined);
   const timer = useRef<TimerId | undefined>(undefined);
 
-  const show = useCallback((text: string) => {
+  const show = useCallback((text: string, options?: ToastOptions) => {
     stopTimer(timer);
-    setToast((previous) => ({ id: (previous?.id ?? 0) + 1, text }));
+    setToast((previous) => ({
+      id: (previous?.id ?? 0) + 1,
+      text,
+      aboveTabBar: options?.aboveTabBar ?? false,
+    }));
     timer.current = setTimeout(() => setToast(undefined), TOAST_DURATION_MS);
   }, []);
 
@@ -42,13 +56,19 @@ export function ToastProvider({ children }: ToastProviderProps) {
     <ToastContext.Provider value={api}>
       <View style={styles.root}>
         {children}
-        {toast !== undefined && <Toast key={toast.id} text={toast.text} />}
+        {toast !== undefined && (
+          <Toast
+            key={toast.id}
+            text={toast.text}
+            aboveTabBar={toast.aboveTabBar}
+          />
+        )}
       </View>
     </ToastContext.Provider>
   );
 }
 
-/** `show(text)` displays a toast for 3 s. Throws outside a ToastProvider. */
+/** `show(text, options)` displays a toast for 3 s. Throws outside a ToastProvider. */
 export function useToast(): ToastApi {
   const api = useContext(ToastContext);
   if (api === undefined) {

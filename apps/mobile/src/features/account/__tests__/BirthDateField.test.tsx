@@ -35,7 +35,7 @@ describe("BirthDateField", () => {
     );
 
     expect(screen.getByText("Bitte wähle dein Geburtsdatum.")).toBeTruthy();
-    expect(screen.queryByText("GymBros ist ab 18.")).toBeNull();
+    expect(screen.queryByText("GymBro ist ab 18.")).toBeNull();
   });
 
   it("opens the native picker on press", async () => {

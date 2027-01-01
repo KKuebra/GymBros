@@ -37,7 +37,7 @@ function DeckContent() {
   if (deck.isPending)
     return <StateView kind="loading" message={t("common.loading")} />;
   if (deck.isError)
-    return <ErrorView error={deck.error} onRetry={() => void deck.refetch()} />;
+    return <DeckError error={deck.error} onRetry={() => void deck.refetch()} />;
 
   const [top, next] = deck.data.items;
   if (top === undefined) {
@@ -68,6 +68,15 @@ function DeckContent() {
         </View>
       )}
     </SafeAreaView>
+  );
+}
+
+type DeckErrorProps = { readonly error: unknown; readonly onRetry: () => void };
+
+function DeckError({ error, onRetry }: DeckErrorProps) {
+  const { t } = useTranslation();
+  return (
+    <ErrorView error={error} message={t("swipe.loadError")} onRetry={onRetry} />
   );
 }
 

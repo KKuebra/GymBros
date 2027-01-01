@@ -35,6 +35,8 @@ describe("SwipeTutorial", () => {
     expect(
       await screen.findByText(/Nach rechts wischen: Du willst/),
     ).toBeTruthy();
+    expect(screen.getByText("Lass uns trainieren")).toBeTruthy();
+    expect(screen.getByText("NOPE")).toBeTruthy();
     expect(screen.getByText(/Nach links wischen: nächste Person/)).toBeTruthy();
     expect(
       screen.getByText("Nach unten scrollen: ganzes Profil ansehen"),

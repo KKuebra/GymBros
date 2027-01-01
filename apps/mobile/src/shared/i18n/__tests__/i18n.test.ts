@@ -8,7 +8,7 @@ describe("i18n", () => {
   });
 
   it("resolves the app name and the level form title in German", () => {
-    expect(i18n.t("common.appName")).toBe("GymBros");
+    expect(i18n.t("common.appName")).toBe("GymBro");
     expect(i18n.t("levels.title")).toBe(
       "Lass uns dein Fitnesslevel herausfinden",
     );

@@ -2,11 +2,13 @@ import { useLocalSearchParams, useRouter } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
+import { useAssessments } from "@/features/level-form";
 import { CoverPhoto, ProfilePhoto, useProfile } from "@/features/profile";
-import type { Photo } from "@/shared/api";
+import type { Photo, SportLevel } from "@/shared/api";
 import { color, fontSize, fontWeight, radius, space } from "@/shared/theme";
 import { Button, StateView } from "@/shared/ui";
 import { useMatch } from "../hooks/useMatches";
+import { sharedSports } from "../model/shared-sports";
 
 const PHOTO_SIZE = 124;
 const RING = 4;
@@ -46,9 +48,25 @@ export function MatchFoundScreen() {
           <Text style={styles.name}>{partner.displayName}</Text>
           {t("match.found.textEnd")}
         </Text>
+        <SharedSportsLine ratings={partner.ratings} />
         <MatchActions matchId={matchId} />
       </SafeAreaView>
     </View>
+  );
+}
+
+type SharedSportsLineProps = { readonly ratings: readonly SportLevel[] };
+
+/** "Ihr trainiert beide: …"; hidden without a common sport or own level data. */
+function SharedSportsLine({ ratings }: SharedSportsLineProps) {
+  const { t } = useTranslation();
+  const own = useAssessments().data?.assessments ?? [];
+  const sports = sharedSports(ratings, own);
+  if (sports.length === 0) return null;
+  return (
+    <Text style={styles.text}>
+      {t("match.found.sport", { sport: sports.join(", ") })}
+    </Text>
   );
 }
 

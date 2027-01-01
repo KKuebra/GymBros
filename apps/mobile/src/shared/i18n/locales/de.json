@@ -1,6 +1,6 @@
 {
   "common": {
-    "appName": "GymBros",
+    "appName": "GymBro",
     "retry": "Erneut versuchen",
     "loading": "Lädt …",
     "save": "Speichern",
@@ -13,7 +13,7 @@
     "community": "Community",
     "matches": "Chats",
     "profile": "Profil",
-    "likes": "Geliked"
+    "likes": "Anfragen"
   },
   "errors": {
     "UNKNOWN": "Das hat nicht geklappt. Bitte versuche es noch einmal.",
@@ -40,7 +40,7 @@
     },
     "birthDate": {
       "INVALID_DATE": "Bitte gib ein gültiges Geburtsdatum ein.",
-      "UNDERAGE": "GymBros ist erst ab 18 Jahren."
+      "UNDERAGE": "GymBro ist erst ab 18 Jahren."
     },
     "acceptedTermsVersion": {
       "TERMS_NOT_ACCEPTED": "Bitte akzeptiere die Nutzungsbedingungen.",
@@ -83,7 +83,7 @@
       "passwordRepeat": "Passwort wiederholen",
       "passwordMismatch": "Die Passwörter stimmen nicht überein.",
       "birthDate": "Geburtsdatum",
-      "birthDateHint": "GymBros ist ab 18.",
+      "birthDateHint": "GymBro ist ab 18.",
       "birthDatePlaceholder": "Datum wählen",
       "birthDateDone": "Fertig",
       "birthDateInvalid": "Bitte wähle dein Geburtsdatum.",
@@ -187,6 +187,7 @@
     "captionHint": "Optional, höchstens {{max}} Zeichen",
     "post": "Posten",
     "refresh": "Aktualisieren",
+    "loadError": "Die Beiträge konnten nicht geladen werden.",
     "you": "Du",
     "photoOf": "Trainingsfoto von {{name}}",
     "delete": "Löschen",
@@ -213,10 +214,15 @@
       "NO_ONE_FITS_FILTER": "Niemand passt zu deinem Filter. Erweitere den Filter, um mehr Leute zu sehen."
     },
     "refresh": "Neu laden",
-    "like": "{{name}} liken",
+    "loadError": "Der Stapel konnte nicht geladen werden. Prüfe deine Verbindung.",
+    "like": "{{name}}: Lass uns trainieren",
+    "likeCaption": "Lass uns trainieren",
     "skip": "{{name}} überspringen",
+    "skipCaption": "Überspringen",
+    "more": "Mehr zu {{name}}",
+    "sent": "Trainingsanfrage an {{name}} geschickt.",
     "gym": "Studio: {{name}}",
-    "likedStamp": "LET'S TRAIN",
+    "likedStamp": "Lass uns trainieren",
     "skippedStamp": "NOPE",
     "filter": {
       "title": "Swipe-Filter",
@@ -259,7 +265,7 @@
     "tutorial": {
       "nopeTitle": "NOPE",
       "nopeText": "Nach links wischen: nächste Person",
-      "likeTitle": "LET'S TRAIN",
+      "likeTitle": "Lass uns trainieren",
       "likeText": "Nach rechts wischen: Du willst mit ihr oder ihm trainieren",
       "scrollHint": "Nach unten scrollen: ganzes Profil ansehen",
       "dismiss": "Verstanden"
@@ -285,26 +291,27 @@
       "keepSwiping": "Weiter swipen",
       "textStart": "Du und ",
       "textEnd": " wollt zusammen trainieren.",
+      "sport": "Ihr trainiert beide: {{sport}}",
       "photoMe": "Dein Profilfoto"
     },
     "list": {
       "title": "Chats",
-      "empty": "Noch keine Matches. Swipe los und finde dein Training-Partner.",
+      "empty": "Noch keine Trainingspartner. Schick Anfragen und finde jemanden zum Trainieren.",
       "toSwipe": "Zum Swipen",
-      "newMatch": "Neuer Match",
+      "newMatch": "Neuer Trainingspartner",
       "me": "Du: {{text}}",
       "unread": "{{count}} neu"
     },
     "chat": {
-      "empty": "Sag Hallo und verabrede dich zum Training.",
+      "empty": "Plant euer erstes Training.",
       "placeholder": "Nachricht",
       "send": "Nachricht senden",
       "me": "Du",
       "counter": "{{count}} von 1000 Zeichen",
-      "unmatch": "Match beenden",
-      "unmatchConfirm": "Match beenden? Der Chat wird für euch beide gelöscht.",
+      "unmatch": "Partnerschaft beenden",
+      "unmatchConfirm": "Partnerschaft beenden? Der Chat wird für euch beide gelöscht.",
       "unmatchYes": "Ja, beenden",
-      "gone": "Dieser Match ist nicht mehr verfügbar.",
+      "gone": "Dieser Chat ist nicht mehr verfügbar.",
       "loadError": "Der Chat konnte nicht geladen werden.",
       "sendError": "Die Nachricht wurde nicht gesendet."
     }
@@ -326,34 +333,33 @@
     "skip": "Überspringen"
   },
   "likes": {
-    "title": "Geliked",
-    "empty": "Du hast noch niemanden geliked.",
+    "title": "Anfragen",
+    "loadError": "Die Anfragen konnten nicht geladen werden. Prüfe deine Verbindung.",
+    "empty": "Du hast keine offene Anfrage.",
     "toSwipe": "Zum Swipen",
-    "matched": "Match",
-    "notMatched": "Noch kein Match",
-    "withdraw": "Zurücknehmen",
-    "withdrawTitle": "Like zurücknehmen?",
+    "matched": "Zugesagt: ihr seid Trainingspartner",
+    "waiting": "Wartet auf Antwort",
+    "withdraw": "Anfrage zurückziehen",
+    "withdrawTitle": "Anfrage zurückziehen?",
     "confirmOpen": "{{name}} kann danach wieder in deinem Swipe-Stapel auftauchen.",
-    "confirmMatched": "Der Match mit {{name}} wird beendet und der Chat gelöscht. Ihr seht euch danach nicht mehr im Swipe-Stapel.",
-    "withdrawYes": "Zurücknehmen",
+    "confirmMatched": "Ihr seid dann keine Trainingspartner mehr. Der Chat mit {{name}} wird gelöscht. Ihr seht euch danach nicht mehr im Swipe-Stapel.",
+    "withdrawYes": "Zurückziehen",
+    "withdrawDone": "Anfrage zurückgezogen.",
     "received": {
-      "segment": "Mich geliked",
-      "empty": "Gerade hat dich niemand geliked, auf den du noch nicht reagiert hast.",
-      "likeBack": "Zurück liken",
-      "skip": "Weiter",
-      "likeBackOf": "{{name}} zurück liken",
-      "skipOf": "{{name}} ausblenden",
+      "segment": "Erhalten",
+      "empty": "Gerade wartet keine Anfrage auf dich.",
+      "likeBack": "Zusagen",
+      "skip": "Nicht jetzt",
       "count_one": "1 Person",
       "count_other": "{{count}} Leute",
-      "wants_one": " will mit dir trainieren. Like zurück = Match.",
-      "wants_other": " wollen mit dir trainieren. Like zurück = Match."
+      "wants_one": " will mit dir trainieren. Sag zu, dann könnt ihr chatten.",
+      "wants_other": " wollen mit dir trainieren. Sag zu, dann könnt ihr chatten."
     },
     "sent": {
-      "segment": "Von mir geliked",
-      "count_one": "1 Person",
-      "count_other": "{{count}} Leute",
-      "liked": " von dir geliked."
-    },
-    "withdrawOf": "Like für {{name}} zurücknehmen"
+      "segment": "Gesendet",
+      "count_one": "1 Anfrage",
+      "count_other": "{{count}} Anfragen",
+      "fromYou": " von dir."
+    }
   }
 }

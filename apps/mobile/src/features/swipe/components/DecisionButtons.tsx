@@ -1,6 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { Animated, StyleSheet } from "react-native";
 import type { StyleProp, ViewStyle } from "react-native";
+import { space } from "@/shared/theme";
 import { RoundButton } from "@/shared/ui";
 
 type DecisionButtonsProps = {
@@ -13,7 +14,7 @@ type DecisionButtonsProps = {
   readonly skipStyle?: Animated.WithAnimatedValue<StyleProp<ViewStyle>>;
 };
 
-/** Round icon buttons ✕ and ✓; the text lives only in the accessibility label. */
+/** Round buttons ✕ and ✓ with visible captions; the accessible name also says who. */
 export function DecisionButtons({
   name,
   disabled,
@@ -29,6 +30,7 @@ export function DecisionButtons({
         <RoundButton
           icon="close"
           label={t("swipe.skip", { name })}
+          caption={t("swipe.skipCaption")}
           variant="nope"
           disabled={disabled}
           onPress={onSkip}
@@ -38,6 +40,7 @@ export function DecisionButtons({
         <RoundButton
           icon="checkmark"
           label={t("swipe.like", { name })}
+          caption={t("swipe.likeCaption")}
           variant="like"
           disabled={disabled}
           onPress={onLike}
@@ -49,10 +52,11 @@ export function DecisionButtons({
 
 const styles = StyleSheet.create({
   row: {
-    height: 88,
+    minHeight: 88,
     flexDirection: "row",
-    alignItems: "center",
+    alignItems: "flex-start",
     justifyContent: "center",
     gap: 28,
+    paddingVertical: space[2],
   },
 });

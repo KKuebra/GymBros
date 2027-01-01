@@ -4,11 +4,10 @@ import { useTranslation } from "react-i18next";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useChatSummary } from "@/features/match-chat";
 import { useReceivedLikes } from "@/features/swipe";
-import { color, fontSize, fontWeight } from "@/shared/theme";
+import { color, fontSize, fontWeight, size } from "@/shared/theme";
 
 type IconName = keyof typeof Ionicons.glyphMap;
 
-const TAB_BAR_HEIGHT = 66;
 const ICON_SIZE = 24;
 const BADGE_MAX = 9;
 
@@ -37,7 +36,7 @@ function screenOptions(bottomInset: number) {
     headerShown: false,
     sceneStyle: { backgroundColor: color.bg.default },
     tabBarStyle: {
-      height: TAB_BAR_HEIGHT + bottomInset,
+      height: size.tabBar.height + bottomInset,
       paddingTop: 6,
       backgroundColor: color.surface.default,
       borderTopColor: color.border.decorative,
@@ -56,7 +55,7 @@ function screenOptions(bottomInset: number) {
 
 type TabName = "swipe" | "community" | "matches" | "likes" | "me";
 
-// Order and icons of styleguide §12.2: Swipen, Community, Chats, Geliked, Profil.
+// Order and icons of styleguide §12.2: Swipen, Community, Chats, Anfragen, Profil.
 const TABS: readonly {
   readonly name: TabName;
   readonly titleKey: string;
@@ -84,8 +83,8 @@ const TABS: readonly {
   {
     name: "likes",
     titleKey: "tabs.likes",
-    outline: "heart-outline",
-    filled: "heart",
+    outline: "barbell-outline",
+    filled: "barbell",
   },
   {
     name: "me",
