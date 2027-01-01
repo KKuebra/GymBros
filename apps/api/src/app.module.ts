@@ -6,6 +6,7 @@ import { AppConfigModule } from "./config/app-config.module";
 import { DatabaseModule } from "./database/database.module";
 import { AccountModule } from "./modules/account/account.module";
 import { AuthModule } from "./modules/auth/auth.module";
+import { BlocksModule } from "./modules/blocks/blocks.module";
 import { GymListModule } from "./modules/gym-list/gym-list.module";
 import { GymMembershipModule } from "./modules/gym-membership/gym-membership.module";
 import { HealthModule } from "./modules/health/health.module";
@@ -36,6 +37,7 @@ import { TrainingPostsModule } from "./modules/training-posts/training-posts.mod
     SwipeModule,
     MatchChatModule,
     TrainingPostsModule,
+    BlocksModule,
   ],
 })
 export class AppModule {}

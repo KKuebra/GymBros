@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Prisma } from "../../database/generated/prisma/client";
 import { PrismaService } from "../../database/prisma.service";
+import type { Transaction } from "../../database/transaction";
 import type { Cursor } from "./domain/cursor";
 
 export interface MatchSummaryRow {
@@ -13,6 +14,8 @@ export interface MatchSummaryRow {
 export interface PageQuery {
   readonly userId: string;
   readonly limit: number;
+  /** Matches with these partners are left out. */
+  readonly excludedUserIds: readonly string[];
   readonly cursor?: Cursor | undefined;
   readonly onlyMatchId?: string;
 }
@@ -43,9 +46,8 @@ export class MatchRepository {
    * pair makes two simultaneous mutual likes produce exactly one match.
    */
   createOrGet(userA: string, userB: string): Promise<string> {
-    const [low, high] = [userA, userB].sort();
     return this.prisma.$transaction(async (tx) => {
-      await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`${low}:${high}`}, 0))`;
+      await this.lockPair(tx, userA, userB);
       const existing = await this.findBetweenIn(tx, userA, userB);
       if (existing) return existing;
       const match = await tx.match.create({
@@ -88,10 +90,12 @@ export class MatchRepository {
   async findSummary(
     matchId: string,
     userId: string,
+    excludedUserIds: readonly string[],
   ): Promise<MatchSummaryRow | undefined> {
     const rows = await this.queryPage({
       userId,
       limit: 1,
+      excludedUserIds,
       onlyMatchId: matchId,
     });
     return rows[0];
@@ -99,7 +103,7 @@ export class MatchRepository {
 
   /** Newest activity first; keyset on `(lastActivityAt, matchId)`. */
   queryPage(query: PageQuery): Promise<MatchSummaryRow[]> {
-    const { userId, limit, cursor, onlyMatchId } = query;
+    const { userId, limit, excludedUserIds, cursor, onlyMatchId } = query;
     const after = cursor
       ? Prisma.sql`AND (m.last_activity_at, m.id) < (${cursor.timestamp}, ${cursor.id}::uuid)`
       : Prisma.empty;
@@ -112,7 +116,8 @@ export class MatchRepository {
       FROM match_members me
       JOIN matches m ON m.id = me.match_id
       JOIN match_members p ON p.match_id = m.id AND p.user_id <> me.user_id
-      WHERE me.user_id = ${userId}::uuid ${after} ${only}
+      WHERE me.user_id = ${userId}::uuid
+        AND p.user_id <> ALL(${[...excludedUserIds]}::uuid[]) ${after} ${only}
       ORDER BY m.last_activity_at DESC, m.id DESC
       LIMIT ${limit}`;
   }
@@ -141,12 +146,18 @@ export class MatchRepository {
     return new Map(rows.map((row) => [row.matchId, row.unread]));
   }
 
-  async countMatchesWithUnread(userId: string): Promise<number> {
+  /** Counts only matches that the match list shows. */
+  async countMatchesWithUnread(
+    userId: string,
+    excludedUserIds: readonly string[],
+  ): Promise<number> {
     const rows = await this.prisma.$queryRaw<{ total: number }[]>`
       SELECT count(DISTINCT msg.match_id)::int AS total
       FROM messages msg
       JOIN match_members me ON me.match_id = msg.match_id AND me.user_id = ${userId}::uuid
+      JOIN match_members p ON p.match_id = msg.match_id AND p.user_id <> me.user_id
       WHERE msg.sender_id <> me.user_id
+        AND p.user_id <> ALL(${[...excludedUserIds]}::uuid[])
         AND (me.last_read_at IS NULL OR msg.created_at > me.last_read_at)`;
     return rows[0]?.total ?? 0;
   }
@@ -167,8 +178,36 @@ export class MatchRepository {
     await this.prisma.match.deleteMany({ where: { id: matchId } });
   }
 
+  /** Deletes the match of the pair, if any, in `tx` or in a transaction of its own. */
+  deleteBetween(userA: string, userB: string, tx?: Transaction): Promise<void> {
+    if (tx) return this.deleteBetweenIn(tx, userA, userB);
+    return this.prisma.$transaction((own) =>
+      this.deleteBetweenIn(own, userA, userB),
+    );
+  }
+
+  private async deleteBetweenIn(
+    tx: Transaction,
+    userA: string,
+    userB: string,
+  ): Promise<void> {
+    await this.lockPair(tx, userA, userB);
+    const matchId = await this.findBetweenIn(tx, userA, userB);
+    if (matchId) await tx.match.deleteMany({ where: { id: matchId } });
+  }
+
+  /** Serialises creating and deleting the match of a pair until the transaction ends. */
+  private async lockPair(
+    tx: Transaction,
+    userA: string,
+    userB: string,
+  ): Promise<void> {
+    const [low, high] = [userA, userB].sort();
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtextextended(${`${low}:${high}`}, 0))`;
+  }
+
   private async findBetweenIn(
-    client: Prisma.TransactionClient | PrismaService,
+    client: Transaction | PrismaService,
     userA: string,
     userB: string,
   ): Promise<string | undefined> {

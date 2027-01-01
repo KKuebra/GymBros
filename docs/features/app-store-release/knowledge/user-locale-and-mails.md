@@ -20,7 +20,7 @@ add a language?
 - The locale is never logged and never returned. Logs stay `mail_send_failed template=<name>`.
 
 **Where it lives:**
-- `packages/shared/src/contracts/account.ts`: `SUPPORTED_LOCALES`, `AppLocale` (contract only).
+- `packages/shared/src/constants/gym-catalog.ts`: `SUPPORTED_LOCALES`, `AppLocale` (constants only).
 - `apps/api/src/common/locale/app-locale.ts`: `DEFAULT_LOCALE` and `toAppLocale()`. It sits in
   `common/` because `auth` (repository) and `account` both need it. The default is an API rule,
   so it is not in `shared`.

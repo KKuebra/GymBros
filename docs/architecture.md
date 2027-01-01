@@ -39,7 +39,7 @@ PostgreSQL (API); every ticket validated in Docker; German UI only (i18n keys fr
 ```mermaid
 flowchart LR
   user([Gym member]) -->|iOS / Android app| app[GymBros app<br/>Expo / React Native]
-  admin([Kübra, admin role]) -->|same app, admin screens| app
+  admin([Kübra, operator]) -->|SSH, operator CLIs| api
   app -->|HTTPS REST /v1 + WSS Socket.IO| api[GymBros API<br/>NestJS on Hetzner EU]
   api --> db[(PostgreSQL 18)]
   api --> media[(Photo files<br/>server disk)]
@@ -87,6 +87,13 @@ Feature slugs (same names in app `features/`, API `modules/` and `docs/features/
 `account`, `gym-membership`, `gym-list`, `level-form`, `profile`, `swipe`, `match-chat`,
 `training-posts`, `safety`, `notifications`. Cross-cutting API modules: `auth` (part of
 `account`), `media` (photo storage and delivery), `health`.
+
+Safety modules (feature `app-store-release`): `safety` is low level and depends only on
+`database`; it owns the block, hide and report tables and exports `ExclusionsService` (what a
+viewer must not see) and the block write operations. `visibility`, `match-chat` and later
+`training-posts` read from it. `blocks` (API for blocking) and `reports` (GB-036/037) sit above
+and may use `match-chat`, `swipe` and `visibility`. Writes across modules share one transaction
+([ADR 2027-01-01](shared/decisions/2027-01-01-cross-module-transactions.md)).
 
 Temporary app slug `placeholder` (GB-002): holds the start placeholder screen only; no API
 module, no `docs/features/` folder. B-01 or the first feature with a start screen deletes it.
@@ -208,10 +215,17 @@ Rate limits in code (`apps/api/src/common/rate-limit/`, global `RateLimitModule`
 3. Images are served by `GET /v1/media/{id}` only after the same visibility check as the post or
    profile (gym, Wellpass, block, hidden). No public URLs.
 
-**Report and auto-hide**
-Reports from 3 distinct users hide a user or post until an admin decides in the admin screens
-of the app (role on the user record). Blocks hide both users from each other everywhere and end
-a match.
+**Blocking**
+`PUT /v1/me/blocks/{userId}` hides both users from each other everywhere. In one transaction it
+stores the block, deletes their match (with the chat) and both swipe decisions. Unblocking only
+removes the caller's own block; the chat does not come back. The blocked person is not notified.
+
+**Report, auto-hide and moderation** (reports GB-036, moderation GB-037)
+A report hides the subject for the reporter at once. Reports from **2 distinct users** hide a user
+or post for everyone else until the operator decides. There are no admin screens and no moderation
+endpoints: Kübra gets a mail without content and decides with operator CLIs over SSH
+([ADR](shared/decisions/2026-12-28-moderation-email-and-ops-scripts.md),
+[storage and retention](features/app-store-release/decisions/2026-12-28-report-storage-hiding-retention.md)).
 
 ## 5. Deployment
 
@@ -253,7 +267,8 @@ a match.
 | Configuration | API: env vars validated at startup (`@nestjs/config`), fail fast; app: `EXPO_PUBLIC_*` read only in `shared/config`, no secrets in the bundle; `.env.example` documents names |
 | Logging | Nest logger in JSON mode, correlation id per request (header `x-correlation-id`, generated in the app); never log email, passwords, password hashes, codes, tokens, message text or photos |
 | Security | Every endpoint authenticated unless `@Public()`; authorisation on the resource in the service; rate limits on auth, sign-up, password reset, upload, report; helmet; HTTPS only; OWASP ASVS 5.0 level 1 as baseline (plus 6.2.9) / MASVS; passwords only as Argon2id hash (§4); response DTOs never contain hash fields |
-| Visibility | One service function decides "may user A see user/post B" (gym or Wellpass, not blocked, not hidden). Every read path uses it, including media |
+| Visibility | One service function decides "may user A see user/post B" (gym or Wellpass, not blocked, not hidden). Every read path uses it, including media. Blocks (both directions), the viewer's personal hides and global auto-hides come from `safety.ExclusionsService`; `match-chat` applies the same set to matches. An excluded person's view of themselves is unchanged |
+| User ids | Ids of people the viewer may currently see are returned where an action needs them (swipe, block, report); never the ids of people who blocked the viewer |
 | Personal data | Marked in each `design.md`; account deletion hard-deletes rows and photo files; chat partner sees "deleted user" |
 | Time | UTC, ISO 8601 in the API, `timestamptz` in the DB; local time only in the UI |
 | i18n | `i18next` keys from day one, German only; API returns codes, never text |
@@ -318,6 +333,9 @@ a match.
 | 2026-12-11 | Access tokens checked against the session on every request | proposed (team, D15) | [ADR](shared/decisions/2026-12-11-access-token-session-check.md) |
 | 2026-12-11 | API stays CommonJS; Jest loads ESM-only NestJS 12 via `--experimental-vm-modules` | accepted | [ADR](shared/decisions/2026-12-11-api-module-format-and-jest.md) |
 | 2026-12-28 | Per-user rate limit uses its own Clock-based throttler storage | proposed (team) | [ADR](shared/decisions/2026-12-28-user-rate-limit-clock-storage.md) |
+| 2026-12-28 | Moderation through email and operator scripts, no admin screens | proposed (team) | [ADR](shared/decisions/2026-12-28-moderation-email-and-ops-scripts.md) |
+| 2026-12-28 | Report storage, hiding (2 distinct reporters) and retention | proposed (team) | [ADR](features/app-store-release/decisions/2026-12-28-report-storage-hiding-retention.md) |
+| 2027-01-01 | Transactions across API modules through an opaque handle | proposed (team) | [ADR](shared/decisions/2027-01-01-cross-module-transactions.md) |
 
 ## 9. Running costs, limits and risks
 
@@ -398,7 +416,7 @@ under half of every resource; the budget holds with ~4.7 EUR headroom.
 | Password reset by email = whoever controls the mailbox controls the account | account takeover via a hacked mailbox | accepted for the MVP (no MFA); short-lived single-use codes; notice mail after every password change |
 | Hash cost on the small server | slow sign-in, CPU spikes | parameters benchmarked on CPX12; thread pool caps parallel hashes; rate limits cap volume |
 | `crypto.argon2()` fails in the Docker validation | auth ticket blocked | escalate to Kübra; fallback npm package `argon2` only after her separate approval |
-| App Store guideline for user-generated content (filter, report, block) without an automatic filter | rejection | report + block + auto-hide + admin review in the app; document response time; reviewer demo account (a normal verified account with password) |
+| App Store guideline for user-generated content (filter, report, block) without an automatic filter | rejection | report + block + auto-hide + operator review within 24 h (CLI); document response time; reviewer demo account (a normal verified account with password) |
 | Photo EXIF leaks location | privacy breach | server re-encodes every upload with `sharp` |
 | Disk fills with posts | outage | disk usage alert; levers above |
 | Expo Push is a US processor | GDPR documentation | accepted by Kübra with content-free payloads (no names, no message text); DPA under review; fallback to direct FCM/APNs |

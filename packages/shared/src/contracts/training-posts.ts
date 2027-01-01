@@ -22,6 +22,7 @@ export interface OwnTrainingPost {
 }
 
 export interface TrainingPostAuthor {
+  readonly userId: string;
   readonly displayName: string;
   /** Profile photo; `null` renders initials. */
   readonly photo: Photo | null;

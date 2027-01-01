@@ -8,6 +8,7 @@ import {
   ConflictError,
   NotFoundError,
 } from "../../common/problem/domain-error";
+import type { Transaction } from "../../database/transaction";
 import { MatchService } from "../match-chat/match.service";
 import { VisibilityService } from "../visibility/visibility.service";
 import { OnboardingIncompleteError } from "./onboarding-incomplete.error";
@@ -64,6 +65,15 @@ export class SwipeService {
       response: { decision, match: await this.matchIfMutual(pair, decision) },
       created: true,
     };
+  }
+
+  /** Deletes the decisions in both directions, so the two are new to each other. */
+  forgetDecisionsBetween(
+    userA: string,
+    userB: string,
+    tx?: Transaction,
+  ): Promise<void> {
+    return this.repository.deleteDecisionsBetween(userA, userB, tx);
   }
 
   private async replay(

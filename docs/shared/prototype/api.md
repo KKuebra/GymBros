@@ -22,8 +22,10 @@
 - **IDs** are UUIDs. Timestamps ISO 8601 UTC.
 - **Realtime:** none. Chat is **REST + polling** (poll `GET /v1/matches` and the open chat every
   2-3 s). See "Deviations".
-- The API never returns emails (not even your own), passwords, hashes, codes or other users' ids
-  except `userId` inside deck cards (needed to swipe).
+- The API never returns emails (not even your own), passwords, hashes or codes.
+- **User ids:** ids of people the viewer may currently see are returned where an action needs them
+  (swipe, block, report): deck cards, match partner, feed author. Your own block list also carries the
+  ids you need to unblock. You never get the id of a person because they blocked you.
 
 Constants (`@gymbro/shared`): sports, disciplines, questions and answer options of the level
 questionnaire (`SPORTS`, `SPORT_IDS`, `SKIP_ANSWER_ID`), levels `1 | 2 | 3` (`TRAINING_LEVELS`),
@@ -232,7 +234,7 @@ Rules:
 
 ## 6. Matches and chat
 
-`MatchListItem = { matchId, createdAt, lastActivityAt, status: "active", partner: { displayName, photo: Photo | null }, lastMessage: { author: "me" | "partner", bodyPreview, createdAt } | null, unreadCount }`
+`MatchListItem = { matchId, createdAt, lastActivityAt, status: "active", partner: { userId, displayName, photo: Photo | null }, lastMessage: { author: "me" | "partner", bodyPreview, createdAt } | null, unreadCount }`
 (`lastMessage: null` = new match, no messages yet.)
 `Message = { id, author: "me" | "partner", body, createdAt, clientMessageId: string | null }`
 (`clientMessageId` only on own messages.)
@@ -240,7 +242,7 @@ Rules:
 | Method | Path                                              | Auth   | Request                                                                                     | Success                                                                                           | Errors                                                                                                    |
 | ------ | ------------------------------------------------- | ------ | ------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------- |
 | GET    | `/v1/matches?limit=30&cursor=`                    | bearer | `limit` 1-50                                                                                | `200 { items: MatchListItem[], nextCursor: string \| null }` newest activity first                | `400`, `401`                                                                                              |
-| GET    | `/v1/matches/{matchId}`                           | bearer | -                                                                                           | `200 { matchId, createdAt, status: "active", partner: { displayName, photo, gymName, ratings, strengthText, seekingFocus, seekingText } }` | `404 NOT_FOUND`                                                                                           |
+| GET    | `/v1/matches/{matchId}`                           | bearer | -                                                                                           | `200 { matchId, createdAt, status: "active", partner: { userId, displayName, photo, gymName, ratings, strengthText, seekingFocus, seekingText } }` | `404 NOT_FOUND`                                                                                           |
 | DELETE | `/v1/matches/{matchId}`                           | bearer | -                                                                                           | `204` (unmatch for both, messages deleted)                                                        | `404 NOT_FOUND`                                                                                           |
 | GET    | `/v1/matches/{matchId}/messages?limit=30&before=` | bearer | `limit` 1-50, `before` = cursor                                                             | `200 { items: Message[] (newest first), nextCursor: string \| null }`                             | `404`, `400`                                                                                              |
 | POST   | `/v1/matches/{matchId}/messages`                  | bearer | `{ clientMessageId: string (16-64 chars [A-Za-z0-9_-]), body: string (1-1000 after trim) }` | `201 Message` (also on a replay with the same id and body: you get the stored message again)      | `400` `body` `REQUIRED`/`TOO_LONG`, `clientMessageId` `INVALID_FORMAT`; `404`; `409 IDEMPOTENCY_CONFLICT` |
@@ -248,6 +250,10 @@ Rules:
 | GET    | `/v1/me/chat-summary`                             | bearer | -                                                                                           | `200 { matchesWithUnread: number }`                                                               | `401`                                                                                                     |
 
 `clientMessageId`: generate a random id once per message (retry with the same id is safe).
+
+A match whose partner is hidden from you (block in either direction, see section 8, or a hide) is
+missing in the list and in `matchesWithUnread`; detail, messages, send and read marker answer the same
+`404 NOT_FOUND` as an unknown match.
 
 ## 7. Training posts (community, B-07)
 
@@ -265,7 +271,7 @@ day the feed is locked again. Team defaults (not yet confirmed by the product ow
 
 `PostPhoto = { thumbPath, fullPath }` (`/v1/training-posts/<id>/image?variant=thumb|full`, fetch with the bearer token)
 `OwnTrainingPost = { id, day, caption: string | null, createdAt, photo: PostPhoto }`
-`FeedPost = { id, isOwn, author: { displayName, photo: Photo | null, gymName }, caption: string | null, createdAt, photo: PostPhoto }`
+`FeedPost = { id, isOwn, author: { userId, displayName, photo: Photo | null, gymName }, caption: string | null, createdAt, photo: PostPhoto }`
 
 | Method | Path                                         | Auth   | Request                                                               | Success                                                   | Errors                                                                                                       |
 | ------ | -------------------------------------------- | ------ | --------------------------------------------------------------------- | --------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
@@ -278,6 +284,25 @@ day the feed is locked again. Team defaults (not yet confirmed by the product ow
 The lock is enforced on the server. A locked feed answers `403` **without any data**, so the app
 shows its locked state on that code. Post images are served only here: `/v1/media/{id}` answers
 `404` for post media. Deleting your only post of today locks the feed again.
+
+## 8. Blocking
+
+`BlockedPerson = { userId, displayName, blockedAt }` (`displayName` is `""` for a person without a profile)
+
+| Method | Path                            | Auth   | Request                                              | Success                                                                      | Errors                                                                                                                                       |
+| ------ | ------------------------------- | ------ | ---------------------------------------------------- | ---------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| PUT    | `/v1/me/blocks/{userId}`        | bearer | -                                                    | `204` (idempotent, keeps the first `blockedAt`)                              | `400` `userId` `INVALID_FORMAT`/`CANNOT_BLOCK_SELF`; `404 NOT_FOUND` (no such user); `429 RATE_LIMITED` (30 per hour and user)                |
+| DELETE | `/v1/me/blocks/{userId}`        | bearer | -                                                    | `204` (also when not blocked)                                                | `400` `userId` `INVALID_FORMAT`                                                                                                              |
+| GET    | `/v1/me/blocks?limit=&cursor=`  | bearer | `limit` 1-100 (default 50), `cursor` = `nextCursor`  | `200 { items: BlockedPerson[], nextCursor: string \| null }` newest first    | `400` `limit` `OUT_OF_RANGE`, `cursor` `INVALID_VALUE`                                                                                       |
+
+Rules:
+
+- A block hides both people from each other everywhere: deck, likes sent and received, matches, feed,
+  post images and profile photos. Swiping each other answers `404 NOT_FOUND`.
+- It deletes their match with all messages and the swipe decisions in both directions.
+- Unblocking removes only your own block. If nothing else hides the two, they show up in each other's
+  deck as new people; the old chat does not come back.
+- The blocked person is not notified and cannot see who blocked them.
 
 ## Not in the prototype (skipped on purpose)
 
@@ -302,3 +327,5 @@ workout tags on posts, paging cursor for the feed.
   `sportIds[]`/`disciplineIds[]` (breaking; saved filters are migrated), OR across sports.
 - 2026-12-28: convention "Rate limits" (`429 RATE_LIMITED` + `Retry-After` for per-IP and per-user
   limits, GB-051).
+- 2027-01-01: section 8 blocking (`/v1/me/blocks`); `userId` on the match partner (list, detail) and
+  the feed author; new rule for user ids (GB-035).

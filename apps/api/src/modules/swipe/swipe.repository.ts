@@ -1,6 +1,7 @@
 import { Injectable } from "@nestjs/common";
 import { Prisma } from "../../database/generated/prisma/client";
 import { PrismaService } from "../../database/prisma.service";
+import type { Transaction } from "../../database/transaction";
 
 const UNIQUE_VIOLATION = "P2002";
 
@@ -14,7 +15,7 @@ export interface ReceivedLikeRow {
   readonly createdAt: Date;
 }
 
-/** Owns the `swipe_decisions` table. A decision changes only by a withdrawn like. */
+/** Owns the `swipe_decisions` table. A decision changes only by a withdrawn like or a block. */
 @Injectable()
 export class SwipeRepository {
   constructor(private readonly prisma: PrismaService) {}
@@ -90,6 +91,23 @@ export class SwipeRepository {
     await this.prisma.swipeDecision.updateMany({
       where: { swiperId, targetId, decision: "like" },
       data: { decision: "skip" },
+    });
+  }
+
+  /** Deletes the decisions of the pair in both directions, like or skip. */
+  async deleteDecisionsBetween(
+    userA: string,
+    userB: string,
+    tx?: Transaction,
+  ): Promise<void> {
+    const client: Transaction = tx ?? this.prisma;
+    await client.swipeDecision.deleteMany({
+      where: {
+        OR: [
+          { swiperId: userA, targetId: userB },
+          { swiperId: userB, targetId: userA },
+        ],
+      },
     });
   }
 }

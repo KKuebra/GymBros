@@ -18,6 +18,7 @@ export interface MatchListItem {
   readonly lastActivityAt: string;
   readonly status: "active";
   readonly partner: {
+    readonly userId: string;
     readonly displayName: string;
     readonly photo: Photo | null;
   };
@@ -40,6 +41,7 @@ export interface MatchDetail {
   readonly createdAt: string;
   readonly status: "active";
   readonly partner: ProfileDetails & {
+    readonly userId: string;
     readonly displayName: string;
     readonly photo: Photo | null;
     readonly gymName: string;

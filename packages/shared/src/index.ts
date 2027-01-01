@@ -16,3 +16,4 @@ export * from "./contracts/swipe.js";
 export * from "./contracts/training-goals.js";
 export * from "./contracts/match-chat.js";
 export * from "./contracts/training-posts.js";
+export * from "./contracts/blocks.js";
