@@ -91,6 +91,14 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[shared/knowledge/google-places-pricing-and-terms.md](shared/knowledge/google-places-pricing-and-terms.md)** — Google Places API (New) prices, field-mask SKUs, session billing, EEA terms (only `place_id` storable), OSM/Nominatim/ODbL rules, gym coverage counts DE/TH (2026-12-28). Comparison: [features/app-store-release/gym-search-options.md](features/app-store-release/gym-search-options.md).
 
+**[shared/knowledge/shared-package-jest.md](shared/knowledge/shared-package-jest.md)** — ESM Jest setup of `packages/shared` (ts-jest, `.js` mapper, Jest types only outside the build).
+
+**[shared/knowledge/prisma-sql-only-constraints.md](shared/knowledge/prisma-sql-only-constraints.md)** — CHECKs and partial indexes that live only in migration SQL; what to delete from generated migrations.
+
+**[shared/knowledge/database-constraint-and-migration-tests.md](shared/knowledge/database-constraint-and-migration-tests.md)** — testing constraints and data migrations with `pg`: SQLSTATE codes, scratch database, `NO ACTION` vs `RESTRICT`.
+
+**[features/app-store-release/knowledge/gym-catalog-schema.md](features/app-store-release/knowledge/gym-catalog-schema.md)** — gym schema and `Gym` contract after GB-027: what the DB no longer checks, the single mapper, filters and limits for GB-028 to GB-052.
+
 ## Getting started
 
 **[onboarding.md](onboarding.md)** — productive in 30 minutes.
