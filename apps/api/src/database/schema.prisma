@@ -296,7 +296,7 @@ model TrainingPost {
   authorId  String   @map("author_id") @db.Uuid
   mediaId   String   @unique @map("media_id") @db.Uuid
   caption   String?
-  // Calendar day in Europe/Berlin at posting time; the day lock compares this column.
+  // Calendar day in the author's time zone (gym country) at posting time; the day lock compares this column.
   postDay   DateTime @map("post_day") @db.Date
   createdAt DateTime @default(now()) @map("created_at") @db.Timestamptz()
 

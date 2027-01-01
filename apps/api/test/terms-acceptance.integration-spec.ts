@@ -196,7 +196,9 @@ describe("terms acceptance: GET /v1/me and PUT /v1/me/terms-acceptance (integrat
       data: {
         id: randomUUID(),
         name: `Terms Gym ${randomUUID()}`,
-        locationLabel: "Test",
+        city: "Test",
+        countryCode: "DE",
+        source: "curated",
       },
     });
     gymId = gym.id;

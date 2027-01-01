@@ -6,7 +6,7 @@ export interface PostRow {
   readonly authorId: string;
   readonly mediaId: string;
   readonly caption: string | null;
-  /** `YYYY-MM-DD` (Berlin day). */
+  /** `YYYY-MM-DD`, in the author's time zone at posting time. */
   readonly day: string;
   readonly createdAt: Date;
 }

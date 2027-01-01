@@ -6,9 +6,10 @@ import { DEMO_POSTS } from "./demo-posts";
 import { DemoAccounts } from "./demo-seeder";
 
 /**
- * Gives a few demo users a post for today (Europe/Berlin), so the community
- * feed has content after unlocking. Idempotent per day: users who already
- * posted today are skipped. Run again each day (`npm run demo:refresh-posts`).
+ * Gives a few demo users a post for today (in the time zone of their gym), so
+ * the community feed has content after unlocking. Idempotent per day: users who
+ * already posted today are skipped. Run again each day
+ * (`npm run demo:refresh-posts`).
  */
 @Injectable()
 export class DemoPostSeeder {
