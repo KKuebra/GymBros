@@ -63,6 +63,26 @@ describe("TextField", () => {
     expect(screen.getByText("300 von 300 Zeichen")).toBeTruthy();
   });
 
+  it("AC-26 keeps the text unchanged when typing in the middle at 300", async () => {
+    const head = "a".repeat(150);
+    const tail = "b".repeat(150);
+    await render(<CounterHarness initial={head + tail} />);
+
+    await fireEvent.changeText(input(), `${head}x${tail}`);
+
+    expect(valueOf()).toBe(head + tail);
+  });
+
+  it("AC-26 keeps the old tail when pasting in the middle at 290", async () => {
+    const head = "a".repeat(145);
+    const tail = "b".repeat(145);
+    await render(<CounterHarness initial={head + tail} />);
+
+    await fireEvent.changeText(input(), `${head}0123456789extra${tail}`);
+
+    expect(valueOf()).toBe(`${head}0123456789${tail}`);
+  });
+
   it("AC-26 keeps the first 300 code points of a 500-character paste", async () => {
     await render(<CounterHarness />);
 

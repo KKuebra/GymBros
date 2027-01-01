@@ -1,7 +1,7 @@
 import { useReducer } from "react";
 import { StyleSheet, Text, TextInput, View } from "react-native";
 import type { TextInputProps } from "react-native";
-import { countCodePoints, truncateCodePoints } from "@/shared/lib";
+import { countCodePoints, limitInsertion } from "@/shared/lib";
 import { color, fontSize, radius, size, space } from "@/shared/theme";
 
 type OptionalMarker =
@@ -102,23 +102,25 @@ function FieldFooter({ hint, error, counter }: FieldFooterProps) {
   );
 }
 
-type LimitInput = Pick<TextInputProps, "onChangeText" | "maxLength">;
+type LimitedProps = Pick<TextInputProps, "onChangeText" | "maxLength">;
+type LimitInput = LimitedProps & Pick<TextInputProps, "value">;
 
 /**
  * With a counter, the native `maxLength` (UTF-16 units) is replaced by a code point
- * limit in `onChangeText`. When a change is cut, the field re-renders so the
- * controlled input drops the extra characters even if the value did not change.
+ * limit in `onChangeText`, which cuts the inserted part and keeps the existing text.
+ * When a change is cut, the field re-renders so the controlled input drops the
+ * extra characters even if the value did not change.
  */
 function useCodePointLimit(
-  { onChangeText, maxLength }: LimitInput,
+  { value, onChangeText, maxLength }: LimitInput,
   enabled: boolean,
-): LimitInput {
+): LimitedProps {
   const [, rerender] = useReducer((count: number) => count + 1, 0);
   if (!enabled || maxLength === undefined) return { onChangeText, maxLength };
   return {
     maxLength: undefined,
     onChangeText: (text) => {
-      const kept = truncateCodePoints(text, maxLength);
+      const kept = limitInsertion(value ?? "", text, maxLength);
       onChangeText?.(kept);
       if (kept !== text) rerender();
     },
