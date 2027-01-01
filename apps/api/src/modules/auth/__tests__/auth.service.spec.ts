@@ -1,10 +1,7 @@
 import { Clock } from "../../../common/time/clock";
 import { AuthService } from "../auth.service";
-import type {
-  AuthRepository,
-  StoredRefreshToken,
-  UserCredentials,
-} from "../auth.repository";
+import type { AuthRepository, StoredRefreshToken } from "../auth.repository";
+import { hashPassword } from "../domain/password-hasher";
 import type { TokenService } from "../token.service";
 
 const NOW = new Date("2026-12-14T10:00:00Z");
@@ -90,6 +87,49 @@ describe("AuthService.refresh", () => {
       code: "REFRESH_TOKEN_INVALID",
     });
     expect(repository.revokeFamily).toHaveBeenCalledWith("family-1", NOW);
+  });
+});
+
+describe("AuthService.verifyUserPassword (AC-4)", () => {
+  const PASSWORD = "Sup3rGeheim!";
+
+  function setupPassword(passwordHash: string | null): AuthService {
+    const repository = {
+      findPasswordHash: jest.fn().mockResolvedValue(passwordHash),
+    };
+    return new AuthService(
+      repository as unknown as AuthRepository,
+      {} as TokenService,
+      new FixedClock(),
+    );
+  }
+
+  it("is true for the right password", async () => {
+    const service = setupPassword(await hashPassword(PASSWORD));
+
+    await expect(service.verifyUserPassword("user-1", PASSWORD)).resolves.toBe(
+      true,
+    );
+  });
+
+  it.each([
+    ["a wrong password", "Wr0ngGeheim!"],
+    ["a different case", "sup3rgeheim!"],
+    ["a trailing space", `${PASSWORD} `],
+  ])("is false for %s", async (_case, attempt) => {
+    const service = setupPassword(await hashPassword(PASSWORD));
+
+    await expect(service.verifyUserPassword("user-1", attempt)).resolves.toBe(
+      false,
+    );
+  });
+
+  it("is null for a user that does not exist", async () => {
+    const service = setupPassword(null);
+
+    await expect(
+      service.verifyUserPassword("user-1", PASSWORD),
+    ).resolves.toBeNull();
   });
 });
 

@@ -1,6 +1,8 @@
 # Wellpass studio data and location filter options
 
 > Knowledge entry. Researched 2026-12-16 from official EGYM / Wellpass, OSM and PostgreSQL pages. Not legal advice.
+>
+> Update 2027-01-01 (GB-028): `gyms.production.ts` (`PRODUCTION_GYMS`) named below no longer exists. The catalog is now `gyms.curated.ts` plus an OSM snapshot, and the seed never sets the Wellpass flag of existing gyms. See [osm-gym-import.md](../../features/app-store-release/knowledge/osm-gym-import.md).
 
 ## Question
 Can GymBro get the list of Wellpass partner studios from an official source (ideally an API), so users can later filter by studio or by location?

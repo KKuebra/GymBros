@@ -44,17 +44,32 @@ Assert both `code` and `constraint`, so a test cannot pass because a *different*
 - The scratch users have no usable password, so check the read path through the service
   (`GymMembershipService.get`), and the HTTP shape in a separate supertest spec.
 
+**Rollback tests** (GB-034, `account-deletion-errors.integration-spec.ts`, AC-11):
+- To prove a real rollback, make the **last** statement of the transaction fail in PostgreSQL
+  instead of mocking Prisma: a temporary trigger that raises an exception, limited with
+  `WHEN (OLD.id = '<test row id>'::uuid)` so other rows are unaffected. Drop trigger and function
+  in `finally`; they would otherwise stay in the shared database.
+
+**Movable clock with real database time** (GB-034, `test/support/deletion-test-app.ts`):
+- If a flow mixes the injected `Clock` with the database's `now()`, use real time plus an offset. A
+  frozen clock falls behind `now()`. JWT expiry uses real time, so advancing the clock does not
+  expire access tokens.
+
 **TypeScript pitfall:** `client.query<Row>()` requires `Row` to satisfy pg's `QueryResultRow`
 (index signature). Declare row shapes as a `type` alias, not an `interface`; an interface fails
 type-checking.
 
 ## Where it applies
 - `apps/api/test/*.integration-spec.ts` for any ticket with a hand-written migration
-  (CHECKs, partial indexes, backfills, FK changes)
+  (CHECKs, partial indexes, backfills, FK changes) or with exact list results
 - See also [prisma-sql-only-constraints.md](prisma-sql-only-constraints.md)
 
 ## Source
 - GB-027 `plan.md` (test strategy, implement notes), the two specs named above
 - PostgreSQL error codes: https://www.postgresql.org/docs/current/errcodes-appendix.html
+- GB-029 `plan.md` (test strategy), `test/gym-search.integration-spec.ts`
 
-_Last confirmed: 2026-12-28 in GB-027 (specs written; run evidence comes from Docker validation)_
+- GB-028 `plan.md` (test strategy), `evidence.md` (all integration specs pass)
+
+_Last confirmed: 2026-12-28 in GB-027 (specs written; run evidence comes from Docker validation);
+rollback and clock sections: 2027-01-01 in GB-034_

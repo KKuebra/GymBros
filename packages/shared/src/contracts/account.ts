@@ -1,6 +1,4 @@
-/** Languages of the app and of the mails to a user (ADR 2026-12-28). */
-export const SUPPORTED_LOCALES = ["de", "en"] as const;
-export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
+import type { AppLocale } from "../constants/gym-catalog.js";
 
 export interface SignUpRequest {
   readonly email: string;
@@ -54,4 +52,9 @@ export interface MeResponse {
 /** Body of `PUT /v1/me/terms-acceptance`; only `CURRENT_TERMS_VERSION` is accepted. */
 export interface AcceptTermsRequest {
   readonly version: string;
+}
+
+/** Body of `POST /v1/me/deletion`: the current password confirms the final deletion. */
+export interface DeleteAccountRequest {
+  readonly password: string;
 }

@@ -37,6 +37,11 @@ export class MediaStorage {
     await rm(this.pathOf(ownerId, mediaId, "thumb"), { force: true });
   }
 
+  /** Removes the owner's folder with every file; a missing folder is fine. */
+  async removeOwner(ownerId: string): Promise<void> {
+    await rm(join(this.root, ownerId), { recursive: true, force: true });
+  }
+
   private pathOf(
     ownerId: string,
     mediaId: string,
