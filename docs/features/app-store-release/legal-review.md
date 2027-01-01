@@ -71,9 +71,10 @@ Pages (German and English carry the same sections, facts and numbers):
 7. **Reports about a person keep an internal id.** `reports.subject_id` is not cleared when the
    reported person deletes the account (design §4.3); it is deleted with the report after 12 months.
    The page says "ids" but does not explain this case. Check whether it should.
-8. **Own messages in evidence.** If the reporting person deletes the account, their messages in the
-   evidence of a chat report stay until the evidence is deleted, without a user id. The page says
-   that evidence includes their messages, but not this case. Check whether it should.
+8. **Messages in evidence outlive the account.** If either person in a reported chat deletes the
+   account, their messages in the evidence stay, without a user id, while the report is open and for
+   30 days after the decision (design §3.3, §4.4). Privacy · `retention` names this as an exception
+   in its first list item. Check whether the wording is enough.
 
 ## 4. Rules for later changes
 
