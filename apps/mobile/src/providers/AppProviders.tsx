@@ -4,6 +4,7 @@ import type { ReactNode } from "react";
 import { StatusBar } from "react-native";
 import { SessionProvider } from "@/features/account";
 import { readApiConfig } from "@/shared/config";
+import { ToastProvider } from "@/shared/ui";
 
 // Fail fast at start: an invalid EXPO_PUBLIC_API_BASE_URL throws here (spec FR-7).
 export const apiConfig = readApiConfig();
@@ -20,7 +21,7 @@ export function AppProviders({ children }: AppProvidersProps) {
     <QueryClientProvider client={queryClient}>
       <SessionProvider>
         <StatusBar barStyle="light-content" />
-        {children}
+        <ToastProvider>{children}</ToastProvider>
       </SessionProvider>
     </QueryClientProvider>
   );

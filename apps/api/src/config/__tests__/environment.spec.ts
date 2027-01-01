@@ -37,6 +37,15 @@ describe("validateEnvironment", () => {
     expect(environment).toMatchObject({ NODE_ENV: "development", PORT: 3000 });
   });
 
+  it("sends mail as GymBro by default", () => {
+    const environment = validateEnvironment({
+      DATABASE_URL: VALID_DATABASE_URL,
+      ...VALID_SECRETS,
+    });
+
+    expect(environment.MAIL_FROM).toBe("GymBro <no-reply@gymbros.local>");
+  });
+
   it("refuses to start without DATABASE_URL", () => {
     expect(() => validateEnvironment({})).toThrow(InvalidEnvironmentError);
   });

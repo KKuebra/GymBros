@@ -37,12 +37,16 @@ The integration tests use the database in `DATABASE_URL`. For tests that write d
 at a separate database, e.g.
 `DATABASE_URL=postgresql://gymbro:gymbro@localhost:5432/gymbro_test npm run test:integration -w @gymbro/api`
 (create it once with `docker compose exec postgres createdb -U gymbro gymbro_test` and run
-`db:migrate:deploy` against it).
+`db:migrate:deploy` against it). The database user needs the `CREATEDB` privilege: migration
+specs build a temporary scratch database on the same server (the compose user `gymbro` is a
+superuser). Pattern: [`shared/knowledge/database-constraint-and-migration-tests.md`](shared/knowledge/database-constraint-and-migration-tests.md).
 
 The API Jest scripts set `NODE_OPTIONS=--experimental-vm-modules` (needed to load the ESM-only
 NestJS packages). Running Jest outside them (`npx jest`, IDE runner) needs that variable too;
 prefer `npm test -w @gymbro/api -- <pattern>`. Error messages and fixes:
 [`shared/knowledge/api-jest-esm-nestjs.md`](shared/knowledge/api-jest-esm-nestjs.md).
+`packages/shared` has its own ESM Jest setup (`npm test -w @gymbro/shared`):
+[`shared/knowledge/shared-package-jest.md`](shared/knowledge/shared-package-jest.md).
 
 ### Restart local dev after pulling new changes
 
@@ -88,6 +92,7 @@ Troubleshooting:
 | change the database | `apps/api/src/database/schema.prisma`, then `npm run db:migrate:dev -w @gymbro/api -- --name <change>` |
 | share a type with the app | `packages/shared/src/index.ts` |
 | know why a lint rule fails | `eslint/team-rules.mjs` (limits and import boundaries) |
+| change the public website | `infra/site/`, then `npm run test:site`; rules in `docs/shared/knowledge/static-website.md` |
 | see what clan validates | `.agentic/workflow.yaml`, `.agentic/docker/compose.yml` |
 
 Tests sit next to the code in `__tests__/` (`*.spec.ts`, unit) and in `apps/api/test/`

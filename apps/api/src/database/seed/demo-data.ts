@@ -1,4 +1,5 @@
 import type {
+  CountryCode,
   SeekingFocus,
   SportId,
   TrainingGoal,
@@ -11,7 +12,9 @@ import { buildCrowd } from "./demo-crowd";
 export interface SeedGym {
   readonly id: string;
   readonly name: string;
-  readonly locationLabel: string;
+  readonly city: string;
+  readonly countryCode: CountryCode;
+  readonly source: "curated";
   readonly isWellpass: boolean;
 }
 
@@ -19,19 +22,25 @@ export const SEED_GYMS: readonly SeedGym[] = [
   {
     id: "00000000-0000-4000-8000-000000000001",
     name: "Demo Gym Mitte",
-    locationLabel: "Berlin",
+    city: "Berlin",
+    countryCode: "DE",
+    source: "curated",
     isWellpass: true,
   },
   {
     id: "00000000-0000-4000-8000-000000000002",
     name: "Iron Temple Demo",
-    locationLabel: "Hamburg",
+    city: "Hamburg",
+    countryCode: "DE",
+    source: "curated",
     isWellpass: true,
   },
   {
     id: "00000000-0000-4000-8000-000000000003",
     name: "Pulse Studio Demo",
-    locationLabel: "München",
+    city: "München",
+    countryCode: "DE",
+    source: "curated",
     isWellpass: false,
   },
 ];

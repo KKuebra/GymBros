@@ -1,8 +1,11 @@
-import { randomUUID } from "node:crypto";
 import { Injectable, Logger } from "@nestjs/common";
+import type { CountryCode } from "@gymbro/shared";
 import { PrismaService } from "../prisma.service";
 import { PLACEHOLDER_GYM_NAME } from "./gyms.production";
 import type { ProductionGym } from "./gyms.production";
+
+const GERMANY: CountryCode = "DE";
+const CURATED = "curated";
 
 /** Thrown when the data file still contains the template entry. */
 export class PlaceholderGymError extends Error {
@@ -23,18 +26,27 @@ export class GymSeeder {
 
   async seed(gyms: readonly ProductionGym[]): Promise<void> {
     for (const gym of gyms) {
-      await this.prisma.gym.upsert({
-        where: {
-          name_locationLabel: {
-            name: gym.name,
-            locationLabel: gym.locationLabel,
-          },
-        },
-        create: { id: randomUUID(), ...gym },
-        update: { isWellpass: gym.isWellpass },
-      });
+      await this.upsert(gym);
     }
     this.logger.log(`Seeded ${gyms.length} gyms.`);
+  }
+
+  /** Name and city are no longer unique (OSM), so curated rows are matched explicitly. */
+  private async upsert(gym: ProductionGym): Promise<void> {
+    const existing = await this.prisma.gym.findFirst({
+      where: { name: gym.name, city: gym.city, source: CURATED },
+      select: { id: true },
+    });
+    if (existing) {
+      await this.prisma.gym.update({
+        where: { id: existing.id },
+        data: { isWellpass: gym.isWellpass },
+      });
+      return;
+    }
+    await this.prisma.gym.create({
+      data: { ...gym, countryCode: GERMANY, source: CURATED },
+    });
   }
 }
 

@@ -1,5 +1,6 @@
 import { Injectable, Logger } from "@nestjs/common";
 import { CURRENT_TERMS_VERSION } from "@gymbro/shared";
+import { DEFAULT_LOCALE } from "../../common/locale/app-locale";
 import { ConflictError } from "../../common/problem/domain-error";
 import { AuthService } from "../../modules/auth/auth.service";
 import { GymMembershipService } from "../../modules/gym-membership/gym-membership.service";
@@ -85,6 +86,7 @@ export class DemoAccounts {
       email,
       password: DEMO_PASSWORD,
       termsVersion: CURRENT_TERMS_VERSION,
+      locale: DEFAULT_LOCALE,
     });
     if (outcome.kind === "already-verified")
       throw new Error("Demo user vanished while seeding.");

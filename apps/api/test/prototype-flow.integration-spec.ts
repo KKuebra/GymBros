@@ -91,7 +91,9 @@ describe("prototype flow: register to chat (integration)", () => {
       data: {
         id: randomUUID(),
         name: `Flow Gym ${randomUUID()}`,
-        locationLabel: "Test",
+        city: "Test",
+        countryCode: "DE",
+        source: "curated",
       },
     });
     gymId = gym.id;
