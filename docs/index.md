@@ -95,13 +95,11 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[shared/knowledge/google-places-pricing-and-terms.md](shared/knowledge/google-places-pricing-and-terms.md)** — Google Places API (New) prices, field-mask SKUs, session billing, EEA terms (only `place_id` storable), OSM/Nominatim/ODbL rules, gym coverage counts DE/TH (2026-12-28). Comparison: [features/app-store-release/gym-search-options.md](features/app-store-release/gym-search-options.md).
 
-**[shared/knowledge/shared-package-jest.md](shared/knowledge/shared-package-jest.md)** — ESM Jest setup of `packages/shared` (ts-jest, `.js` mapper, Jest types only outside the build).
+**[shared/knowledge/nestjs-dto-optional-fields.md](shared/knowledge/nestjs-dto-optional-fields.md)** — optional DTO fields that must reject `null` (`@ValidateIf` instead of `@IsOptional`), message → error code.
 
-**[shared/knowledge/prisma-sql-only-constraints.md](shared/knowledge/prisma-sql-only-constraints.md)** — CHECKs and partial indexes that live only in migration SQL; what to delete from generated migrations.
+**[shared/knowledge/prisma-unique-insert-race.md](shared/knowledge/prisma-unique-insert-race.md)** — parallel inserts on a unique column: catch `P2002` in the repository, re-read, continue; sign-up side effect.
 
-**[shared/knowledge/database-constraint-and-migration-tests.md](shared/knowledge/database-constraint-and-migration-tests.md)** — testing constraints and data migrations with `pg`: SQLSTATE codes, scratch database, `NO ACTION` vs `RESTRICT`.
-
-**[features/app-store-release/knowledge/gym-catalog-schema.md](features/app-store-release/knowledge/gym-catalog-schema.md)** — gym schema and `Gym` contract after GB-027: what the DB no longer checks, the single mapper, filters and limits for GB-028 to GB-052.
+**[features/app-store-release/knowledge/user-locale-and-mails.md](features/app-store-release/knowledge/user-locale-and-mails.md)** — which locale each mail uses (request vs stored), where locale code lives, how to add a language, AC-12 log-check pitfall.
 
 ## Getting started
 

@@ -1,9 +1,15 @@
+/** Languages of the app and of the mails to a user (ADR 2026-12-28). */
+export const SUPPORTED_LOCALES = ["de", "en"] as const;
+export type AppLocale = (typeof SUPPORTED_LOCALES)[number];
+
 export interface SignUpRequest {
   readonly email: string;
   readonly password: string;
   /** `YYYY-MM-DD`; the API checks 18+ and discards the value. */
   readonly birthDate: string;
   readonly acceptedTermsVersion: string;
+  /** Language of the app; mails to the user use it. The API treats a missing value as `de`. */
+  readonly locale?: AppLocale;
 }
 
 export interface AcceptedResponse {

@@ -1,5 +1,6 @@
 import { Injectable } from "@nestjs/common";
-import type { TokenPair } from "@gymbro/shared";
+import type { AppLocale, TokenPair } from "@gymbro/shared";
+import { DEFAULT_LOCALE } from "../../common/locale/app-locale";
 import {
   DomainError,
   ForbiddenError,
@@ -7,24 +8,35 @@ import {
 } from "../../common/problem/domain-error";
 import { Clock } from "../../common/time/clock";
 import { AuthRepository } from "./auth.repository";
+import type { NewUser, UserCredentials } from "./auth.repository";
 import { hashPassword, verifyPassword } from "./domain/password-hasher";
 import { hashRefreshToken } from "./domain/tokens";
 import { TokenService } from "./token.service";
 
+/**
+ * `locale` is the locale stored on the account after the call: the request's
+ * for created and replaced accounts, the unchanged stored one for verified ones.
+ */
 export type RegistrationOutcome =
-  | { readonly kind: "created"; readonly userId: string }
-  | { readonly kind: "replaced"; readonly userId: string }
-  | { readonly kind: "already-verified" };
+  | {
+      readonly kind: "created" | "replaced";
+      readonly userId: string;
+      readonly locale: AppLocale;
+    }
+  | { readonly kind: "already-verified"; readonly locale: AppLocale };
 
 export interface RegistrationInput {
   readonly email: string;
   readonly password: string;
   readonly termsVersion: string;
+  /** Missing means the default locale (`de`). */
+  readonly locale?: AppLocale | undefined;
 }
 
 export interface KnownAccount {
   readonly userId: string;
   readonly isVerified: boolean;
+  readonly locale: AppLocale;
 }
 
 /** Hash of a random password: sign-in for an unknown email does the same work. */
@@ -98,32 +110,49 @@ export class AuthService {
   }
 
   /**
-   * Creates an unverified user, or replaces the password and terms record of
-   * an existing unverified one (only the mailbox owner can verify it).
+   * Creates an unverified user, or replaces the password, terms record and
+   * locale of an existing unverified one (only the mailbox owner can verify
+   * it). A verified account is left unchanged.
    */
   async registerUnverified(
     input: RegistrationInput,
   ): Promise<RegistrationOutcome> {
-    const passwordHash = await hashPassword(input.password);
-    const user = {
+    const user: NewUser = {
       email: input.email,
-      passwordHash,
+      passwordHash: await hashPassword(input.password),
       termsVersion: input.termsVersion,
+      locale: input.locale ?? DEFAULT_LOCALE,
       now: this.clock.now(),
     };
     const existing = await this.repository.findUserByEmail(input.email);
-    if (existing?.emailVerifiedAt) return { kind: "already-verified" };
-    if (existing) {
-      await this.repository.replaceUnverifiedUser(existing.id, user);
-      return { kind: "replaced", userId: existing.id };
+    if (existing) return this.registerOverExisting(existing, user);
+    const userId = await this.repository.createUser(user);
+    if (userId) return { kind: "created", userId, locale: user.locale };
+    // A parallel sign-up created the account first: continue as with an existing one.
+    const winner = await this.repository.findUserByEmail(input.email);
+    if (!winner) throw new Error("Account vanished during a parallel sign-up.");
+    return this.registerOverExisting(winner, user);
+  }
+
+  private async registerOverExisting(
+    existing: UserCredentials,
+    user: NewUser,
+  ): Promise<RegistrationOutcome> {
+    if (existing.emailVerifiedAt) {
+      return { kind: "already-verified", locale: existing.locale };
     }
-    return { kind: "created", userId: await this.repository.createUser(user) };
+    await this.repository.replaceUnverifiedUser(existing.id, user);
+    return { kind: "replaced", userId: existing.id, locale: user.locale };
   }
 
   async findAccount(email: string): Promise<KnownAccount | undefined> {
     const user = await this.repository.findUserByEmail(email);
     if (!user) return undefined;
-    return { userId: user.id, isVerified: user.emailVerifiedAt !== null };
+    return {
+      userId: user.id,
+      isVerified: user.emailVerifiedAt !== null,
+      locale: user.locale,
+    };
   }
 
   markEmailVerified(userId: string): Promise<void> {
