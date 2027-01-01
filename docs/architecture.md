@@ -182,6 +182,18 @@ one API process):
 - failed sign-ins and rate-limit hits are logged as security events with correlation id, never
   with email or password.
 
+Rate limits in code (`apps/api/src/common/rate-limit/`, global `RateLimitModule`):
+- `@AuthRateLimit()` — per client IP and endpoint on public auth endpoints (`AUTH_RATE_LIMIT` per
+  `AUTH_RATE_WINDOW_SECONDS`, default throttler storage).
+- `@UserRateLimit(limit, windowSeconds)` — per authenticated user id and route (controller class +
+  handler) on authenticated endpoints, fixed window from the first counted request. Own storage on
+  the injected `Clock`, so tests move time without sleeping; a rejected request never extends the
+  window. The global access-token guard runs first: unauthenticated calls answer `401` and are not
+  counted. Invalid arguments fail at start-up. A `429` logs one `rate_limited` line (route, user id,
+  correlation id). ADR [2026-12-28](shared/decisions/2026-12-28-user-rate-limit-clock-storage.md).
+- Both answer `429 RATE_LIMITED` with `Retry-After` and share no state. Counters live in memory of the
+  one API process: a restart resets them, and two replicas would count separately (out of scope).
+
 **Match and chat**
 1. `POST /v1/swipes` → service checks visibility (same gym or Wellpass, not blocked); a mutual
    right swipe creates a match in the same transaction.
@@ -305,6 +317,7 @@ a match.
 | 2026-12-11 | Mail port and local file outbox until M5 (D25) | proposed (team, D15) | [ADR](shared/decisions/2026-12-11-mail-port-and-local-outbox.md) |
 | 2026-12-11 | Access tokens checked against the session on every request | proposed (team, D15) | [ADR](shared/decisions/2026-12-11-access-token-session-check.md) |
 | 2026-12-11 | API stays CommonJS; Jest loads ESM-only NestJS 12 via `--experimental-vm-modules` | accepted | [ADR](shared/decisions/2026-12-11-api-module-format-and-jest.md) |
+| 2026-12-28 | Per-user rate limit uses its own Clock-based throttler storage | proposed (team) | [ADR](shared/decisions/2026-12-28-user-rate-limit-clock-storage.md) |
 
 ## 9. Running costs, limits and risks
 
