@@ -65,7 +65,7 @@ describe("report constants", () => {
 });
 
 describe("terms version", () => {
-  it("stays unchanged until GB-033", () => {
-    expect(CURRENT_TERMS_VERSION).toBe("2026-12-draft");
+  it("is 2027-01", () => {
+    expect(CURRENT_TERMS_VERSION).toBe("2027-01");
   });
 });

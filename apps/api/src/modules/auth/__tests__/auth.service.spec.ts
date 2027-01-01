@@ -1,10 +1,6 @@
 import { Clock } from "../../../common/time/clock";
 import { AuthService } from "../auth.service";
-import type {
-  AuthRepository,
-  StoredRefreshToken,
-  UserCredentials,
-} from "../auth.repository";
+import type { AuthRepository, StoredRefreshToken } from "../auth.repository";
 import type { TokenService } from "../token.service";
 
 const NOW = new Date("2026-12-14T10:00:00Z");

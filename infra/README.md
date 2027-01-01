@@ -48,8 +48,9 @@ run behind a throwaway Caddy on a throwaway network). Nothing is deployed and it
 - **Database roles.** `POSTGRES_USER` owns the schema and runs `migrate` (migrations, gym seed). The API connects as
   `APP_DB_USER` (`gymbro_app`): select, insert, update, delete on all tables and sequence use, no DDL, no superuser.
   `postgres-init` runs only when `pgdata` is empty. On an existing volume, run that SQL once by hand.
-- **Gym seed.** `migrate` fails in production while the placeholder gym is in
-  `apps/api/src/database/seed/gyms.production.ts` (intended: Kübra supplies the real gyms first).
+- **Gym seed.** `migrate` loads the curated clubs (`apps/api/src/database/seed/gyms.curated.ts`), then the OpenStreetMap
+  snapshot (`apps/api/src/database/seed/osm/gyms.osm.json`, © OpenStreetMap contributors, ODbL 1.0). It never changes
+  the Wellpass flag or status of existing gyms and deletes nothing. A missing or invalid file fails `migrate`.
 - **No standalone variant.** The earlier setup with its own Caddy (own `Caddyfile`, ports 80/443) was removed: it cannot
   run next to the shared proxy and keeping it would mean a second, untested path. It is in git history (commit `b6202ed`).
 - **Prisma and libssl.** `prisma migrate` prints a "failed to detect libssl" warning in the slim image. It is only the
@@ -59,7 +60,7 @@ Checked locally (2026-12-23) with a throwaway network `gbtest-proxy` and a throw
 `gymbro.test`, a stand-in for `publish-site`): bootstrap (idempotent, `.env` mode 600), migrate, API healthy, `/v1/health`
 200 over HTTPS through Caddy, `/docs` 404, privacy page 200 with headers, access log written, no published ports,
 PostgreSQL only on `backend`, backup run, rotation, scheduled run by the loop, restore check. Not run: the real
-`publish-site`, Let's Encrypt, real SMTP delivery, the production seed guard end to end inside compose.
+`publish-site`, Let's Encrypt, real SMTP delivery, the gym seed end to end inside compose.
 
 ## Runbook (netcup VPS, `korkmaz-apps.de`)
 
@@ -68,9 +69,11 @@ Domain: `DOMAIN=gymbro.korkmaz-apps.de` (privacy page) and `api.gymbro.korkmaz-a
 
 **0. Before the first deploy**
 
-- Fill `apps/api/src/database/seed/gyms.production.ts` with the real gyms and commit. While the placeholder is still
-  there, `migrate` fails on purpose (production seed guard) and the API never starts. `deploy.sh` stops with the
-  migrate log in that case.
+- The gym catalog must be committed. Create the snapshot once on a developer machine (needs internet, refuses
+  `NODE_ENV=production`): `npm ci && npm run osm:extract -w @gymbro/api`. Then match the curated clubs by hand with the
+  candidates the script prints, enter their OSM ids in `apps/api/src/database/seed/gyms.curated.ts` and commit both
+  files **before the first deploy**: an id added after its OSM row was loaded violates the unique key. If the seed
+  fails, the API never starts and `deploy.sh` stops with the migrate log.
 - DNS at the domain provider: `A` records `gymbro` and `api.gymbro` -> `202.61.237.139` (optional `AAAA` ->
   `2a03:4000:5c:5e8:e8db:89ff:fe49:3d1c`). The shared Caddy requests the certificates once DNS resolves.
 - netcup Server Control Panel: remove the firewall policy "netcup Mail Block" (SMTP is blocked by default). Without it the
