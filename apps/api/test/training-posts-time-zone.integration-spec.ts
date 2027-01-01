@@ -67,8 +67,8 @@ describe("training posts in the country's time zone (integration)", () => {
 
   const http = (): ReturnType<typeof request> => request(app.getHttpServer());
 
-  /** `null` creates a Wellpass user without a gym. */
-  async function createPerson(gym: SeedGym | null): Promise<Person> {
+  /** A verified, signed-in user who has no gym membership yet. */
+  async function createAccount(): Promise<Person & { email: string }> {
     const email = `zone-${randomUUID()}@posts.test`;
     const auth = app.get(AuthService);
     const outcome = await auth.registerUnverified({
@@ -79,6 +79,18 @@ describe("training posts in the country's time zone (integration)", () => {
     if (outcome.kind === "already-verified") throw new Error("unexpected");
     userIds.push(outcome.userId);
     await auth.markEmailVerified(outcome.userId);
+    const { accessToken } = await auth.signIn(email, PASSWORD);
+    return {
+      email,
+      userId: outcome.userId,
+      auth: { Authorization: `Bearer ${accessToken}` },
+    };
+  }
+
+  /** `null` creates a Wellpass user without a gym. */
+  async function createPerson(gym: SeedGym | null): Promise<Person> {
+    const account = await createAccount();
+    const { email } = account;
     const demo: DemoUser = {
       email,
       displayName: "Zone",
@@ -91,12 +103,8 @@ describe("training posts in the country's time zone (integration)", () => {
       seekingFocus: [],
       seekingText: null,
     };
-    await app.get(DemoOnboarding).complete(outcome.userId, demo);
-    const { accessToken } = await auth.signIn(email, PASSWORD);
-    return {
-      userId: outcome.userId,
-      auth: { Authorization: `Bearer ${accessToken}` },
-    };
+    await app.get(DemoOnboarding).complete(account.userId, demo);
+    return account;
   }
 
   async function post(author: Person): Promise<OwnTrainingPost> {
@@ -301,6 +309,22 @@ describe("training posts in the country's time zone (integration)", () => {
     await expect(ownPostsOf(mover)).resolves.toMatchObject({
       timeZone: "Asia/Bangkok",
       items: [{ id, day: "2027-01-15" }],
+    });
+
+    // A2: the next post counts for the new zone's day and unlocks the feed again.
+    expect((await post(mover)).day).toBe("2027-01-16");
+    await expect(feedOf(mover)).resolves.toMatchObject({
+      day: "2027-01-16",
+      timeZone: "Asia/Bangkok",
+    });
+  });
+
+  it("uses the Berlin zone for a user without a membership (AC-6, AC-7)", async () => {
+    const newcomer = await createAccount();
+
+    await expect(ownPostsOf(newcomer)).resolves.toEqual({
+      timeZone: "Europe/Berlin",
+      items: [],
     });
   });
 });
