@@ -4,4 +4,5 @@ coverage/
 package-lock.json
 apps/api/src/database/generated/
 apps/api/src/database/migrations/
+apps/api/src/database/seed/osm/gyms.osm.json
 .agentic/state.db

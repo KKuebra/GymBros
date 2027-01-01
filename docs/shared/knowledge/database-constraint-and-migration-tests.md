@@ -61,12 +61,15 @@ type-checking.
 
 ## Where it applies
 - `apps/api/test/*.integration-spec.ts` for any ticket with a hand-written migration
-  (CHECKs, partial indexes, backfills, FK changes)
+  (CHECKs, partial indexes, backfills, FK changes) or with exact list results
 - See also [prisma-sql-only-constraints.md](prisma-sql-only-constraints.md)
 
 ## Source
 - GB-027 `plan.md` (test strategy, implement notes), the two specs named above
 - PostgreSQL error codes: https://www.postgresql.org/docs/current/errcodes-appendix.html
+- GB-029 `plan.md` (test strategy), `test/gym-search.integration-spec.ts`
+
+- GB-028 `plan.md` (test strategy), `evidence.md` (all integration specs pass)
 
 _Last confirmed: 2026-12-28 in GB-027 (specs written; run evidence comes from Docker validation);
 rollback and clock sections: 2027-01-01 in GB-034_

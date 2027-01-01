@@ -3,6 +3,7 @@ import { CURRENT_TERMS_VERSION } from "../../contracts/common.js";
 import {
   COUNTRY_TIME_ZONES,
   GYM_CITY_MAX,
+  GYM_ERROR_CODES,
   GYM_NAME_MAX,
   GYM_SEARCH_LIMIT,
   GYM_SEARCH_QUERY_MAX,
@@ -48,6 +49,13 @@ describe("gym catalog constants (AC-11)", () => {
     ["REPORT_COMMENT_MAX", REPORT_COMMENT_MAX, 300],
   ])("sets %s to %i", (_name, actual, expected) => {
     expect(actual).toBe(expected);
+  });
+
+  it("names the gym error codes the app branches on (GB-029)", () => {
+    expect(GYM_ERROR_CODES).toEqual({
+      PENDING_GYM_LIMIT: "PENDING_GYM_LIMIT",
+      INVALID_CHARACTERS: "INVALID_CHARACTERS",
+    });
   });
 });
 

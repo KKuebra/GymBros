@@ -38,8 +38,8 @@ export class FeedService {
   /** Locked (403) until the viewer posted today; nothing of the others leaves before. */
   async getFeed(viewerId: string, limit: number): Promise<FeedResponse> {
     await this.access.requireComplete(viewerId);
-    await this.access.requirePostedToday(viewerId);
-    const day = this.access.today();
+    const { day, timeZone } = await this.access.communityDayOf(viewerId);
+    await this.access.requirePostedOn(viewerId, day);
     const authorIds = await this.access.visibleAuthorIds(viewerId);
     const rows = await this.repository.listForDay(day, authorIds, limit);
     const cards = await this.cards.getPublicCards(
@@ -49,6 +49,6 @@ export class FeedService {
       const card = cards.get(row.authorId);
       return card ? [toFeedPost(row, card, viewerId)] : [];
     });
-    return { day, items };
+    return { day, timeZone, items };
   }
 }

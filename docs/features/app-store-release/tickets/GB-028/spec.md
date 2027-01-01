@@ -13,6 +13,8 @@ status: approved
 > Sources: `design.md` §5.1 to §5.3, §13 (risk "extract cannot run inside clan"); ADR
 > `decisions/2026-12-28-osm-gym-catalog-import.md`; `gym-search-options.md`; story AC-39, AC-40
 > (data source), US-8. Data © OpenStreetMap contributors, ODbL 1.0.
+>
+> Change 2027-01-01: TH minimum lowered 500→400 by Kübra; OSM has 478 named TH gyms (AC-7).
 
 ## Context
 
@@ -72,7 +74,7 @@ one-shot on every deploy. There is no runtime call to OSM or Google.
 - **AC-4** (FR-2) Given the query builder, Then the generated Overpass query for DE and for TH contains the three selectors of FR-2 and `out center tags`; a unit test asserts the text.
 - **AC-5** (FR-6, FR-7) Given duplicated fixture elements, Then the output has one row per `(osmType, osmId)`, sorted as specified, and the header counts equal the real row counts.
 - **AC-6** (FR-1) Given `NODE_ENV=production`, When `osm:extract` starts, Then it exits with code 1 and a fake `fetch` was called 0 times.
-- **AC-7** (story AC-39, FR-7) Given the committed `gyms.osm.json`, Then its header has source "OpenStreetMap", licence "ODbL-1.0", attribution "© OpenStreetMap contributors", a valid `extractedAt`; the DE row count is at least 7,000, the TH row count at least 500, the total at most 15,000; every row has a valid `osmType`, a positive integer `osmId`, a name of 1 to 120 characters, a country in `DE`/`TH`, and no `(osmType, osmId)` appears twice.
+- **AC-7** (story AC-39, FR-7) Given the committed `gyms.osm.json`, Then its header has source "OpenStreetMap", licence "ODbL-1.0", attribution "© OpenStreetMap contributors", a valid `extractedAt`; the DE row count is at least 7,000, the TH row count at least 400, the total at most 15,000; every row has a valid `osmType`, a positive integer `osmId`, a name of 1 to 120 characters, a country in `DE`/`TH`, and no `(osmType, osmId)` appears twice.
 - **AC-8** (story AC-39, FR-8, FR-12) Given a database with the 9 gyms as migrated by GB-027 and then the seed runs, Then the `gyms` table has exactly one row for each of the 9 club names (no duplicate), their `id`, `is_wellpass` and memberships are unchanged, and each club with an OSM id in `gyms.curated.ts` has that `(osm_type, osm_id)` set.
 - **AC-9** (story AC-39, FR-9) Given the seed has run, When an OSM element equal to a curated club's OSM id is in the file, Then no second row exists for it, and the number of `source = 'osm'` rows equals the number of file rows minus the curated clubs that carry an OSM id.
 - **AC-10** (FR-9) Given an OSM row whose `is_wellpass` was set to `true` (DE) and `status` to `hidden` by hand, When the seed runs again, Then both values are unchanged.

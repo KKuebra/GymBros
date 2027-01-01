@@ -1,7 +1,7 @@
 import { Injectable } from "@nestjs/common";
-import { Clock } from "../../common/time/clock";
 import { VisibilityService } from "../visibility/visibility.service";
-import { postDayOf } from "./domain/post-day";
+import { CommunityDays } from "./community-days";
+import type { CommunityDay } from "./community-days";
 import {
   PostRequiredError,
   PostingOnboardingIncompleteError,
@@ -19,15 +19,16 @@ export class PostAccess {
   constructor(
     private readonly repository: TrainingPostsRepository,
     private readonly visibility: VisibilityService,
-    private readonly clock: Clock,
+    private readonly days: CommunityDays,
   ) {}
 
   now(): Date {
-    return this.clock.now();
+    return this.days.now();
   }
 
-  today(): string {
-    return postDayOf(this.clock.now());
+  /** The user's calendar day at `instant` (default: now), in the user's own zone. */
+  communityDayOf(userId: string, instant = this.now()): Promise<CommunityDay> {
+    return this.days.dayOf(userId, instant);
   }
 
   async requireComplete(userId: string): Promise<void> {
@@ -35,12 +36,17 @@ export class PostAccess {
       throw new PostingOnboardingIncompleteError();
   }
 
-  hasPostedToday(userId: string): Promise<boolean> {
-    return this.repository.hasPostOn(userId, this.today());
+  async hasPostedToday(userId: string): Promise<boolean> {
+    const { day } = await this.communityDayOf(userId);
+    return this.hasPostedOn(userId, day);
   }
 
-  async requirePostedToday(userId: string): Promise<void> {
-    if (!(await this.hasPostedToday(userId))) throw new PostRequiredError();
+  hasPostedOn(userId: string, day: string): Promise<boolean> {
+    return this.repository.hasPostOn(userId, day);
+  }
+
+  async requirePostedOn(userId: string, day: string): Promise<void> {
+    if (!(await this.hasPostedOn(userId, day))) throw new PostRequiredError();
   }
 
   /** The viewer plus everyone in the viewer's D39 scope. */
@@ -48,12 +54,12 @@ export class PostAccess {
     return [viewerId, ...(await this.visibility.listVisibleUserIds(viewerId))];
   }
 
-  /** Own posts always; others' only if from today, unlocked and in scope. */
+  /** Own posts always; others' only if from the viewer's today, unlocked and in scope. */
   async canView(viewerId: string, post: PostRow): Promise<boolean> {
     if (post.authorId === viewerId) return true;
-    const today = this.today();
-    if (post.day !== today) return false;
-    if (!(await this.repository.hasPostOn(viewerId, today))) return false;
+    const { day } = await this.communityDayOf(viewerId);
+    if (post.day !== day) return false;
+    if (!(await this.hasPostedOn(viewerId, day))) return false;
     return this.visibility.canSeeProfile(viewerId, post.authorId);
   }
 }
