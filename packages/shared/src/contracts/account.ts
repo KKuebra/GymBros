@@ -47,4 +47,11 @@ export type OnboardingStep = "gym" | "levels" | "profile";
 export interface MeResponse {
   readonly userId: string;
   readonly nextOnboardingStep: OnboardingStep | null;
+  /** `true` when the stored terms version is not `CURRENT_TERMS_VERSION`. */
+  readonly termsAcceptanceRequired: boolean;
+}
+
+/** Body of `PUT /v1/me/terms-acceptance`; only `CURRENT_TERMS_VERSION` is accepted. */
+export interface AcceptTermsRequest {
+  readonly version: string;
 }
