@@ -36,6 +36,21 @@ jest-expo 58.0.16, @testing-library/react-native 14.1.1, TypeScript 6.0, ESLint 
 - Expo Router's root already wraps the app in a `SafeAreaProvider` (with zero insets in tests), so
   `src/providers/AppProviders.tsx` does not add one.
 
+### Component test helpers and mocks (GB-041)
+
+- **Ionicons:** the real icon set may render an empty `Text` while its font is not loaded. To assert
+  icon name or colour, mock it with `@test/ionicons-mock` (usage in the file header); icons then have
+  the testID `icon-<name>`. `styleOf` from `@test/style-of` returns the flattened style of an element.
+- **Platform:** `jest.replaceProperty(Platform, "OS", "android")`, and restore it after each test.
+- **TextInput focus:** spy on `TextInput.prototype.focus`; React Native's Jest setup mocks the
+  instance methods on the prototype.
+- **Fake timers:** advance them inside an awaited `act`. Call `jest.restoreAllMocks()` before
+  `jest.useRealTimers()`, because spies on `setTimeout` captured the fake functions. With
+  `renderRouter`, switch to fake timers only after the first screen has appeared.
+- **Slow first render:** the first render in a file can exceed Jest's 5 s limit in the parallel Docker
+  run although it passes locally (`SwipeTutorial.test.tsx` has a 15 s timeout for this). If more tests
+  are affected, set `testTimeout` once in the mobile Jest config.
+
 ## React Native `URL` does not validate
 
 `new URL("not a url")` does not throw in React Native (its `URL` is a thin string wrapper). URL
@@ -149,5 +164,6 @@ Restoring with `process.env.X = original` when `original` is `undefined` stores 
 
 - GB-002: `review.md` (notes), `test-report.md` (observations), `evidence.md`
 - Installed package metadata in `node_modules` (versions above)
+- GB-041: component tests in `apps/mobile/src/shared/ui/__tests__/`, `review.md`
 
-_Last confirmed: 2026-12-14 in GB-002_
+_Last confirmed: 2026-12-14 in GB-002; component test helpers 2027-01-01 in GB-041_
