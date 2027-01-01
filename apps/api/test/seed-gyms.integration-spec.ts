@@ -25,7 +25,7 @@ describe("production gym seed (integration)", () => {
 
   it("is idempotent and updates the Wellpass flag in place", async () => {
     const name = `Seed Gym ${randomUUID().slice(0, 8)}`;
-    const gym = { name, locationLabel: "Teststadt", isWellpass: false };
+    const gym = { name, city: "Teststadt", isWellpass: false };
     const seeder = app.get(GymSeeder);
 
     await seeder.seed([gym]);
@@ -33,8 +33,10 @@ describe("production gym seed (integration)", () => {
 
     const rows = await app
       .get(PrismaService)
-      .gym.findMany({ where: { name, locationLabel: "Teststadt" } });
+      .gym.findMany({ where: { name, city: "Teststadt" } });
     expect(rows).toHaveLength(1);
     expect(rows[0]?.isWellpass).toBe(true);
+    expect(rows[0]?.countryCode).toBe("DE");
+    expect(rows[0]?.source).toBe("curated");
   });
 });

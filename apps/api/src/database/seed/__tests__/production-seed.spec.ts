@@ -31,7 +31,7 @@ describe("refuseInProduction", () => {
 describe("production gyms", () => {
   it("has no duplicate gym", () => {
     const keys = PRODUCTION_GYMS.map(
-      (gym) => `${gym.name}|${gym.locationLabel}`,
+      (gym) => `${gym.name}|${gym.city}`,
     );
 
     expect(new Set(keys).size).toBe(keys.length);
@@ -44,7 +44,7 @@ describe("production gyms", () => {
 
   it("is refused in production while the placeholder is still in the list", () => {
     const gyms = [
-      { name: PLACEHOLDER_GYM_NAME, locationLabel: "x", isWellpass: false },
+      { name: PLACEHOLDER_GYM_NAME, city: "x", isWellpass: false },
     ];
 
     expect(() => assertNoPlaceholder(gyms)).toThrow(PlaceholderGymError);
@@ -52,7 +52,7 @@ describe("production gyms", () => {
 
   it("accepts real gyms", () => {
     const gyms = [
-      { name: "Fitness Example", locationLabel: "Berlin", isWellpass: true },
+      { name: "Fitness Example", city: "Berlin", isWellpass: true },
     ];
 
     expect(() => assertNoPlaceholder(gyms)).not.toThrow();

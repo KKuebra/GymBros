@@ -127,6 +127,13 @@ validate:
         - sh
         - -c
         - npm ci && npm run lint --workspace @gymbro/shared
+    # Static website in infra/site (no workspace, no packages): node --test
+    # checks from GB-039. Fails until GB-039 adds the root script.
+    site:
+      test:
+        - sh
+        - -c
+        - npm run test:site
 
 # Draft pull request on GitHub via the gh CLI (run `gh auth login` once).
 publish:

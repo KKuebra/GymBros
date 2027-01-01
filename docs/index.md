@@ -33,6 +33,8 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[features/app-store-release/design.md](features/app-store-release/design.md)** — App Store release DE+TH: safety (report, block, moderation, deletion, terms), OSM gym catalog, country/time zone, DE/EN, review demo; API contract and ticket cut GB-027..GB-050 (draft 2026-12-28, waiting for Kübra). Feature ADRs in `features/app-store-release/decisions/` (OSM import, report storage and retention, review demo in a hidden gym).
 
+**[shared/decisions/2026-12-28-user-rate-limit-clock-storage.md](shared/decisions/2026-12-28-user-rate-limit-clock-storage.md)** — ADR: `@UserRateLimit` counts per user and route in its own fixed-window storage on the injected `Clock`, separate from `@AuthRateLimit` (proposed, GB-051).
+
 **[shared/decisions/2026-12-28-moderation-email-and-ops-scripts.md](shared/decisions/2026-12-28-moderation-email-and-ops-scripts.md)** — ADR: one email per report to Kübra, decisions via operator CLIs over SSH (`infra/scripts/ops.sh`), no admin app (proposed).
 
 **[shared/decisions/2026-12-28-gym-country-and-time-zone.md](shared/decisions/2026-12-28-gym-country-and-time-zone.md)** — ADR: country only on gyms, time zone from a per-country constant, Wellpass Germany only by CHECK, 18+ stays Berlin (proposed).
@@ -83,9 +85,13 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[shared/knowledge/api-jest-esm-nestjs.md](shared/knowledge/api-jest-esm-nestjs.md)** — API Jest with ESM-only NestJS 12: flag, `reflect-metadata` setup, `.js` mapper for the Prisma client, error messages and fixes.
 
+**[shared/knowledge/nestjs-throttler-rate-limits.md](shared/knowledge/nestjs-throttler-rate-limits.md)** — `@AuthRateLimit` vs. `@UserRateLimit`: how to apply it, guard order, `Retry-After` path, default-storage block pitfall, `ThrottlerGuard` subclass gotchas, testing with `Clock` and `trust proxy`.
+
 **[shared/knowledge/clan-run-evidence.md](shared/knowledge/clan-run-evidence.md)** — what headless clan phases cannot run, what `validate` covers, how to produce `evidence.md` in the validation container.
 
 **[shared/knowledge/variant-a-in-react-native.md](shared/knowledge/variant-a-in-react-native.md)** — how styleguide §12 variant A is built in the app: gradient scrim, theme tokens, sport/level/goal display helpers, swipe gesture, liked lists.
+
+**[shared/knowledge/shared-ui-kit-pitfalls.md](shared/knowledge/shared-ui-kit-pitfalls.md)** — what screens need to know about the shared UI kit: toast and modals, Android three-button limit, code point counter, open device checks.
 
 **[shared/knowledge/google-places-pricing-and-terms.md](shared/knowledge/google-places-pricing-and-terms.md)** — Google Places API (New) prices, field-mask SKUs, session billing, EEA terms (only `place_id` storable), OSM/Nominatim/ODbL rules, gym coverage counts DE/TH (2026-12-28). Comparison: [features/app-store-release/gym-search-options.md](features/app-store-release/gym-search-options.md).
 

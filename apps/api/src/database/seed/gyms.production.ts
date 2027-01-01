@@ -4,10 +4,10 @@
 // with https://www.in-muenchen.de/mhp/561311.html. Wellpass: no Fitness First or Wellpass
 // page confirms a partnership, so every club stays `isWellpass: false` until verified.
 
-/** One real gym. Rows are matched by (name, locationLabel), so no id is needed. */
+/** One real German gym. Rows are matched by (name, city) among curated gyms, so no id is needed. */
 export interface ProductionGym {
   readonly name: string;
-  readonly locationLabel: string;
+  readonly city: string;
   readonly isWellpass: boolean;
 }
 
@@ -17,53 +17,53 @@ export const PLACEHOLDER_GYM_NAME = "PLACEHOLDER - replace with a real gym";
 /**
  * The gyms of the test group, seeded by `npm run db:seed:gyms` (every deploy):
  * all Fitness First clubs in Munich. The district is part of the name because the
- * gym picker shows only name and `locationLabel`. Renaming a gym later creates a
+ * gym picker shows only name and city. Renaming a gym later creates a
  * new row instead of changing the old one.
  */
 export const PRODUCTION_GYMS: readonly ProductionGym[] = [
   {
     name: "Fitness First München Am Marienplatz",
-    locationLabel: "München",
+    city: "München",
     isWellpass: false,
   },
   {
     name: "Fitness First München Der Bogen",
-    locationLabel: "München",
+    city: "München",
     isWellpass: false,
   },
   {
     name: "Fitness First München Glockenbach Female",
-    locationLabel: "München",
+    city: "München",
     isWellpass: false,
   },
   {
     name: "Fitness First München Haidhausen",
-    locationLabel: "München",
+    city: "München",
     isWellpass: false,
   },
   {
     name: "Fitness First München Hofstatt",
-    locationLabel: "München",
+    city: "München",
     isWellpass: false,
   },
   {
     name: "Fitness First München Laim",
-    locationLabel: "München",
+    city: "München",
     isWellpass: false,
   },
   {
     name: "Fitness First München Moosach",
-    locationLabel: "München",
+    city: "München",
     isWellpass: false,
   },
   {
     name: "Fitness First München Schwabing",
-    locationLabel: "München",
+    city: "München",
     isWellpass: false,
   },
   {
     name: "Fitness First München Sendling",
-    locationLabel: "München",
+    city: "München",
     isWellpass: false,
   },
 ];

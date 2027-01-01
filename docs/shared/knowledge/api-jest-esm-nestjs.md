@@ -48,7 +48,8 @@ Details:
 - `apps/api/package.json` (scripts `test`, `test:integration`, `jest` block)
 - `apps/api/test/jest-integration.json`
 - Every API ticket that adds tests, a Jest config or an ESM-only dependency
-- Not `packages/shared` (ESM, own Jest config) and not the mobile app (`jest-expo`)
+- Not `packages/shared` (ESM, own Jest config, see [shared-package-jest.md](shared-package-jest.md))
+  and not the mobile app (`jest-expo`)
 
 ## Source
 - GB-001: `plan.md` (implement finding on `.js` specifiers), `evidence.md` (Node v26.14.0,

@@ -33,6 +33,10 @@ services:
   shared:
     <<: *node
 
+  # Static website checks (node --test, no packages, no database).
+  site:
+    <<: *node
+
   # A `volumes` key replaces the merged list, so it is repeated in full plus
   # the mobile node_modules volume.
   mobile:
