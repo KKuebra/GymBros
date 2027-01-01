@@ -87,6 +87,12 @@ Whoever adds or restructures a document under `docs/` updates this file in the s
 
 **[shared/knowledge/nestjs-throttler-rate-limits.md](shared/knowledge/nestjs-throttler-rate-limits.md)** — `@AuthRateLimit` vs. `@UserRateLimit`: how to apply it, guard order, `Retry-After` path, default-storage block pitfall, `ThrottlerGuard` subclass gotchas, testing with `Clock` and `trust proxy`.
 
+**[shared/knowledge/prisma-cross-module-transactions.md](shared/knowledge/prisma-cross-module-transactions.md)** — `TransactionRunner`: forgotten `tx`, caught errors inside a transaction, idempotent inserts, pair lock, rollback tests.
+
+**[shared/knowledge/keyset-cursor-paging.md](shared/knowledge/keyset-cursor-paging.md)** — paging with `limit` and `cursor`: timestamp precision, ties, shared helper, open bug with crafted cursors.
+
+**[features/app-store-release/knowledge/safety-exclusions-and-blocks.md](features/app-store-release/knowledge/safety-exclusions-and-blocks.md)** — where blocks and hides take effect, known gaps, schema details for GB-036 and GB-037.
+
 **[shared/knowledge/clan-run-evidence.md](shared/knowledge/clan-run-evidence.md)** — what headless clan phases cannot run, what `validate` covers, how to produce `evidence.md` in the validation container.
 
 **[shared/knowledge/variant-a-in-react-native.md](shared/knowledge/variant-a-in-react-native.md)** — how styleguide §12 variant A is built in the app: gradient scrim, theme tokens, sport/level/goal display helpers, swipe gesture, liked lists.
